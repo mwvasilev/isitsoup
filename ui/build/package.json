@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "sass --load-path=node_modules --style=compressed --no-source-map carbon.scss ../carbon.css"
+  },
+  "devDependencies": {
+    "@carbon/styles": "1.122.0",
+    "sass": "1.109.0"
+  }
+}

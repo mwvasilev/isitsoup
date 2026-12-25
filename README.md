@@ -12,6 +12,10 @@ This project is not affiliated with or endorsed by any of the sources below.
 No build step. Serve this folder with any static host, or locally with `python3 -m http.server`.
 (Opening index.html straight from disk will not load the data.)
 
+## Look and feel
+The interface uses IBM's open source [Carbon Design System](https://carbondesignsystem.com) (Apache-2.0) and the IBM Plex Sans
+typeface (OFL-1.1). Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page. Not affiliated with IBM.
+
 ## Sources and credits
 | Layer | Source |
 |---|---|
