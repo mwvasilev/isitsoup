@@ -6,104 +6,63 @@
 <title>Victoria house lookup</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--soft:light-dark(#f3f5f6,#162023);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5a6168,#9fb0b5);--rule:light-dark(#d9dde0,#2a3b3f);--teal:light-dark(#0b5d63,#5fc3c9);--onteal:light-dark(#fff,#0d1416);--ok:light-dark(#2e7d4f,#6cc28e);--warn:light-dark(#b26a00,#f0b35a);--bad:light-dark(#c0392b,#ff8a7a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
-a{color:var(--teal)}
-input,select,button{font:inherit;color:var(--ink)}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.app{display:grid;grid-template:"map find" auto "map results" minmax(0,1fr)/minmax(0,1fr) 400px;height:100vh;height:100dvh}
-.mapcol{grid-area:map;display:flex;flex-direction:column;border-right:1px solid var(--rule)}
-#map{flex:1;min-height:0;background:#eaeaea}
-.find{grid-area:find;padding:14px 16px 10px}
-.results{grid-area:results;overflow-y:auto;padding:0 16px 16px}
-h1{font-size:15px;font-weight:700;margin:0 0 8px}
-.search{display:flex;gap:8px}
-.search input{flex:1;font-size:16px;padding:9px 11px;border:1px solid var(--rule);background:var(--bg);border-radius:8px}
-.search button{padding:9px 14px;border:0;border-radius:8px;background:var(--teal);color:var(--onteal);font-weight:600;cursor:pointer}
-select{padding:7px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);font-size:14px}
-#preset{width:100%;margin-top:8px}
-#err{margin:8px 0 0;font-size:14px;color:var(--warn)}
-#matches{display:flex;flex-wrap:wrap;gap:6px}
-#matches button{margin-top:8px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--soft);font-size:14px;cursor:pointer}
-#place{font-weight:700;font-size:16px;margin:4px 0 0}
-.hint{color:var(--mute);font-size:13px}
-h2{font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 0}
-.row{border-bottom:1px solid var(--rule)}
-.row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:10px 104px minmax(0,1fr) 14px;gap:10px;align-items:center;min-height:33px;padding:4px 0}
-.row>summary::-webkit-details-marker{display:none}
-.row>summary::after{content:"";width:7px;height:7px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);justify-self:center;margin-top:-4px}
-.row[open]>summary::after{transform:rotate(225deg);margin-top:4px}
-.row>summary:hover{background:var(--soft)}
-.row .l{color:var(--mute);font-size:14px}.row .v{font-weight:600;overflow-wrap:anywhere}
-.dot{width:10px;height:10px;border-radius:50%}
-.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.none{border:1.5px solid var(--mute)}
-.body{padding:0 24px 12px 20px;font-size:14px}.body p{margin:0 0 8px;overflow-wrap:anywhere}
-.body button,.linkish{padding:0;border:0;background:none;color:var(--teal);font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.about{margin-top:14px;font-size:13px;color:var(--mute)}.about>summary{cursor:pointer;padding:6px 0;color:var(--ink)}.about p{margin:8px 0}
-.about label{display:flex;align-items:center;gap:8px;color:var(--ink)}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 14px;border-top:1px solid var(--rule);font-size:13px}
-.bar label{display:flex;align-items:center;gap:8px}
-.layers{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px;border-bottom:1px solid var(--rule)}.layers label{flex:none;position:relative;cursor:pointer}.layers input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.layers span{display:block;padding:5px 11px;border:1px solid var(--rule);border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}.layers input:checked+span{background:var(--teal);border-color:var(--teal);color:var(--onteal)}.layers input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}.layers label:hover input:not(:checked)+span{background:var(--soft)}
-#legend{display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--mute);flex:1 1 260px}
-.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgb(0 0 0/.25)}
-.labels{position:absolute;pointer-events:none}
-.compass{line-height:0;pointer-events:none}.compass svg{width:60px;height:60px}
-.leaflet-container{font:inherit}.leaflet-container .leaflet-control-attribution{font-size:11px}
-.leaflet-image-layer.px{image-rendering:pixelated}
-@media(max-width:820px){
- .app{grid-template:"find" "map" "results"/minmax(0,1fr);height:auto}
- .mapcol{border:0;border-block:1px solid var(--rule)}
- #map{flex:none;height:44vh;min-height:260px}
- .results{overflow:visible}
- .row>summary{min-height:44px}
- select{font-size:16px}
- .layers{flex-wrap:nowrap;overflow-x:auto;padding:8px 14px}.layers span{padding:9px 12px}
-}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="ui/carbon.css">
+<link rel="stylesheet" href="ui/app.css">
 </head>
 <body>
+<svg hidden><!-- Carbon icons, Apache-2.0 -->
+<symbol id="i-ok" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM14,21.5908l-5-5L10.5906,15,14,18.4092,21.41,11l1.5957,1.5859Z"/></symbol>
+<symbol id="i-warn" viewBox="0 0 32 32"><path d="M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30Z"/><path fill="#161616" d="M14.875,12h2.25v9h-2.25ZM16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Z"/></symbol>
+<symbol id="i-bad" viewBox="0 0 32 32"><path d="M16,2C8.3,2,2,8.3,2,16s6.3,14,14,14s14-6.3,14-14C30,8.3,23.7,2,16,2z M14.9,8h2.2v11h-2.2V8z M16,25c-0.8,0-1.5-0.7-1.5-1.5S15.2,22,16,22c0.8,0,1.5,0.7,1.5,1.5S16.8,25,16,25z"/></symbol>
+<symbol id="i-none" viewBox="0 0 32 32"><path d="M7.7,4.7a14.7,14.7,0,0,0-3,3.1L6.3,9A13.26,13.26,0,0,1,8.9,6.3Z M4.6,12.3l-1.9-.6A12.51,12.51,0,0,0,2,16H4A11.48,11.48,0,0,1,4.6,12.3Z M2.7,20.4a14.4,14.4,0,0,0,2,3.9l1.6-1.2a12.89,12.89,0,0,1-1.7-3.3Z M7.8,27.3a14.4,14.4,0,0,0,3.9,2l.6-1.9A12.89,12.89,0,0,1,9,25.7Z M11.7,2.7l.6,1.9A11.48,11.48,0,0,1,16,4V2A12.51,12.51,0,0,0,11.7,2.7Z M24.2,27.3a15.18,15.18,0,0,0,3.1-3.1L25.7,23A11.53,11.53,0,0,1,23,25.7Z M27.4,19.7l1.9.6A15.47,15.47,0,0,0,30,16H28A11.48,11.48,0,0,1,27.4,19.7Z M29.2,11.6a14.4,14.4,0,0,0-2-3.9L25.6,8.9a12.89,12.89,0,0,1,1.7,3.3Z M24.1,4.6a14.4,14.4,0,0,0-3.9-2l-.6,1.9a12.89,12.89,0,0,1,3.3,1.7Z M20.3,29.3l-.6-1.9A11.48,11.48,0,0,1,16,28v2A21.42,21.42,0,0,0,20.3,29.3Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 32 32"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></symbol>
+<symbol id="i-down" viewBox="0 0 32 32"><path d="M16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12z"/></symbol>
+</svg>
 <div class="app">
 <section class="find">
 <h1>Victoria house lookup</h1>
-<div class="search"><input type="text" id="q" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off"><button id="go">Look up</button></div>
-<select id="preset" aria-label="Houses seen so far"><option value="">Houses seen so far</option></select>
+<div class="search"><div class="cds--search cds--search--md"><svg class="cds--search-magnifier-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-search"/></svg><input type="text" class="cds--search-input" id="q" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off"></div><button id="go" class="cds--btn cds--btn--primary cds--btn--md cds--layout--size-md">Look up</button></div>
+<div class="cds--select"><div class="cds--select-input__wrapper"><select class="cds--select-input cds--select-input--md" id="preset" aria-label="Houses seen so far"><option value="">Houses seen so far</option></select><svg class="cds--select__arrow" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></div></div>
 <p id="err" role="status" hidden></p>
 <div id="matches"></div>
 </section>
 <section class="mapcol" aria-label="Map">
-<div class="layers" id="layers" role="radiogroup" aria-label="Map layer">
-<label title="Soil class (Monahan map)"><input type="radio" name="layer" value="monahan" checked><span>Soil</span></label>
-<label title="Soil class (City of Victoria 2016 map)"><input type="radio" name="layer" value="city"><span>Soil (City)</span></label>
-<label title="Shaking and liquefaction"><input type="radio" name="layer" value="gm"><span>Shaking</span></label>
-<label title="Slope hazard"><input type="radio" name="layer" value="slope"><span>Slope</span></label>
-<label title="Tsunami zones (Victoria, Saanich)"><input type="radio" name="layer" value="tsunami"><span>Tsunami</span></label>
-<label title="Flood plain (Saanich)"><input type="radio" name="layer" value="flood"><span>Flood</span></label>
-<label title="Busy roads and traffic counts"><input type="radio" name="layer" value="traffic"><span>Traffic</span></label>
-<label title="Tall buildings, proposals and growth areas"><input type="radio" name="layer" value="dev"><span>Development</span></label>
-<label title="Sirens and support services"><input type="radio" name="layer" value="svc"><span>Services</span></label>
+<div class="layers" id="layers">
+<fieldset><legend>Earthquake</legend><div class="switch">
+<label title="Soil class (Monahan map)"><input type="radio" name="layer" value="monahan" checked>Soil</label>
+<label title="Soil class (City of Victoria 2016 map)"><input type="radio" name="layer" value="city">Soil (City)</label>
+<label title="Shaking and liquefaction"><input type="radio" name="layer" value="gm">Shaking</label>
+<label title="Slope hazard"><input type="radio" name="layer" value="slope">Slope</label>
+</div></fieldset>
+<fieldset><legend>Water</legend><div class="switch">
+<label title="Tsunami zones (Victoria, Saanich)"><input type="radio" name="layer" value="tsunami">Tsunami</label>
+<label title="Flood plain (Saanich)"><input type="radio" name="layer" value="flood">Flood</label>
+</div></fieldset>
+<fieldset><legend>Neighbourhood</legend><div class="switch">
+<label title="Busy roads and traffic counts"><input type="radio" name="layer" value="traffic">Traffic</label>
+<label title="Tall buildings, proposals and growth areas"><input type="radio" name="layer" value="dev">Development</label>
+<label title="Sirens and support services"><input type="radio" name="layer" value="svc">Services</label>
+</div></fieldset>
 </div>
 <div id="map"></div>
 <div class="bar">
 <div id="legend"></div>
-<label id="opwrap">Colour <input id="op" type="range" min="0" max="0.9" step="0.05" value="0.55" aria-label="Colour strength" style="width:90px"></label>
-<label id="origwrap"><input type="checkbox" id="orig"> <span id="origname"></span></label>
+<label id="opwrap">Colour <input id="op" type="range" min="0" max="0.9" step="0.05" value="0.55" aria-label="Colour strength"></label>
+<span id="origwrap" class="cds--checkbox-wrapper"><input type="checkbox" class="cds--checkbox" id="orig"><label class="cds--checkbox-label" for="orig"><span class="cds--checkbox-label-text" id="origname"></span></label></span>
 </div>
 </section>
 <section class="results" aria-live="polite">
 <div id="place"></div>
-<div id="empty" class="hint">Look up an address, choose a house, or tap the map.</div>
+<div id="empty" class="helper">Look up an address, choose a house, or tap the map.</div>
 <div id="quake"></div><div id="water"></div><div id="area"></div><div id="lot"></div>
-<details class="about"><summary>Settings, limits and sources</summary>
-<label>Check for worse ground within <select id="rad"><option value="25">25 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select></label>
+<details class="about"><summary>Settings, limits and sources<svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></summary>
+<label>Check for worse ground within <select id="rad" class="cds--select-input"><option value="25">25 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select></label>
 <p>If a worse class lies within that distance, the page tells you to plan for it. The 50 m default is an assumption, not from the maps.</p>
 <p><b>Not a site assessment.</b> This is a screening aid from public regional maps. Have an engineer, insurer or the municipality confirm anything that matters.</p>
 <p><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, slope to about 20 m, and the City 2016 map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the municipalities' own shapes, slightly simplified.</p>
-<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: City of Victoria and Saanich application and permit data, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Support services: Island Health, BC Housing, 211 BC, news reports and operators' own pages, checked December 2026. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Women's and transition housing is left out for residents' safety. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Support services: Island Health, BC Housing, 211 BC, news reports and operators' own pages, checked December 2026. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Women's and transition housing is left out for residents' safety. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
 </details>
 </section>
 </div>
@@ -160,7 +119,7 @@ function show(){
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
 }
-function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=820)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
+function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=832)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
 $('layers').addEventListener('change',()=>{$('orig').checked=false;show()});
 $('orig').addEventListener('change',show);
 const ready=Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('base/base.json').then(r=>r.json())]).then(([l,b])=>{
@@ -177,7 +136,7 @@ loadZones().then(z=>{for(const k in ZCOL)overlays[k]=L.layerGroup(z[k].map(p=>L.
 Area.layers(+$('op').value).then(a=>{Object.assign(overlays,a);show()}).catch(()=>say('The neighbourhood layers did not load. Reload to try again.'));
 Lots.attach(map);
 const Compass=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','compass');d.setAttribute('role','img');d.setAttribute('aria-label','Compass: north is up, south is down, east is right, west is left');
- d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#3c424a"/><path d="M40 16 L47 40 L33 40 Z" fill="#c62828"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14161a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
+ d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#3c424a"/><path d="M40 16 L47 40 L33 40 Z" fill="#c62828"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="IBM Plex Sans,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14161a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
 new Compass({position:'topright'}).addTo(map);
 Basemap.load(map,'base/streets.json').then(x=>{base=x;x.ground.addTo(map);show()}).catch(()=>say('The street map did not load. Reload to try again.'));
 $('op').addEventListener('input',e=>{for(const g of Object.values(overlays))g.eachLayer(x=>{const v=+e.target.value,o=x.options;if(o.fixed)return;x.setOpacity?x.setOpacity(v):x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})});
@@ -194,7 +153,10 @@ function zoneDist(polys,lat,lon){const ky=111320,kx=ky*Math.cos(lat*Math.PI/180)
 const SLOPE={1:'moderate',2:'high',3:'low to high (little data)'};
 // One result line. Rows the reader opened stay open from one house to the next.
 const opened=new Set();
-const row=(id,label,value,tone,body,layer)=>`<details class="row" data-id="${id}"${opened.has(id)?' open':''}><summary><i class="dot ${tone}"></i><span class="l">${label}</span><span class="v">${value}</span></summary><div class="body">${body.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}${layer?`<button data-layer="${layer}">Show on map</button>`:''}</div></details>`;
+const icon=(n,c='icon',label)=>`<svg class="${c}" viewBox="0 0 32 32" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}><use href="#i-${n}"/></svg>`;
+const STATUS={ok:'Low concern',warn:'Caution',bad:'High concern',none:'No data'};
+const status=t=>STATUS[t]?icon(t,'icon st-'+t,STATUS[t]):'<span></span>';
+const row=(id,label,value,tone,body,layer)=>`<details class="row" data-id="${id}"${opened.has(id)?' open':''}><summary>${status(tone)}<span class="l">${label}</span><span class="v">${value}</span>${icon('down','icon chev')}</summary><div class="body">${body.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}${layer?`<button data-layer="${layer}">Show on map</button>`:''}</div></details>`;
 document.querySelector('.results').addEventListener('toggle',e=>{const id=e.target.dataset?.id;if(id)opened[e.target.open?'add':'delete'](id)},true);
 document.querySelector('.results').addEventListener('click',e=>{const k=e.target.dataset?.layer;if(k)pickLayer(k)});
 const CRD='<a href="https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping" target="_blank" rel="noopener">CRD coastal flood maps</a>';
@@ -239,14 +201,14 @@ async function look(lat,lon,label){
  try{await ready}catch{return}
  const me=++run,R=+$('rad').value;spot=[lat,lon,label];
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
- circle=L.circle([lat,lon],{radius:R,color:'#0b5d63',weight:2,fill:false,dashArray:'4 4'}).addTo(map);
- marker=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#0b5d63',fillOpacity:1}).addTo(map);
+ circle=L.circle([lat,lon],{radius:R,color:'#0f62fe',weight:2,fill:false,dashArray:'4 4'}).addTo(map);
+ marker=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#0f62fe',fillOpacity:1}).addTo(map);
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
  $('place').textContent=label||`Pin at ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
  $('empty').hidden=true;
- const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{if(me===run)$(id).innerHTML=`<p class="hint">${what} did not load. Look the address up again.</p>`});
+ const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{if(me===run)$(id).innerHTML=`<p class="helper">${what} did not load. Look the address up again.</p>`});
  for(const id of ['quake','water','area','lot'])$(id).innerHTML='';
- $('quake').innerHTML='<p class="hint">Looking up…</p>';
+ $('quake').innerHTML='<p class="helper">Looking up…</p>';
  fill('quake',quake(lat,lon,R),'Earthquake results');
  fill('water',water(lat,lon,R),'Water results');
  fill('area',Lots.about(lat,lon).then(a=>Area.rows(lat,lon,row,a)),'Neighbourhood results');
@@ -258,7 +220,7 @@ function clearResult(){run++;spot=null;if(marker){map.removeLayer(marker);map.re
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');look(h.lat,h.lon,h.label)}
-function choices(list){$('matches').innerHTML='';for(const h of list){const b=document.createElement('button');b.textContent=h.label;b.addEventListener('click',()=>pick(h));$('matches').append(b)}}
+function choices(list){$('matches').innerHTML='';for(const h of list){const b=document.createElement('button');b.className='cds--btn cds--btn--tertiary cds--btn--sm cds--layout--size-sm';b.textContent=h.label;b.addEventListener('click',()=>pick(h));$('matches').append(b)}}
 async function go(){
  const q=$('q').value; $('matches').innerHTML=''; say(''); clearResult(); $('preset').value='';
  const p=parse(q); if(p){look(p[0],p[1]);return}

@@ -1,0 +1,111 @@
+/* Page layout and the few parts Carbon has no component for.
+   Rules: Carbon tokens only (var(--cds-*)), spacing in steps of 4px, no hex colours, no rounded cards, no shadows.
+   See DESIGN.md before adding to this file. */
+:root{--sp-2:.25rem;--sp-3:.5rem;--sp-4:.75rem;--sp-5:1rem}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{font-size:100%}
+body{margin:0;background:var(--cds-background);color:var(--cds-text-primary);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:.875rem;line-height:1.42857;letter-spacing:.16px}
+a{color:var(--cds-link-primary)}
+b{font-weight:600}
+.icon{width:1rem;height:1rem;flex:none;fill:currentColor}
+.helper{margin:0;font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
+
+/* shell: map on the left, panel on the right, nothing scrolls but the results */
+.app{display:grid;grid-template:"map find" auto "map results" minmax(0,1fr)/minmax(0,1fr) 25rem;height:100vh;height:100dvh}
+.mapcol{grid-area:map;display:flex;flex-direction:column;border-inline-end:1px solid var(--cds-border-subtle)}
+#map{flex:1;min-height:0;background:var(--cds-layer)}
+.find{grid-area:find;padding:var(--sp-4) var(--sp-5)}
+.results{grid-area:results;overflow-y:auto;padding:0 var(--sp-5) var(--sp-5);scrollbar-width:thin}
+
+/* search: Carbon search and button joined as one control */
+h1{margin:0 0 var(--sp-3);font-size:.875rem;font-weight:600;line-height:1.28572}
+.search{display:flex}
+.search .cds--search{flex:1}
+.search .cds--btn{flex:none;padding-inline-end:var(--sp-5);min-inline-size:0}
+.find .cds--select{margin-top:1px}
+.find .cds--select__arrow{width:1rem;height:100%}
+.find .cds--select-input{background-color:var(--cds-field);color:var(--cds-text-secondary)}
+#err{margin-top:var(--sp-3);color:var(--cds-text-primary);border-inline-start:3px solid var(--cds-support-warning);padding:var(--sp-2) var(--sp-3);background:var(--cds-layer)}
+#matches{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+#matches:not(:empty){margin-top:var(--sp-3)}
+#place{margin:0;font-size:1.25rem;line-height:1.4;letter-spacing:0;font-weight:400}
+
+/* result rows: Carbon accordion, small size, with a status icon, label and value in the heading */
+h2{margin:var(--sp-3) 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary);padding-block-end:var(--sp-2)}
+.row{border-block-start:1px solid var(--cds-border-subtle)}
+.row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1rem 6.75rem minmax(0,1fr) 1rem;gap:var(--sp-3);align-items:center;min-height:2rem;padding:.3125rem 0;transition:background-color 70ms cubic-bezier(.2,0,.38,.9)}
+.row>summary::-webkit-details-marker{display:none}
+.row>summary:hover{background:var(--cds-layer-hover);box-shadow:-.5rem 0 var(--cds-layer-hover),.5rem 0 var(--cds-layer-hover)}
+.row>summary:focus-visible,.about>summary:focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
+.row .l{color:var(--cds-text-secondary)}
+.row .v{font-weight:600;overflow-wrap:anywhere}
+.chev{transition:transform 110ms cubic-bezier(.2,0,.38,.9)}
+[open]>summary .chev{transform:rotate(180deg)}
+.st-ok{color:var(--cds-support-success)}
+.st-warn{color:var(--cds-support-warning)}
+.st-bad{color:var(--cds-support-error)}
+.st-none{color:var(--cds-icon-secondary)}
+.body{padding:var(--sp-2) 1.5rem var(--sp-4)}
+.body p{margin:0 0 var(--sp-3);overflow-wrap:anywhere;color:var(--cds-text-primary)}
+.body button{padding:0;border:0;background:none;font:inherit;color:var(--cds-link-primary);cursor:pointer}
+.body button:hover{text-decoration:underline;color:var(--cds-link-primary-hover)}
+.body button:focus-visible{outline:1px solid var(--cds-focus)}
+.about{margin-top:var(--sp-4);border-block:1px solid var(--cds-border-subtle)}
+.about>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:2rem}
+.about>summary::-webkit-details-marker{display:none}
+#rad{width:auto;height:2rem;appearance:auto;padding:0 var(--sp-3)}
+.about label{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0}
+.about p{margin:var(--sp-3) 0;font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
+
+/* map controls: one layer at a time. Radio inputs drawn as Carbon content switchers, one per group */
+.layers{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);padding:var(--sp-3) var(--sp-4);border-block-end:1px solid var(--cds-border-subtle)}
+.layers fieldset{margin:0;padding:0;border:0}
+.layers legend{padding:0 0 var(--sp-2);font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
+.switch{display:flex;border:1px solid var(--cds-border-inverse);border-radius:.25rem;overflow:hidden}
+.switch label{position:relative;display:flex;align-items:center;min-height:1.875rem;padding:0 var(--sp-4);cursor:pointer;white-space:nowrap;color:var(--cds-text-secondary);transition:background-color 70ms cubic-bezier(.2,0,.38,.9)}
+.switch label+label{border-inline-start:1px solid var(--cds-border-subtle)}
+.switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.switch label:hover{background:var(--cds-layer-hover);color:var(--cds-text-primary)}
+.switch label:has(:checked){background:var(--cds-layer-selected-inverse);color:var(--cds-text-inverse)}
+.switch label:has(:focus-visible){outline:2px solid var(--cds-focus);outline-offset:-2px;box-shadow:inset 0 0 0 3px var(--cds-focus-inset)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-5);padding:var(--sp-3) var(--sp-4);min-height:3rem;border-block-start:1px solid var(--cds-border-subtle);font-size:.75rem;letter-spacing:.32px}
+.bar label{display:flex;align-items:center;gap:var(--sp-3)}
+#legend{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);flex:1 1 16rem;color:var(--cds-text-secondary)}
+.sw{display:inline-block;width:.75rem;height:.75rem;margin-inline-end:var(--sp-2);vertical-align:-1px;border:1px solid var(--cds-border-strong)}
+input[type=range]{appearance:none;width:6rem;height:1rem;margin:0;background:linear-gradient(var(--cds-border-subtle),var(--cds-border-subtle)) center/100% 2px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:.875rem;height:.875rem;border-radius:50%;background:var(--cds-layer-selected-inverse)}
+input[type=range]::-moz-range-thumb{width:.875rem;height:.875rem;border:0;border-radius:50%;background:var(--cds-layer-selected-inverse)}
+input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offset:2px}
+.bar .cds--checkbox-label{font-size:.75rem;padding-block-start:0;align-items:center}
+
+/* Leaflet furniture in Carbon clothes */
+.leaflet-container{font:inherit}
+.leaflet-container .leaflet-control-attribution{font-size:.6875rem;background:var(--cds-background);color:var(--cds-text-secondary)}
+.leaflet-container .leaflet-control-attribution a{color:var(--cds-link-primary)}
+.leaflet-touch .leaflet-bar,.leaflet-bar{border:0;border-radius:0;box-shadow:0 1px 3px rgb(0 0 0/.3)}
+.leaflet-bar a,.leaflet-touch .leaflet-bar a{width:2.5rem;height:2.5rem;line-height:2.5rem;border-radius:0!important;background:var(--cds-background);color:var(--cds-text-primary);border-color:var(--cds-border-subtle);font:400 1.25rem/2.5rem 'IBM Plex Sans',system-ui,sans-serif}
+.leaflet-bar a:hover{background:var(--cds-layer-hover);color:var(--cds-text-primary)}
+.leaflet-bar a.leaflet-disabled{background:var(--cds-layer);color:var(--cds-text-disabled)}
+.leaflet-image-layer.px{image-rendering:pixelated}
+.labels{position:absolute;pointer-events:none}
+.compass{line-height:0;pointer-events:none}.compass svg{width:3.5rem;height:3.5rem}
+
+/* facts behind a dot on the map */
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--cds-background);color:var(--cds-text-primary);border-radius:0}
+.leaflet-popup-content{margin:var(--sp-4) var(--sp-5);font-size:.875rem;line-height:1.42857}
+.leaflet-container .leaflet-popup-content a{color:var(--cds-link-primary)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--cds-icon-primary)}
+
+/* phone: search, then the map with its controls, then results */
+@media(max-width:52rem){
+ .app{grid-template:"find" "map" "results"/minmax(0,1fr);height:auto}
+ .mapcol{border:0;border-block:1px solid var(--cds-border-subtle)}
+ #map{flex:none;height:44vh;min-height:16rem}
+ .results{overflow:visible;padding-top:var(--sp-4)}
+ .row>summary,.about>summary{min-height:2.75rem}
+ .switch label{min-height:2.75rem;padding:0 var(--sp-3)}
+ .layers{gap:var(--sp-3)}
+ .find input,.find select{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
