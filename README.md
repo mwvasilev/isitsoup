@@ -1,4 +1,8 @@
-# Victoria house lookup
+# Is it soup?
+
+**Victoria house lookup.** Is the ground under that house solid, or soup?
+
+Live at [mwvasilev.github.io/isitsoup](https://mwvasilev.github.io/isitsoup/).
 
 A static web page for Greater Victoria, BC. Type a street address to see mapped earthquake soil class,
 slope hazard, tsunami and flood zones, busy roads, nearby development, sirens and support services,
@@ -17,8 +21,9 @@ No build step. Serve this folder with any static host, or locally with `python3 
 [llms.txt](llms.txt) describes the output and how to report it; [AGENTS.md](AGENTS.md) is for agents changing the code.
 
 ## Look and feel
-The interface uses IBM's open source [Carbon Design System](https://carbondesignsystem.com) (Apache-2.0) and the IBM Plex Sans
-typeface (OFL-1.1). Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page. Not affiliated with IBM.
+The "Is it soup?" logo and colours sit on IBM's open source [Carbon Design System](https://carbondesignsystem.com) (Apache-2.0).
+Typefaces are Bagel Fat One and IBM Plex Sans (both OFL-1.1). Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page.
+Not affiliated with IBM.
 
 ## Sources and credits
 | Layer | Source |

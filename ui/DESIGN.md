@@ -1,11 +1,14 @@
-# Design rules for the house lookup
+# Design rules for Is it soup?
 
-The interface uses [Carbon](https://carbondesignsystem.com), IBM's open source design system (Apache-2.0), with the
-IBM Plex Sans typeface (OFL-1.1). It is plain HTML and CSS: there is no framework, and the site needs no build step to run.
+The page wears the "Is it soup?" brand on top of [Carbon](https://carbondesignsystem.com), IBM's open source design system
+(Apache-2.0). Carbon supplies the controls and behaviour, and the brand supplies the logo, colours and headline typeface.
+It is plain HTML and CSS: there is no framework, and the site needs no build step to run.
 
 | File | What it is | Edit it? |
 |---|---|---|
 | `ui/carbon.css` | Compiled from `@carbon/styles` 1.122.0, only the parts used here | No, rebuild it |
+| `ui/brand.css` | Brand colours and headline typeface, set as Carbon tokens for light and dark | Yes, this is the only stylesheet with hex codes |
+| `brand/` | Logo, favicon and app icon from the logo pack | No, replace them from the pack |
 | `ui/app.css` | Page layout, result rows, layer switches, map furniture | Yes, following the rules below |
 | `ui/build/` | `carbon.scss` and `package.json` to rebuild `carbon.css` | When adding a Carbon component |
 
@@ -13,13 +16,16 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 
 ## Rules
 1. **Look for a Carbon component first.** Add it to `carbon.scss` and use its `cds--` classes. Write custom CSS only when there is none.
-2. **Colour comes from tokens**, `var(--cds-…)`, never hex codes. That is what makes light and dark both work.
+2. **Colour comes from tokens**, `var(--cds-…)`, never hex codes. Their values live in `ui/brand.css`, which is what makes light and dark both work.
    The exception is data on the map, whose colours match the legend.
-3. **Blue means "you can act on this"** or "this is your house". Green, yellow and red are only for status.
+3. **Tomato means "you can act on this":** the Look up button and the underline on links. The selected layer is ink on light and noodle
+   on dark. Green, yellow and red are only for status, so never use tomato for a result.
+   The yellow house from the logo marks the house; a tapped spot is a plain dot.
 4. **Bold means "look at this".** Only `warn` and `bad` values are bold. Good results and plain facts are regular weight, and missing data is faint.
 5. **Status is never colour alone.** `row()` adds the icon: `ok` tick, `warn` triangle, `bad` filled circle, `none` dashed circle, blank for a plain fact.
 6. **Three text sizes in the page:** 20px for the address, 14px for everything else, 12px for group labels, legends and notes. Weights 400 and 600.
-7. **Spacing in steps of 4px**, using `--sp-2` to `--sp-5`. Separate with thin rules, not boxes, shadows or rounded cards.
+   Bagel Fat One is only for the address and the empty-state headline. Everything else, including group labels, is IBM Plex Sans.
+7. **Spacing in steps of 4px**, using `--sp-2` to `--sp-5`. Separate with thin rules, not boxes, shadows or cards. Controls have rounded corners (`--round`), content does not.
 8. **Answer first, detail on request.** A result is one line; its explanation goes in the row body. Aim for one line at 400px wide.
    In the body use `list()` for facts (name left, distance right, one quiet line below) and `note()` for caveats. No dense paragraphs.
 9. **Every legend entry explains itself.** Pass a tip to `key()` to show it on hover, focus or tap.
