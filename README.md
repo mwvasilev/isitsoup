@@ -12,6 +12,10 @@ This project is not affiliated with or endorsed by any of the sources below.
 No build step. Serve this folder with any static host, or locally with `python3 -m http.server`.
 (Opening index.html straight from disk will not load the data.)
 
+## For scripts and AI agents
+`node lookup.js "675 Belleville St, Victoria"` prints the same results as JSON (Node 18 or newer, nothing to install).
+[llms.txt](llms.txt) describes the output and how to report it; [AGENTS.md](AGENTS.md) is for agents changing the code.
+
 ## Look and feel
 The interface uses IBM's open source [Carbon Design System](https://carbondesignsystem.com) (Apache-2.0) and the IBM Plex Sans
 typeface (OFL-1.1). Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page. Not affiliated with IBM.

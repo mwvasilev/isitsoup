@@ -1,0 +1,17 @@
+# For AI agents
+
+## Looking up a property
+    node lookup.js "675 Belleville St, Victoria"
+
+Prints JSON. [llms.txt](llms.txt) describes the output and the rules for reporting it. The one that matters most:
+`no_data` means unknown, never safe.
+
+## Changing the code
+- The page and the script share their rules: `addr.js` (address matching), `hazards.js` (earthquake and water),
+  `area.js` (neighbourhood) and `lots.js` (property). Change a rule there, not in `index.html` or `lookup.js`.
+- `area.js` and `lots.js` return HTML, which `lookup.js` turns into JSON. It expects lists from `list()` and
+  caveats from `note()`. After changing a result, run the script and read the output.
+- A new result line needs an entry in `SOURCES` in `lookup.js`. A new kind of thing the data does not cover, or
+  now covers, goes in `NOT_CHECKED` there and in `llms.txt`.
+- Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page.
+- This repository is public. Do not use anyone's shortlist or home address in examples or tests.
