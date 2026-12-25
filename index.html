@@ -18,6 +18,7 @@
 <symbol id="i-bad" viewBox="0 0 32 32"><path d="M16,2C8.3,2,2,8.3,2,16s6.3,14,14,14s14-6.3,14-14C30,8.3,23.7,2,16,2z M14.9,8h2.2v11h-2.2V8z M16,25c-0.8,0-1.5-0.7-1.5-1.5S15.2,22,16,22c0.8,0,1.5,0.7,1.5,1.5S16.8,25,16,25z"/></symbol>
 <symbol id="i-none" viewBox="0 0 32 32"><path d="M7.7,4.7a14.7,14.7,0,0,0-3,3.1L6.3,9A13.26,13.26,0,0,1,8.9,6.3Z M4.6,12.3l-1.9-.6A12.51,12.51,0,0,0,2,16H4A11.48,11.48,0,0,1,4.6,12.3Z M2.7,20.4a14.4,14.4,0,0,0,2,3.9l1.6-1.2a12.89,12.89,0,0,1-1.7-3.3Z M7.8,27.3a14.4,14.4,0,0,0,3.9,2l.6-1.9A12.89,12.89,0,0,1,9,25.7Z M11.7,2.7l.6,1.9A11.48,11.48,0,0,1,16,4V2A12.51,12.51,0,0,0,11.7,2.7Z M24.2,27.3a15.18,15.18,0,0,0,3.1-3.1L25.7,23A11.53,11.53,0,0,1,23,25.7Z M27.4,19.7l1.9.6A15.47,15.47,0,0,0,30,16H28A11.48,11.48,0,0,1,27.4,19.7Z M29.2,11.6a14.4,14.4,0,0,0-2-3.9L25.6,8.9a12.89,12.89,0,0,1,1.7,3.3Z M24.1,4.6a14.4,14.4,0,0,0-3.9-2l-.6,1.9a12.89,12.89,0,0,1,3.3,1.7Z M20.3,29.3l-.6-1.9A11.48,11.48,0,0,1,16,28v2A21.42,21.42,0,0,0,20.3,29.3Z"/></symbol>
 <symbol id="i-search" viewBox="0 0 32 32"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></symbol>
+<symbol id="i-home" viewBox="0 0 32 32"><path d="M16.6123,2.2138a1.01,1.01,0,0,0-1.2427,0L1,13.4194l1.2427,1.5717L4,13.6209V26a2.0041,2.0041,0,0,0,2,2H26a2.0037,2.0037,0,0,0,2-2V13.63L29.7573,15,31,13.4282ZM18,26H14V18h4Zm2,0V18a2.0023,2.0023,0,0,0-2-2H14a2.002,2.002,0,0,0-2,2v8H6V12.0615l10-7.79,10,7.8005V26Z"/></symbol>
 <symbol id="i-down" viewBox="0 0 32 32"><path d="M16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12z"/></symbol>
 </svg>
 <div class="app">
@@ -42,8 +43,11 @@
 </div></fieldset>
 <fieldset><legend>Neighbourhood</legend><div class="switch">
 <label title="Busy roads and traffic counts"><input type="radio" name="layer" value="traffic">Traffic</label>
-<label title="Tall buildings, proposals and growth areas"><input type="radio" name="layer" value="dev">Development</label>
-<label title="Sirens and support services"><input type="radio" name="layer" value="svc">Services</label>
+<label title="What kind of homes are nearby"><input type="radio" name="layer" value="homes">Homes</label>
+<label title="Proposals, permits, new houses, lot splits and growth areas"><input type="radio" name="layer" value="dev">Development</label>
+<label title="Groceries, coffee, restaurants, pubs, schools, parks, rec centres, pools, libraries and beaches"><input type="radio" name="layer" value="amen">Amenities</label>
+<label title="Bike lanes, paths and trails"><input type="radio" name="layer" value="bike">Bike</label>
+<label title="Sirens, shelters, supportive housing and harm reduction"><input type="radio" name="layer" value="svc">Sirens, support</label>
 </div></fieldset>
 </div>
 <div id="map"></div>
@@ -62,7 +66,7 @@
 <p>If a worse class lies within that distance, the page tells you to plan for it. The 50 m default is an assumption, not from the maps.</p>
 <p><b>Not a site assessment.</b> This is a screening aid from public regional maps. Have an engineer, insurer or the municipality confirm anything that matters.</p>
 <p><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, slope to about 20 m, and the City 2016 map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the municipalities' own shapes, slightly simplified.</p>
-<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Support services: Island Health, BC Housing, 211 BC, news reports and operators' own pages, checked December 2026. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Women's and transition housing is left out for residents' safety. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. Schools: DataBC. Bike lane types: City of Victoria open data. Support services: Island Health, BC Housing, 211 BC, news reports and operators' own pages, checked December 2026. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Women's and transition housing is left out for residents' safety. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
 </details>
 </section>
 </div>
@@ -85,17 +89,18 @@ const SOFT={1:'low',2:'low',3:'moderate',4:'moderate to high',5:'high'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s[0].toUpperCase()+s.slice(1);
+let run=0,spot=null;
 let L1,base,marker,circle,bases={},overlays={};
 $('preset').innerHTML+=HOUSES.map((h,i)=>`<option value="${i}">${esc(h[0])}</option>`).join('');
-const key=(c,t)=>`<span><i class="sw" style="background:${c}"></i>${t}</span>`;
+const key=(c,t,tip)=>Area.key(c,t,0,tip);
 const LEGEND={
- monahan:Object.entries(MON).map(([k,v])=>key(SWM[k],v[0]+' '+v[1])),
+ monahan:Object.entries(MON).map(([k,v])=>key(SWM[k],v[0]+' '+v[1],`Expect ${SOFT[k]} amplification of shaking.`)),
  city:[['38,114,0','B rock'],['95,160,60','B-C'],['150,205,120','C very dense soil'],['245,235,120','C-D'],['255,170,60','D-E'],['230,60,60','E soft soil']].map(([c,t])=>key('rgb('+c+')',t)),
  slope:[['235,190,0','Moderate'],['196,20,40','High'],['230,120,40','Low to high (little data)']].map(([c,t])=>key('rgb('+c+')',t)),
  tsunami:[key('rgb(123,31,162)','Tsunami planning zone')],
  flood:[key('rgb(21,101,192)','Mapped flood plain')],
  ...Area.LEGEND,
- gm:[['180,180,180','Low'],['215,245,165','Low to moderate'],['255,190,120','Low to high'],['250,240,40','Moderate'],['255,120,120','Moderate to high'],['225,20,20','High'],['104,79,139','Purple tint: liquefaction']].map(([c,t])=>key('rgb('+c+')',t)),
+ gm:[['180,180,180','Low'],['215,245,165','Low to moderate'],['255,190,120','Low to high'],['250,240,40','Moderate'],['255,120,120','Moderate to high'],['225,20,20','High'],['104,79,139','Purple tint: liquefaction','Wet, loose soil that can act like a liquid in strong shaking.']].map(([c,t,tip])=>key('rgb('+c+')',t,tip)),
 };
 // the published map each traced layer came from
 const ORIG={monahan:['monahan','Show the published Monahan map'],gm:['gm','Show the published 2000 map'],slope:['gm','Show the published 2000 map (slope hazard is dotted)']};
@@ -113,10 +118,12 @@ function show(){
  $('origwrap').hidden=!o;if(o)$('origname').textContent=o[1];
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
+ for(const b of $('legend').querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',overlays[k]?.shows?overlays[k].shows(b.dataset.kind):true);
 }
 function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=832)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
 $('layers').addEventListener('change',()=>{$('orig').checked=false;show()});
 $('orig').addEventListener('change',show);
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind]'),g=overlays[layer()];if(!b||!g?.toggle)return;g.toggle(b.dataset.kind);b.setAttribute('aria-pressed',g.shows(b.dataset.kind))});
 const ready=Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('base/base.json').then(r=>r.json())]).then(([l,b])=>{
  L1=l;
  for(const k of ['monahan','gm']) bases[k]=L.layerGroup(b[k].map(t=>L.imageOverlay(t.f,[[t.s,t.w],[t.n,t.e]],{pane:'hazard'})));
@@ -133,8 +140,14 @@ Lots.attach(map);
 const Compass=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','compass');d.setAttribute('role','img');d.setAttribute('aria-label','Compass: north is up, south is down, east is right, west is left');
  d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#3c424a"/><path d="M40 16 L47 40 L33 40 Z" fill="#c62828"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="IBM Plex Sans,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14161a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
 new Compass({position:'topright'}).addTo(map);
+// a way back to the house, shown only once it is out of the middle of the view
+const Back=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar back');d.hidden=true;d.innerHTML='<a href="#" role="button" title="Back to the house" aria-label="Back to the house"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-home"/></svg></a>';
+ L.DomEvent.disableClickPropagation(d);L.DomEvent.on(d.firstChild,'click',e=>{L.DomEvent.preventDefault(e);if(spot)map.setView([spot[0],spot[1]],Math.max(map.getZoom(),16))});
+ return this.box=d},update(){this.box.hidden=!spot||map.getBounds().pad(-.25).contains([spot[0],spot[1]])}});
+const back=new Back({position:'topleft'}).addTo(map);
+map.on('move',()=>back.update());
 Basemap.load(map,'base/streets.json').then(x=>{base=x;x.ground.addTo(map);show()}).catch(()=>say('The street map did not load. Reload to try again.'));
-$('op').addEventListener('input',e=>{for(const g of Object.values(overlays))g.eachLayer(x=>{const v=+e.target.value,o=x.options;if(o.fixed)return;x.setOpacity?x.setOpacity(v):x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})});
+$('op').addEventListener('input',e=>{for(const g of Object.values(overlays))g.strength?g.strength(+e.target.value):g.eachLayer(x=>{const v=+e.target.value,o=x.options;if(o.fixed)return;x.setOpacity?x.setOpacity(v):x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})});
 // pixel access
 const cache={};
 function tileData(t){if(!cache[t.f])cache[t.f]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=t.w;c.height=t.h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);res(x.getImageData(0,0,t.w,t.h).data)};im.onerror=rej;im.src=t.f});return cache[t.f]}
@@ -151,7 +164,7 @@ const opened=new Set();
 const icon=(n,c='icon',label)=>`<svg class="${c}" viewBox="0 0 32 32" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}><use href="#i-${n}"/></svg>`;
 const STATUS={ok:'Low concern',warn:'Caution',bad:'High concern',none:'No data'};
 const status=t=>STATUS[t]?icon(t,'icon st-'+t,STATUS[t]):'<span></span>';
-const row=(id,label,value,tone,body,layer)=>`<details class="row" data-id="${id}"${opened.has(id)?' open':''}><summary>${status(tone)}<span class="l">${label}</span><span class="v">${value}</span>${icon('down','icon chev')}</summary><div class="body">${body.filter(Boolean).map(t=>`<p>${t}</p>`).join('')}${layer?`<button data-layer="${layer}">Show on map</button>`:''}</div></details>`;
+const row=(id,label,value,tone,body,layer)=>`<details class="row t-${tone||'fact'}" data-id="${id}"${opened.has(id)?' open':''}><summary>${status(tone)}<span class="l">${label}</span><span class="v">${value}</span>${icon('down','icon chev')}</summary><div class="body">${body.filter(Boolean).map(t=>/^<(ul|p)/.test(t)?t:`<p>${t}</p>`).join('')}${layer?`<button data-layer="${layer}">Show on map</button>`:''}</div></details>`;
 document.querySelector('.results').addEventListener('toggle',e=>{const id=e.target.dataset?.id;if(id)opened[e.target.open?'add':'delete'](id)},true);
 document.querySelector('.results').addEventListener('click',e=>{const k=e.target.dataset?.layer;if(k)pickLayer(k)});
 const CRD='<a href="https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping" target="_blank" rel="noopener">CRD coastal flood maps</a>';
@@ -191,12 +204,14 @@ async function water(lat,lon,R){
   row('tsunami','Tsunami',val(t,vic||saan),tone(t,vic||saan),[vic||saan?`${vic?'City of Victoria':'Saanich'} planning zone, from 2020-21 modelling.`:`Open zone data was found only for Victoria and Saanich. Check the ${CRD}.`,'After strong shaking near the water, go to high ground whatever the map says.'],'tsunami')+
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.',`Coastal flooding and sea level rise are not included. See the ${CRD}.`],'flood');
 }
-let run=0,spot=null;
+
 async function look(lat,lon,label){
  try{await ready}catch{return}
  const me=++run,R=+$('rad').value;spot=[lat,lon,label];
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
- circle=L.circle([lat,lon],{radius:R,color:'#0f62fe',weight:2,fill:false,dashArray:'4 4'}).addTo(map);
+ circle=L.circle([lat,lon],{radius:R,color:'#0f62fe',weight:2,fill:false,dashArray:'4 4'});
+ // the ring carries an S at its south point, so the sunny side is easy to read
+ circle=L.layerGroup([circle,L.marker([lat-R/111320,lon],{icon:L.divIcon({className:'south',html:'S',iconSize:[16,16]}),interactive:false,keyboard:false,alt:'South'})]).addTo(map);
  marker=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#0f62fe',fillOpacity:1}).addTo(map);
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
  $('place').textContent=label||`Pin at ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
@@ -211,7 +226,7 @@ async function look(lat,lon,label){
 }
 function parse(s){s=s.trim();let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||s.match(/^\(?\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*\)?$/);if(!m)return null;let a=+m[1],b=+m[2];if(a<0&&b>0)[a,b]=[b,a];return [a,b]}
 let addrIndex;
-function clearResult(){run++;spot=null;if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map)}
+function clearResult(){run++;spot=null;if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map);back.update()}
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');look(h.lat,h.lon,h.label)}
