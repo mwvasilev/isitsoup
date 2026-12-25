@@ -1,0 +1,64 @@
+// Lot size (ParcelMap BC), zoning (Victoria, Saanich) and permits (Victoria, past year), from lots/*.json.
+// Lot record: [area m2, municipality, zone index, strata lots on parcel, is strata, permits, parts[rings[delta coords x1e6]]]
+(function(){
+let index,lines=null,outline=null;const cache={};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const loadIndex=()=>index||(index=get('lots/index.json').catch(e=>{index=null;throw e}));
+function loadTile(k){return cache[k]||(cache[k]=get('lots/'+k+'.json').then(t=>{for(const l of t)l.ll=l[6].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e6,-123.7+x/1e6])}return o}));return t}).catch(e=>{delete cache[k];throw e}))}
+const inRing=(lat,lon,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((a>lat)!==(d>lat)&&lon<(e-b)*(lat-a)/(d-a)+b)c=!c}return c};
+const inside=(l,lat,lon)=>l.ll.some(p=>inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h)));
+// metres from the point to the lot's edge
+function dist(l,lat,lon){const kx=111320*Math.cos(lat*Math.PI/180),ky=111320;let best=1e9;for(const p of l.ll)for(const r of p)for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1)));best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}return best}
+// width x depth of the smallest box around the lot, only when the lot is close to a rectangle
+function sides(l){
+ if(l.ll.length!==1)return null;const r=l.ll[0][0],kx=111320*Math.cos(r[0][0]*Math.PI/180),P=r.map(([a,o])=>[(o-r[0][1])*kx,(a-r[0][0])*111320]);
+ let best=null;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],g=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(g),s=Math.sin(g),u=P.map(p=>p[0]*c+p[1]*s),v=P.map(p=>p[1]*c-p[0]*s),w=Math.max(...u)-Math.min(...u),h=Math.max(...v)-Math.min(...v);if(!best||w*h<best[0])best=[w*h,Math.min(w,h),Math.max(w,h)]}
+ return best&&l[0]/best[0]>.9?best.slice(1):null;
+}
+async function find(lat,lon){
+ const I=await loadIndex(),k=Math.floor((lon-I.x0)/I.dx)+'_'+Math.floor((lat-I.y0)/I.dy);
+ if(!I.tiles.includes(k))return{I,lot:null};
+ const t=await loadTile(k),hit=t.filter(l=>inside(l,lat,lon)).sort((a,b)=>a[0]-b[0]);
+ if(hit.length)return{I,lot:hit[0]};
+ let near=null,d=30;for(const l of t){const x=dist(l,lat,lon);if(x<d){d=x;near=l}}
+ return{I,lot:near,near:d};
+}
+const day=s=>new Date(s+'T12:00').toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric'});
+function rows({I,lot,near},row){
+ if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',['Tap inside the property on the map.']);
+ const[area,muni,zi,n,strata,permits]=lot,ft=Math.round(area*10.7639).toLocaleString('en-CA'),sd=sides(lot),z=I.zones[zi],vic=muni==='Victoria',k=permits.length;
+ return '<h2>Property</h2>'+
+ row('size','Lot size',`${ft} sq ft`,'',[
+  `${area.toLocaleString('en-CA')} m²${sd?`, about ${Math.round(sd[0]*3.281)} × ${Math.round(sd[1]*3.281)} ft`:''}. ${esc(muni)}.`,
+  strata?`Strata property: this is the whole parcel, shared by ${n} strata ${n===1?'lot':'lots'}.`:'',
+  near!==undefined?`The pin is just outside any lot, so this is the nearest one (${Math.round(near)} m).`:'',
+  'From the provincial parcel map; a survey governs.'])+
+ row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
+ row('permits','Permits',vic?k?`${k} in the past year`:'None in the past year':'No data here',vic?'':'none',vic?[
+  ...permits.map(p=>`<b>${day(p[1])}</b> · ${esc(p[2])} ${esc(p[0])}${p[4]>0?` · $${p[4].toLocaleString('en-CA')}`:''}<br>${esc(p[3])}`),
+  'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Only included for the City of Victoria. Ask ${esc(muni)} for this property's permit history.`]);
+}
+window.Lots={
+ async muni(lat,lon){const r=await find(lat,lon);return r.lot?r.lot[1]:''},
+ // result rows for the lot at a point; draws its outline if this lookup is still current
+ async rows(map,lat,lon,row,current){
+  this.clearOutline(map);const r=await find(lat,lon);
+  if(r.lot&&current()){this.clearOutline(map);outline=L.polygon(r.lot.ll,{pane:'lot',color:'#1b1f8a',weight:3,fill:false,interactive:false}).addTo(map)}
+  return rows(r,row);
+ },
+ clearOutline(map){if(outline){map.removeLayer(outline);outline=null}},
+ // thin lot lines when zoomed in close
+ attach(map){
+  const renderer=L.canvas({pane:'lot'});let run=0;
+  map.on('moveend',async()=>{
+   const me=++run;if(lines){map.removeLayer(lines);lines=null}
+   if(map.getZoom()<17)return;
+   const I=await loadIndex(),b=map.getBounds(),all=[];
+   for(let x=Math.floor((b.getWest()-I.x0)/I.dx);x<=Math.floor((b.getEast()-I.x0)/I.dx);x++)for(let y=Math.floor((b.getSouth()-I.y0)/I.dy);y<=Math.floor((b.getNorth()-I.y0)/I.dy);y++)if(I.tiles.includes(x+'_'+y))all.push(...await loadTile(x+'_'+y));
+   if(me!==run)return;
+   lines=L.layerGroup(all.filter(l=>b.intersects(l.ll[0][0])).map(l=>L.polygon(l.ll,{renderer,color:'#4a4f78',weight:1,opacity:.7,fill:false,interactive:false}))).addTo(map);
+  });
+ }
+};
+})();
