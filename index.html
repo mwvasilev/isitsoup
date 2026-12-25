@@ -32,9 +32,9 @@ select{padding:7px 8px;border:1px solid var(--rule);border-radius:8px;background
 #matches button{margin-top:8px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--soft);font-size:14px;cursor:pointer}
 #place{font-weight:700;font-size:16px;margin:4px 0 0}
 .hint{color:var(--mute);font-size:13px}
-h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 2px}
+h2{font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 0}
 .row{border-bottom:1px solid var(--rule)}
-.row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:10px 104px minmax(0,1fr) 14px;gap:10px;align-items:center;min-height:40px;padding:6px 0}
+.row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:10px 104px minmax(0,1fr) 14px;gap:10px;align-items:center;min-height:33px;padding:4px 0}
 .row>summary::-webkit-details-marker{display:none}
 .row>summary::after{content:"";width:7px;height:7px;border:solid var(--mute);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);justify-self:center;margin-top:-4px}
 .row[open]>summary::after{transform:rotate(225deg);margin-top:4px}
@@ -47,7 +47,8 @@ h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 2px}
 .about{margin-top:14px;font-size:13px;color:var(--mute)}.about>summary{cursor:pointer;padding:6px 0;color:var(--ink)}.about p{margin:8px 0}
 .about label{display:flex;align-items:center;gap:8px;color:var(--ink)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 14px;border-top:1px solid var(--rule);font-size:13px}
-.bar label{display:flex;align-items:center;gap:8px}.bar label.pick{font-weight:600;white-space:nowrap}
+.bar label{display:flex;align-items:center;gap:8px}
+.layers{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px;border-bottom:1px solid var(--rule)}.layers label{flex:none;position:relative;cursor:pointer}.layers input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.layers span{display:block;padding:5px 11px;border:1px solid var(--rule);border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}.layers input:checked+span{background:var(--teal);border-color:var(--teal);color:var(--onteal)}.layers input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}.layers label:hover input:not(:checked)+span{background:var(--soft)}
 #legend{display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--mute);flex:1 1 260px}
 .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgb(0 0 0/.25)}
 .labels{position:absolute;pointer-events:none}
@@ -61,6 +62,7 @@ h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 2px}
  .results{overflow:visible}
  .row>summary{min-height:44px}
  select{font-size:16px}
+ .layers{flex-wrap:nowrap;overflow-x:auto;padding:8px 14px}.layers span{padding:9px 12px}
 }
 </style>
 </head>
@@ -74,12 +76,19 @@ h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 2px}
 <div id="matches"></div>
 </section>
 <section class="mapcol" aria-label="Map">
+<div class="layers" id="layers" role="radiogroup" aria-label="Map layer">
+<label title="Soil class (Monahan map)"><input type="radio" name="layer" value="monahan" checked><span>Soil</span></label>
+<label title="Soil class (City of Victoria 2016 map)"><input type="radio" name="layer" value="city"><span>Soil (City)</span></label>
+<label title="Shaking and liquefaction"><input type="radio" name="layer" value="gm"><span>Shaking</span></label>
+<label title="Slope hazard"><input type="radio" name="layer" value="slope"><span>Slope</span></label>
+<label title="Tsunami zones (Victoria, Saanich)"><input type="radio" name="layer" value="tsunami"><span>Tsunami</span></label>
+<label title="Flood plain (Saanich)"><input type="radio" name="layer" value="flood"><span>Flood</span></label>
+<label title="Busy roads and traffic counts"><input type="radio" name="layer" value="traffic"><span>Traffic</span></label>
+<label title="Tall buildings, proposals and growth areas"><input type="radio" name="layer" value="dev"><span>Development</span></label>
+<label title="Sirens and support services"><input type="radio" name="layer" value="svc"><span>Services</span></label>
+</div>
 <div id="map"></div>
 <div class="bar">
-<label class="pick">Map layer <select id="layer">
-<optgroup label="Earthquake"><option value="monahan">Soil class (Monahan)</option><option value="city">Soil class (City of Victoria 2016)</option><option value="gm">Shaking and liquefaction</option><option value="slope">Slope hazard</option></optgroup>
-<optgroup label="Water"><option value="tsunami">Tsunami zones (Victoria, Saanich)</option><option value="flood">Flood plain (Saanich)</option></optgroup>
-</select></label>
 <div id="legend"></div>
 <label id="opwrap">Colour <input id="op" type="range" min="0" max="0.9" step="0.05" value="0.55" aria-label="Colour strength" style="width:90px"></label>
 <label id="origwrap"><input type="checkbox" id="orig"> <span id="origname"></span></label>
@@ -88,13 +97,13 @@ h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 2px}
 <section class="results" aria-live="polite">
 <div id="place"></div>
 <div id="empty" class="hint">Look up an address, choose a house, or tap the map.</div>
-<div id="quake"></div><div id="water"></div><div id="lot"></div>
+<div id="quake"></div><div id="water"></div><div id="area"></div><div id="lot"></div>
 <details class="about"><summary>Settings, limits and sources</summary>
 <label>Check for worse ground within <select id="rad"><option value="25">25 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select></label>
 <p>If a worse class lies within that distance, the page tells you to plan for it. The 50 m default is an assumption, not from the maps.</p>
 <p><b>Not a site assessment.</b> This is a screening aid from public regional maps. Have an engineer, insurer or the municipality confirm anything that matters.</p>
 <p><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, slope to about 20 m, and the City 2016 map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the municipalities' own shapes, slightly simplified.</p>
-<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts and emergency routes: City of Victoria open data; the City does not state the units, so vehicles per day is this page's reading. Development: City of Victoria and Saanich application and permit data, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Support services: Island Health, BC Housing, 211 BC, news reports and operators' own pages, checked December 2026. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Women's and transition housing is left out for residents' safety. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
 </details>
 </section>
 </div>
@@ -102,6 +111,7 @@ h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 0 2px}
 <script src="addr.js"></script>
 <script src="basemap.js"></script>
 <script src="lots.js"></script>
+<script src="area.js"></script>
 <script>
 {
 const HOUSES=[];
@@ -125,17 +135,19 @@ const LEGEND={
  slope:[['235,190,0','Moderate'],['196,20,40','High'],['230,120,40','Low to high (little data)']].map(([c,t])=>key('rgb('+c+')',t)),
  tsunami:[key('rgb(123,31,162)','Tsunami planning zone')],
  flood:[key('rgb(21,101,192)','Mapped flood plain')],
+ ...Area.LEGEND,
  gm:[['180,180,180','Low'],['215,245,165','Low to moderate'],['255,190,120','Low to high'],['250,240,40','Moderate'],['255,120,120','Moderate to high'],['225,20,20','High'],['104,79,139','Purple tint: liquefaction']].map(([c,t])=>key('rgb('+c+')',t)),
 };
 // the published map each traced layer came from
 const ORIG={monahan:['monahan','Show the published Monahan map'],gm:['gm','Show the published 2000 map'],slope:['gm','Show the published 2000 map (slope hazard is dotted)']};
 const map=L.map('map',{zoomSnap:0.5,minZoom:11,maxZoom:18}).setView([48.44,-123.38],12);
-for(const [n,z] of [['ground',200],['hazard',350],['lot',410],['streets',420],['labels',450]]){map.createPane(n).style.zIndex=z;map.getPane(n).style.pointerEvents='none'}
+for(const [n,z] of [['ground',200],['hazard',350],['lot',410],['streets',420],['overlines',430],['labels',450],['dots',460]]){map.createPane(n).style.zIndex=z;map.getPane(n).style.pointerEvents=n==='dots'?'auto':'none'}
 map.attributionControl.setPrefix('');
 map.attributionControl.addAttribution('Streets: © OpenStreetMap contributors, Overture Maps');
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+const layer=()=>document.querySelector('[name=layer]:checked').value;
 function show(){
- const k=$('layer').value,o=ORIG[k],orig=!!o&&$('orig').checked;
+ const k=layer(),o=ORIG[k],orig=!!o&&$('orig').checked;
  for(const g of [...Object.values(overlays),...Object.values(bases)])map.removeLayer(g);
  (orig?bases[o[0]]:overlays[k])?.addTo(map);
  if(base)for(const g of [base.streets,base.labels])orig?map.removeLayer(g):g.addTo(map);
@@ -143,8 +155,8 @@ function show(){
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
 }
-function pickLayer(k){$('layer').value=k;$('orig').checked=false;show();if(innerWidth<=820)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
-$('layer').addEventListener('change',()=>{$('orig').checked=false;show()});
+function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=820)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
+$('layers').addEventListener('change',()=>{$('orig').checked=false;show()});
 $('orig').addEventListener('change',show);
 const ready=Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('base/base.json').then(r=>r.json())]).then(([l,b])=>{
  L1=l;
@@ -157,12 +169,13 @@ const ZCOL={tsunami:'#7b1fa2',flood:'#1565c0'};
 let zones;
 const loadZones=()=>zones||(zones=fetch('data/zones.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{zones=null;throw e}));
 loadZones().then(z=>{for(const k in ZCOL)overlays[k]=L.layerGroup(z[k].map(p=>L.polygon(p,{pane:'hazard',color:ZCOL[k],weight:1,fillOpacity:+$('op').value,interactive:false})));show()}).catch(()=>{});
+Area.layers(+$('op').value).then(a=>{Object.assign(overlays,a);show()}).catch(()=>say('The neighbourhood layers did not load. Reload to try again.'));
 Lots.attach(map);
 const Compass=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','compass');d.setAttribute('role','img');d.setAttribute('aria-label','Compass: north is up, south is down, east is right, west is left');
  d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#3c424a"/><path d="M40 16 L47 40 L33 40 Z" fill="#c62828"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14161a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
 new Compass({position:'topright'}).addTo(map);
 Basemap.load(map,'base/streets.json').then(x=>{base=x;x.ground.addTo(map);show()}).catch(()=>say('The street map did not load. Reload to try again.'));
-$('op').addEventListener('input',e=>{for(const g of Object.values(overlays))g.eachLayer(x=>x.setOpacity?x.setOpacity(+e.target.value):x.setStyle({fillOpacity:+e.target.value}))});
+$('op').addEventListener('input',e=>{for(const g of Object.values(overlays))g.eachLayer(x=>{const v=+e.target.value,o=x.options;if(o.fixed)return;x.setOpacity?x.setOpacity(v):x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})});
 // pixel access
 const cache={};
 function tileData(t){if(!cache[t.f])cache[t.f]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=t.w;c.height=t.h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);res(x.getImageData(0,0,t.w,t.h).data)};im.onerror=rej;im.src=t.f});return cache[t.f]}
@@ -227,15 +240,16 @@ async function look(lat,lon,label){
  $('place').textContent=label||`Pin at ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
  $('empty').hidden=true;
  const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{if(me===run)$(id).innerHTML=`<p class="hint">${what} did not load. Look the address up again.</p>`});
- for(const id of ['quake','water','lot'])$(id).innerHTML='';
+ for(const id of ['quake','water','area','lot'])$(id).innerHTML='';
  $('quake').innerHTML='<p class="hint">Looking up…</p>';
  fill('quake',quake(lat,lon,R),'Earthquake results');
  fill('water',water(lat,lon,R),'Water results');
+ fill('area',Lots.about(lat,lon).then(a=>Area.rows(lat,lon,row,a)),'Neighbourhood results');
  fill('lot',Lots.rows(map,lat,lon,row,()=>me===run),'Property details');
 }
 function parse(s){s=s.trim();let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||s.match(/^\(?\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*\)?$/);if(!m)return null;let a=+m[1],b=+m[2];if(a<0&&b>0)[a,b]=[b,a];return [a,b]}
 let addrIndex;
-function clearResult(){run++;spot=null;if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map)}
+function clearResult(){run++;spot=null;if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map)}
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');look(h.lat,h.lon,h.label)}
