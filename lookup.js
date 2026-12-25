@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// The house lookup from the command line, as JSON. Runs the page's own rules on the files in this folder.
+// Needs Node 18 or newer. No packages to install and no network access. See llms.txt.
+'use strict';
+const fs=require('fs'),path=require('path'),zlib=require('zlib');
+
+const USAGE=`Usage: node lookup.js [--radius 25|50|100] "675 Belleville St, Victoria"
+       node lookup.js 48.41950,-123.36713
+       node lookup.js "<Google Maps link with coordinates>"
+Prints JSON. Exit code 0: results. 2: address not found or ambiguous, or bad input. 1: something failed.`;
+
+// --- what area.js and lots.js expect from a browser
+const read=f=>fs.readFileSync(path.join(__dirname,f));
+const json=f=>JSON.parse(read(f));
+global.window=global;
+global.fetch=async f=>({ok:true,json:async()=>json(f)});
+global.L={latLngBounds([s,w],[n,e]){return{getSouth:()=>s,getWest:()=>w,getNorth:()=>n,getEast:()=>e,
+ intersects:ring=>{const a=ring.map(p=>p[0]),o=ring.map(p=>p[1]);return Math.max(...a)>=s&&Math.min(...a)<=n&&Math.max(...o)>=w&&Math.min(...o)<=e}}}};
+const {Addr}=require('./addr.js'),{Hazards}=require('./hazards.js');
+require('./lots.js');require('./area.js');
+
+// --- hazard grids: 8-bit RGBA PNGs, not interlaced
+const images={};
+function pixels(tile){
+ if(images[tile.f])return images[tile.f];
+ const b=read(tile.f),idat=[];let w,h;
+ for(let i=8;i<b.length;){const n=b.readUInt32BE(i),type=b.toString('latin1',i+4,i+8),d=b.subarray(i+8,i+8+n);
+  if(type==='IHDR'){w=d.readUInt32BE(0);h=d.readUInt32BE(4);if(d[8]!==8||d[9]!==6||d[12])throw new Error(tile.f+': expected an 8-bit RGBA PNG')}
+  if(type==='IDAT')idat.push(d);i+=12+n}
+ const raw=zlib.inflateSync(Buffer.concat(idat)),row=w*4,out=Buffer.alloc(row*h);
+ for(let y=0;y<h;y++){const f=raw[y*(row+1)],from=y*(row+1)+1,to=y*row;
+  for(let x=0;x<row;x++){const a=x>=4?out[to+x-4]:0,u=y?out[to+x-row]:0,c=x>=4&&y?out[to+x-row-4]:0;let p=0;
+   if(f===1)p=a;else if(f===2)p=u;else if(f===3)p=(a+u)>>1;else if(f===4){const q=a+u-c,pa=Math.abs(q-a),pb=Math.abs(q-u),pc=Math.abs(q-c);p=pa<=pb&&pa<=pc?a:pb<=pc?u:c}
+   out[to+x]=raw[from+x]+p}}
+ return images[tile.f]=out;
+}
+
+// --- turning the page's result lines into data
+const ENT={amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"};
+const text=h=>String(h).replace(/<br\s*\/?>/g,'; ').replace(/<[^>]+>/g,'').replace(/&(amp|lt|gt|quot|#39);/g,(_,e)=>ENT[e]).replace(/\s+/g,' ').trim();
+const links=h=>[...String(h).matchAll(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(m=>({name:text(m[2]),url:text(m[1])}));
+const LEVEL={ok:'low_concern',warn:'caution',bad:'high_concern',none:'no_data'};
+const src=(name,url)=>url?{name,url}:{name};
+const MONAHAN=src('P.A. Monahan, Soil Hazard Map of Greater Victoria','https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf');
+const CITYMAP=src('City of Victoria, Citywide Seismic Vulnerability Assessment, Fig. 11b (2016)','https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment');
+const GM=src('Monahan et al. 2000, GM2000-01 Relative Earthquake Hazard Map, BC Geological Survey','https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf');
+const CRD=src('CRD Coastal Flood Inundation Mapping, via City of Victoria and Saanich open data','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
+const VIC=src('City of Victoria open data','https://opendata.victoria.ca');
+const SAAN=src('District of Saanich open data','https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html');
+const OSM=src('OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright');
+const OVERTURE=src('Overture Maps','https://overturemaps.org');
+const PARCEL=src('ParcelMap BC (Open Government Licence - British Columbia)','https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric');
+const MUNI=src('Municipal application pages, permits and data (Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal, Langford); each item carries its own link');
+const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],slope:[GM],tsunami:[CRD],flood:[SAAN],
+ traffic:[VIC,SAAN,OSM],homes:[VIC,src('Statistics Canada address counts'),PARCEL,OVERTURE],props:[MUNI],builds:[MUNI],
+ allowed:[src('City of Victoria Zoning Bylaw 2018','https://www.victoria.ca/media/file/zoning-bylaw-2018'),SAAN],
+ amen:[OSM,OVERTURE,src('DataBC (schools)'),VIC],sirens:[src('DataBC (hospitals, first responders)'),VIC],
+ support:[src('Island Health, BC Housing, 211 BC, news reports and operators\' pages')],
+ size:[PARCEL],zone:[VIC,SAAN],permits:[VIC]};
+const out=[];
+function row(id,label,value,tone,body){
+ const notes=[],details=[],items=[];
+ for(const part of body.filter(Boolean)){
+  if(/^<p class="helper">/.test(part)){notes.push(text(part));continue}
+  const at=part.indexOf('<ul class="items">');
+  if(at<0){details.push(text(part));continue}
+  const group=text(part.slice(0,at));
+  for(const li of part.slice(at).split('<li>').slice(1)){
+   const m=li.match(/^<b>([\s\S]*?)<\/b><span>([\s\S]*?)<\/span>(?:<div>([\s\S]*?)<\/div>)?<\/li>/);
+   if(!m){details.push(text(li));continue}
+   const item={name:text(m[1]),value:text(m[2])};if(group)item.group=group;if(m[3])item.note=text(m[3]);
+   const u=links(m[3]||'')[0];if(u)item.url=u.url;
+   items.push(item);
+  }
+ }
+ const r={id,label,value:text(value),level:LEVEL[tone]||'fact'};
+ if(details.length)r.details=details;
+ const found=body.filter(t=>t&&!t.includes('<ul class="items">')).flatMap(links);
+ if(found.length)r.links=found;
+ if(items.length)r.items=items;
+ if(notes.length)r.caveats=notes;
+ r.sources=SOURCES[id]||[];
+ out.push(r);
+ return '';
+}
+
+// Things no lookup here covers, so an agent does not read silence as good news
+const NOT_CHECKED=['price, listing history and assessed value','building age, condition, foundation and seismic retrofit',
+ 'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
+ 'backyard direction, floor plan and parking','permit history older than one year, or outside the City of Victoria',
+ 'coastal storm flooding and sea level rise'];
+// the hazard maps, streets and lots cover this box
+const AREA={south:48.3,north:48.75,west:-123.7,east:-123.25};
+
+function fail(code,error,more){process.stdout.write(JSON.stringify({ok:false,error,...more},null,1)+'\n');process.exit(code)}
+
+async function main(args){
+ let radius=50;const words=[];
+ for(let i=0;i<args.length;i++){
+  const a=args[i];
+  if(a==='-h'||a==='--help'){console.log(USAGE);return}
+  if(a==='--radius')radius=+args[++i];
+  else if(a.startsWith('--radius='))radius=+a.slice(9);
+  else words.push(a);
+ }
+ const query=words.join(' ').trim();
+ if(!query)fail(2,'No address or coordinates given.',{usage:USAGE});
+ if(![25,50,100].includes(radius))fail(2,'--radius must be 25, 50 or 100.');
+
+ let lat,lon,matched=null;
+ const p=Addr.point(query);
+ if(p)[lat,lon]=p;
+ else{
+  if(!Addr.parse(query))fail(2,'Give a house number and street, coordinates, or a Google Maps link that contains coordinates.',{query});
+  const r=Addr.find(Addr.index(json('data/addresses.json')),query);
+  const list=h=>h.map(x=>({address:x.label,lat:+x.lat.toFixed(6),lon:+x.lon.toFixed(6)}));
+  if(r.exact.length>1)fail(2,'More than one address matches. Run again with one of the candidates, including its municipality or coordinates.',{query,candidates:list(r.exact)});
+  if(!r.exact.length)fail(2,r.near.length?'That house number is not in the address list. The candidates are the closest numbers on that street; they are different properties.':'No match in the mapped area. Check the spelling, or give coordinates.',{query,candidates:list(r.near)});
+  ({lat,lon,label:matched}=r.exact[0]);
+ }
+ if(lat<AREA.south||lat>AREA.north||lon<AREA.west||lon>AREA.east)fail(2,'That point is outside Greater Victoria, which is all this lookup covers.',{query,lat,lon});
+
+ const about=await Lots.about(lat,lon),muni=about[0];
+ const sections={};
+ const take=(name)=>{sections[name]=out.splice(0)};
+ await Hazards.quake(json('data/layers.json'),pixels,lat,lon,radius,row);take('earthquake');
+ Hazards.water(json('data/zones.json'),muni,lat,lon,radius,row);take('water');
+ await Area.rows(lat,lon,row,about);take('neighbourhood');
+ await Lots.rows({removeLayer(){}},lat,lon,row,()=>false);take('property');
+
+ const all=Object.values(sections).flat();
+ process.stdout.write(JSON.stringify({
+  ok:true,
+  query,
+  location:{matched_address:matched,lat:+lat.toFixed(6),lon:+lon.toFixed(6),municipality:muni||null},
+  radius_m:radius,
+  data_snapshot:json('lots/index.json').date,
+  disclaimer:'Screening aid from public regional maps, not a site assessment. Maps are traced or simplified and can be wrong or out of date. Confirm anything that matters with an engineer, insurer or the municipality.',
+  summary:all.map(r=>({id:r.id,label:r.label,value:r.value,level:r.level})),
+  no_data:all.filter(r=>r.level==='no_data').map(r=>({id:r.id,label:r.label,why:[r.value,...(r.details||[]),...(r.caveats||[])].join(' ')})),
+  not_checked:NOT_CHECKED,
+  sections,
+ },null,1)+'\n');
+}
+main(process.argv.slice(2)).catch(e=>fail(1,'Lookup failed: '+e.message));

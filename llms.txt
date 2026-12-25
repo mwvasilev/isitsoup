@@ -1,0 +1,43 @@
+# Victoria house lookup
+
+> Screening facts about an address in Greater Victoria, BC: earthquake soil, slope, tsunami and flood zones,
+> roads, nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
+
+**Do not scrape or click through the web page.** It is a static site with no API: the results are computed in the
+browser. Run the script in the source repository instead. It uses the same rules and data as the page.
+
+## Run it
+Needs git and Node 18 or newer. Nothing to install. The clone needs network access; the lookup itself does not.
+
+    git clone --depth 1 https://github.com/mwvasilev/yyjpropertylookup
+    cd yyjpropertylookup
+    node lookup.js "675 Belleville St, Victoria"
+
+Input can also be `latitude,longitude` or a Google Maps link containing coordinates.
+`--radius 25|50|100` sets how far to look for worse ground (default 50).
+
+## Output
+- `ok`: false means there are no results. Read `error`. If there are `candidates`, do not pick one on your own
+  unless it is clearly the same property; a neighbouring house number is a different property.
+- `location`: check `matched_address` and `municipality` are what you meant. It is null for coordinates.
+- `summary`: one line per check, with `id`, `value` and `level`.
+  Levels: `high_concern`, `caution`, `low_concern`, `no_data`, and `fact` (information, not rated).
+- `sections`: the same checks with `details`, `items`, `caveats`, `links` and `sources`.
+- `no_data`: checks with nothing to report here, and why.
+- `not_checked`: things this lookup never covers.
+- `data_snapshot`: the date of the data. Nothing updates on its own.
+
+## Rules for reporting results
+- `no_data` means unknown. It never means safe, none or zero. Say that it is unknown.
+- `low_concern` and "None mapped" mean nothing shows in this data, not that there is no hazard.
+- Coverage differs by municipality. Zoning covers Victoria and Saanich, permits only Victoria, flood plain only
+  Saanich, tsunami zones only Victoria and Saanich. Other checks say so in their own text.
+- Read the `caveats`. Levels are this tool's own screening judgement, not an official rating.
+- This is not a site assessment. Tell the person to confirm anything that matters with an engineer, insurer or
+  the municipality, and cite the `sources` for what you repeat.
+- The sources' own licence terms apply to their data. See
+  [README.md](https://github.com/mwvasilev/yyjpropertylookup/blob/main/README.md#sources-and-credits).
+
+## More
+- [Source and script](https://github.com/mwvasilev/yyjpropertylookup)
+- [AGENTS.md](https://github.com/mwvasilev/yyjpropertylookup/blob/main/AGENTS.md): for agents changing the code
