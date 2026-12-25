@@ -27,7 +27,10 @@ typeface (OFL-1.1). Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page. 
 | Lot boundaries | ParcelMap BC. Contains information licensed under the Open Government Licence - British Columbia |
 | Zoning, permits | City of Victoria and District of Saanich open data |
 | Road classes, traffic counts, emergency routes | City of Victoria and District of Saanich open data; OpenStreetMap classes elsewhere. The City does not state count units; vehicles per day is this project's reading. Saanich counts are read off its 2023 weekday 24-hour volume map (PDF, no open licence stated) |
-| Development | Application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford; building heights from Overture Maps and City data, with gaps |
+| Homes | City of Victoria building type categories (2022), from a public map service outside the City's open data folder, so reuse terms are unconfirmed; elsewhere estimated from Statistics Canada address counts, ParcelMap BC and Overture building shapes |
+| Amenities | OpenStreetMap contributors (ODbL) and Overture Maps places; schools from DataBC |
+| Bike routes | City of Victoria open data; OpenStreetMap contributors via Overture Maps |
+| Development | Application pages, building permits and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford; building heights from Overture Maps and City data, with gaps |
 | Growth areas, height limits | City of Victoria Zoning Bylaw 2018 and zoning map; District of Saanich growth and transit-oriented areas |
 | Hospitals, fire, police, ambulance | DataBC (First Responders, Hospitals in BC) and municipal data |
 | Support services | Island Health, BC Housing, 211 BC, news reports and operators' own pages. Women's and transition housing is left out for residents' safety; please do not add it |
