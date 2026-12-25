@@ -40,6 +40,8 @@ function rows({I,lot,near},row){
   'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Only included for the City of Victoria. Ask ${esc(muni)} for this property's permit history.`]);
 }
 window.Lots={
+ // [municipality, zone code] at a point
+ async about(lat,lon){const r=await find(lat,lon);return r.lot?[r.lot[1],(r.I.zones[r.lot[2]]||[''])[0]]:['','']},
  async muni(lat,lon){const r=await find(lat,lon);return r.lot?r.lot[1]:''},
  // result rows for the lot at a point; draws its outline if this lookup is still current
  async rows(map,lat,lon,row,current){

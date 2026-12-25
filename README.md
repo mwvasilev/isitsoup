@@ -1,7 +1,8 @@
 # Victoria house lookup
 
 A static web page for Greater Victoria, BC. Type a street address to see mapped earthquake soil class,
-slope hazard, tsunami and flood zones, lot size, zoning and recent permits.
+slope hazard, tsunami and flood zones, busy roads, nearby development, sirens and support services,
+lot size, zoning and recent permits.
 
 **This is a screening aid from public regional maps, not a site assessment.** Maps are traced or simplified
 and can be wrong or out of date. Confirm anything that matters with an engineer, insurer or the municipality.
@@ -21,6 +22,11 @@ No build step. Serve this folder with any static host, or locally with `python3 
 | Flood plain | District of Saanich open data |
 | Lot boundaries | ParcelMap BC. Contains information licensed under the Open Government Licence - British Columbia |
 | Zoning, permits | City of Victoria and District of Saanich open data |
+| Road classes, traffic counts, emergency routes | City of Victoria and District of Saanich open data; OpenStreetMap classes elsewhere. The City does not state count units; vehicles per day is this project's reading |
+| Development | City of Victoria and District of Saanich applications and permits; building heights from Overture Maps and City data, with gaps |
+| Growth areas, height limits | City of Victoria Zoning Bylaw 2018 and zoning map; District of Saanich growth and transit-oriented areas |
+| Hospitals, fire, police, ambulance | DataBC (First Responders, Hospitals in BC) and municipal data |
+| Support services | Island Health, BC Housing, 211 BC, news reports and operators' own pages. Women's and transition housing is left out for residents' safety; please do not add it |
 | Streets | (c) OpenStreetMap contributors (ODbL), via Overture Maps |
 | Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product |
 
