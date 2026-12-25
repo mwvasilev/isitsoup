@@ -1,0 +1,19 @@
+@use '@carbon/styles/scss/config' with ($css--font-face:false,$css--default-type:false,$css--reset:true,$css--body:true);
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme' as *;
+@use '@carbon/styles/scss/spacing' as *;
+@use '@carbon/styles/scss/layout';
+@use '@carbon/styles/scss/layer';
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/components/accordion';
+@use '@carbon/styles/scss/components/button';
+@use '@carbon/styles/scss/components/checkbox';
+@use '@carbon/styles/scss/components/form';
+@use '@carbon/styles/scss/components/link';
+@use '@carbon/styles/scss/components/notification';
+@use '@carbon/styles/scss/components/search';
+@use '@carbon/styles/scss/components/select';
+:root{color-scheme:light;@include theme(themes.$white,true)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;@include theme(themes.$g100,true)}}
+:root[data-theme=light]{color-scheme:light;@include theme(themes.$white,true)}
+:root[data-theme=dark]{color-scheme:dark;@include theme(themes.$g100,true)}
