@@ -18,7 +18,7 @@ const HOME=[null,
  ['#ff832b','Townhouses','Rows of attached homes.'],
  ['#ba4e00','Low-rise apartments','Apartment or condo buildings under about 5 storeys, such as 3-storey walk-ups.'],
  ['#3e1a00','Apartments, 5+ storeys','Taller apartment or condo buildings.']];
-const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3800','Coffee','Coffee shops, from business listings, so some may have closed.'],school:['#8a3ffc','School','Kindergarten to grade 12, public and independent. The closest school is not always the catchment school.'],beach:['#b28600','Beach','Named and unnamed beaches with a public map listing.'],park:['#198038','Park','Parks and playing fields.']};
+const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3800','Coffee','Coffee shops, from business listings, so some may have closed.'],rest:['#d02670','Restaurant','Restaurants, from business listings, so some may have closed.'],pub:['#007d79','Pub or bar','Pubs and bars, from business listings, so some may have closed.'],school:['#8a3ffc','School','Kindergarten to grade 12, public and independent. The closest school is not always the catchment school.'],rec:['#161616','Rec centre','Recreation and community centres, pools and arenas.'],beach:['#b28600','Beach','Named and unnamed beaches with a public map listing.'],park:['#198038','Park','Parks and playing fields.']};
 // index: class in data/bike.json
 const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane','A painted line only. Known only for the City of Victoria.'],['#b28600','Shared street','A quieter street signed for bikes and cars together. Known only for the City of Victoria.']];
 const TALL='#161616';
@@ -96,12 +96,12 @@ async function rows(lat,lon,row,lot){
   vic&&/^GRD-1/.test(zone)?'General residential zoning allows buildings of 3 or more homes up to 4 storeys.':vic?`This lot is zoned ${esc(zone||'unknown')}, so read the bylaw for its height limit.`:saan?'Small multi-unit housing may still be allowed. Check with Saanich.':`No height data was found for ${esc(muni||'this area')}. Ask the municipality what can be built next door.`,
   note('What is allowed is not what will be built. Confirm with the municipality.')],'dev');
  // amenities: the closest of each kind
- const spot={};for(const k of ['groc','cafe','school','beach'])spot[k]=near(am.pts.filter(a=>a[2]===k),a=>flat(lat,lon,a[0],a[1]));
+ const spot={};for(const k of ['groc','cafe','rest','pub','school','rec','beach'])spot[k]=near(am.pts.filter(a=>a[2]===k),a=>flat(lat,lon,a[0],a[1]));
  const pk=near(am.parks,p=>Math.min(...p[2].map(r=>inRing(lat,lon,r)?0:lineDist(r,lat,lon))));
  const safe=near(bk.lines.filter(l=>l[0]<2),l=>lineDist(l[2],lat,lon))[0];
  h+=row('amen','Amenities',`Groceries ${far(spot.groc[0][0])}, coffee ${far(spot.cafe[0][0])}`,spot.groc[0][0]<=1000?'ok':'',[
-  list([...spot.groc.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),'Groceries']),...spot.cafe.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Coffee']),...spot.school.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),`School: ${esc(a[4].toLowerCase())}`]),[esc(pk[0][1][0]||'Unnamed park'),far(pk[0][0]),`Park, ${pk[0][1][1]} ha`],...spot.beach.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Beach']),[esc(bk.names[safe[1][1]]||(safe[1][0]?'Separated bike lane':'Bike trail or path')),far(safe[0]),`Bike route: ${BIKE[safe[1][0]][1].toLowerCase()}`]]),
-  note('Straight-line distances. Shops come from business listings and may be out of date. The closest school is not always the catchment school.')],'amen');
+  list([...spot.groc.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),'Groceries']),...spot.cafe.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Coffee']),...spot.rest.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Restaurant']),...spot.pub.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Pub')]),...spot.school.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),`School: ${esc(a[4].toLowerCase())}`]),[esc(pk[0][1][0]||'Unnamed park'),far(pk[0][0]),`Park, ${pk[0][1][1]} ha`],...spot.rec.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Rec centre']),...spot.beach.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Beach']),[esc(bk.names[safe[1][1]]||(safe[1][0]?'Separated bike lane':'Bike trail or path')),far(safe[0]),`Bike route: ${BIKE[safe[1][0]][1].toLowerCase()}`]]),
+  note('Straight-line distances. Shops, restaurants and pubs come from business listings and may be out of date. The closest school is not always the catchment school.')],'amen');
  // sirens and support services
  const fc=near(d.fac,f=>flat(lat,lon,f[0],f[1])),si=fc.filter(f=>'hfpa'.includes(f[1][2])),su=fc.filter(f=>'sc'.includes(f[1][2])),er=near(d.em,e=>lineDist(e[1],lat,lon))[0];
  const onRoute=vic&&er&&er[0]<=60;
@@ -144,7 +144,7 @@ async function layers(opacity){
    ...[...d.props].sort((a,b)=>a[6]-b[6]).map(p=>dot(p[0],p[1],STAGE[p[6]][0],`<b>${esc(p[2]||'Address not given')}</b><br>${size(p)}<br>${status(p)}<br>${esc(p[3])}<br>${source(p)}`,p[4]>=10?9:p[4]<0&&!p[5]?5:7))]),
   homes:homesLayer(hm,d,opacity),
   amen:L.layerGroup([...am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
-   ...['cafe','beach','school','groc'].flatMap(k=>am.pts.filter(a=>a[2]===k).map(a=>dot(a[0],a[1],AMEN[k][0],`<b>${esc(a[3])}</b><br>${AMEN[k][1]}${a[4]?`: ${esc(a[4].toLowerCase())}`:''}`,k==='cafe'?4:6)))]),
+   ...['rest','cafe','pub','beach','rec','school','groc'].flatMap(k=>am.pts.filter(a=>a[2]===k).map(a=>dot(a[0],a[1],AMEN[k][0],`<b>${esc(a[3])}</b><br>${AMEN[k][1]}${a[4]?`: ${esc(a[4].toLowerCase())}`:''}`,k==='cafe'||k==='rest'?4:6)))]),
   bike:L.layerGroup([3,2,1,0].flatMap(c=>bk.lines.filter(l=>l[0]===c).map(l=>L.polyline(l[2],{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false})))),
   svc:L.layerGroup([...d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...d.fac.map(f=>dot(f[0],f[1],SVC[f[2]][0],`<b>${esc(f[3])}</b><br>${SVC[f[2]][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))])
  };
