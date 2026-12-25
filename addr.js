@@ -34,5 +34,7 @@ function find(idx,q){
  near.sort((a,b)=>a.d-b.d);
  return {exact:[],near:narrow(near).slice(0,4)};
 }
-root.Addr={parse,index,find};
+// coordinates or a Google Maps link, as [lat,lon]; null if it is neither
+function coords(s){s=s.trim();let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||s.match(/^\(?\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*\)?$/);if(!m)return null;let a=+m[1],b=+m[2];if(a<0&&b>0)[a,b]=[b,a];return [a,b]}
+root.Addr={parse,index,find,point:coords};
 })(typeof module!=='undefined'?module.exports:window);
