@@ -92,7 +92,12 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 .tip:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;z-index:5;inset-block-end:calc(100% + var(--sp-3));inset-inline-start:0;width:max-content;max-width:16rem;padding:var(--sp-3) var(--sp-4);background:var(--cds-background-inverse);color:var(--cds-text-inverse);font-size:.75rem;line-height:1.33333;text-align:start;pointer-events:none}
 .tog{appearance:none;margin:0;padding:0;border:0;border-block-end:1px dotted var(--cds-border-strong);background:none;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
 .tog:hover{color:var(--cds-text-primary)}
-.tog[aria-pressed=false]{color:var(--cds-text-disabled);text-decoration:line-through}
+.tog[aria-pressed=false]{color:var(--cds-text-placeholder)}
+.every{display:inline-flex;gap:var(--sp-3);padding-inline-end:var(--sp-4);border-inline-end:1px solid var(--cds-border-subtle)}
+.every button{appearance:none;margin:0;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:var(--cds-link-primary);cursor:pointer}
+.every button:hover{text-decoration:underline}
+.every button[aria-disabled=true]{color:var(--cds-text-disabled);cursor:default;text-decoration:none}
+.every button:focus-visible{outline:2px solid var(--cds-focus);outline-offset:2px}
 .tog[aria-pressed=false] .sw{background:none}
 .tip.tog:focus:not(:hover,:focus-visible)::after{content:none}
 .items .tip{border:0;cursor:inherit}

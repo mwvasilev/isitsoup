@@ -25,7 +25,7 @@
 <section class="find">
 <h1>Victoria house lookup</h1>
 <div class="search"><div class="cds--search cds--search--md"><svg class="cds--search-magnifier-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-search"/></svg><input type="text" class="cds--search-input" id="q" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off"></div><button id="go" class="cds--btn cds--btn--primary cds--btn--md cds--layout--size-md">Look up</button></div>
-<div class="cds--select"><div class="cds--select-input__wrapper"><select class="cds--select-input cds--select-input--md" id="preset" aria-label="Houses seen so far"><option value="">Houses seen so far</option></select><svg class="cds--select__arrow" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+<div class="cds--select"><div class="cds--select-input__wrapper"><select class="cds--select-input cds--select-input--md" id="preset" aria-label="Houses you looked up" disabled><option value="">No houses looked up yet</option></select><svg class="cds--select__arrow" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></div></div>
 <p id="err" role="status" hidden></p>
 <div id="matches"></div>
 </section>
@@ -59,13 +59,14 @@
 </section>
 <section class="results" aria-live="polite">
 <div id="place"></div>
-<div id="empty" class="helper">Look up an address, choose a house, or tap the map.</div>
+<div id="empty" class="helper">Look up an address or tap the map.</div>
 <div id="quake"></div><div id="water"></div><div id="area"></div><div id="lot"></div>
 <details class="about"><summary>Settings, limits and sources<svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></summary>
 <label>Check for worse ground within <select id="rad" class="cds--select-input"><option value="25">25 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select></label>
 <p>If a worse class lies within that distance, the page tells you to plan for it. The 50 m default is an assumption, not from the maps.</p>
 <p><b>Not a site assessment.</b> This is a screening aid from public regional maps. Have an engineer, insurer or the municipality confirm anything that matters.</p>
 <p><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, slope to about 20 m, and the City 2016 map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the municipalities' own shapes, slightly simplified.</p>
+<p><b>Privacy.</b> The list of houses you looked up is saved only in this browser. It is not sent to anyone, and does not follow you to another device.</p>
 <p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. Schools: DataBC. Bike lane types: City of Victoria open data. Support services: Island Health, BC Housing, 211 BC, news reports and operators' own pages, checked December 2026. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Women's and transition housing is left out for residents' safety. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
 </details>
 </section>
@@ -77,12 +78,6 @@
 <script src="area.js"></script>
 <script>
 {
-const HOUSES=[
- ['1622 Camosun St, Fernwood',48.428434,-123.3471244],
- ['1215 Queens Ave, Fernwood',48.4332009,-123.3487732],
- ['3136 Fifth St, Mayfair',48.4471356,-123.360397],
- ['1746 Pembroke St, Jubilee',48.4311398,-123.3313462],
- ['1512 Brooke St, Fairfield',48.4147245,-123.3405953]];
 const MON={1:['AB','rock'],2:['C','very dense soil or soft rock'],3:['D','stiff soil'],4:['DE','stiff to soft soil'],5:['E','soft soil']};
 const CITY={1:['B','rock'],2:['B-C','rock to very dense soil'],3:['C','very dense soil'],4:['C-D','dense to stiff soil'],5:['D-E','stiff to soft soil'],6:['E','soft soil']};
 const CITY2MON={1:1,2:2,3:2,4:3,5:4,6:5};
@@ -96,7 +91,20 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 let run=0,spot=null;
 let L1,base,marker,circle,bases={},overlays={};
-$('preset').innerHTML+=HOUSES.map((h,i)=>`<option value="${i}">${esc(h[0])}</option>`).join('');
+// Addresses looked up here, newest first: [label,lat,lon]. Kept in this browser only, never in the page's files.
+const SEEN='seen-houses';
+let seen=[];
+try{const a=JSON.parse(localStorage.getItem(SEEN));if(Array.isArray(a))seen=a.filter(h=>Array.isArray(h)&&typeof h[0]==='string'&&isFinite(h[1])&&isFinite(h[2]))}catch{}
+function saveSeen(a){
+ seen=a.slice(0,30);
+ try{seen.length?localStorage.setItem(SEEN,JSON.stringify(seen)):localStorage.removeItem(SEEN)}catch{}
+ listSeen();
+}
+function listSeen(){
+ $('preset').innerHTML=`<option value="">${seen.length?'Houses you looked up':'No houses looked up yet'}</option>`+seen.map(h=>`<option>${esc(h[0])}</option>`).join('')+(seen.length?'<option value="clear">Clear this list</option>':'');
+ $('preset').disabled=!seen.length;
+}
+listSeen();
 const key=(c,t,tip)=>Area.key(c,t,0,tip);
 const LEGEND={
  monahan:Object.entries(MON).map(([k,v])=>key(SWM[k],v[0]+' '+v[1],`Expect ${SOFT[k]} amplification of shaking.`)),
@@ -123,12 +131,21 @@ function show(){
  $('origwrap').hidden=!o;if(o)$('origname').textContent=o[1];
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
- for(const b of $('legend').querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',overlays[k]?.shows?overlays[k].shows(b.dataset.kind):true);
+ if($('legend').querySelector('[data-kind]'))$('legend').insertAdjacentHTML('afterbegin','<span class="every" role="group" aria-label="Show or hide everything on this layer"><button type="button" data-all="1">All</button><button type="button" data-all="">None</button></span>');
+ pressed();
+}
+// legend switches follow what the map shows
+function pressed(){
+ const g=overlays[layer()],bs=[...$('legend').querySelectorAll('[data-kind]')],on=bs.map(b=>g?.shows?g.shows(b.dataset.kind):true);
+ bs.forEach((b,i)=>b.setAttribute('aria-pressed',on[i]));
+ for(const b of $('legend').querySelectorAll('[data-all]'))b.setAttribute('aria-disabled',on.every(x=>x===!!b.dataset.all));
 }
 function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=832)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
 $('layers').addEventListener('change',()=>{$('orig').checked=false;show()});
 $('orig').addEventListener('change',show);
-$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind]'),g=overlays[layer()];if(!b||!g?.toggle)return;g.toggle(b.dataset.kind);b.setAttribute('aria-pressed',g.shows(b.dataset.kind))});
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind],[data-all]'),g=overlays[layer()];if(!b||!g?.toggle)return;
+ for(const x of b.dataset.kind?[b]:$('legend').querySelectorAll('[data-kind]'))if(b.dataset.kind||g.shows(x.dataset.kind)!==!!b.dataset.all)g.toggle(x.dataset.kind);
+ pressed()});
 const ready=Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('base/base.json').then(r=>r.json())]).then(([l,b])=>{
  L1=l;
  for(const k of ['monahan','gm']) bases[k]=L.layerGroup(b[k].map(t=>L.imageOverlay(t.f,[[t.s,t.w],[t.n,t.e]],{pane:'hazard'})));
@@ -234,12 +251,12 @@ let addrIndex;
 function clearResult(){run++;spot=null;if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map);back.update()}
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
-function pick(h){$('matches').innerHTML='';say('');look(h.lat,h.lon,h.label)}
+function pick(h){$('matches').innerHTML='';say('');if(h.label)saveSeen([[h.label,h.lat,h.lon],...seen.filter(x=>x[0]!==h.label)]);look(h.lat,h.lon,h.label)}
 function choices(list){$('matches').innerHTML='';for(const h of list){const b=document.createElement('button');b.className='cds--btn cds--btn--tertiary cds--btn--sm cds--layout--size-sm';b.textContent=h.label;b.addEventListener('click',()=>pick(h));$('matches').append(b)}}
 async function go(){
  const q=$('q').value; $('matches').innerHTML=''; say(''); clearResult(); $('preset').value='';
  const p=parse(q); if(p){look(p[0],p[1]);return}
- if(!Addr.parse(q)){say('Type a house number and street, like 1215 Queens Ave, or paste coordinates or a Google Maps link.');return}
+ if(!Addr.parse(q)){say('Type a house number and street, like 675 Belleville St, or paste coordinates or a Google Maps link.');return}
  let idx; try{idx=await loadAddresses()}catch{say('The address list did not load. Try again, or tap the map.');return}
  const r=Addr.find(idx,q);
  if(r.exact.length===1)pick(r.exact[0]);
@@ -250,7 +267,7 @@ async function go(){
 $('q').addEventListener('focus',()=>loadAddresses().catch(()=>{}));
 $('go').addEventListener('click',go);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-$('preset').addEventListener('change',e=>{const h=HOUSES[e.target.value];if(h){$('q').value='';pick({lat:h[1],lon:h[2],label:h[0]})}});
+$('preset').addEventListener('change',e=>{if(e.target.value==='clear'){saveSeen([]);return}const h=seen.find(h=>h[0]===e.target.value);if(h){$('q').value='';pick({lat:h[1],lon:h[2],label:h[0]})}});
 $('rad').addEventListener('change',()=>{if(spot)look(...spot)});
 map.on('click',e=>{$('preset').value='';pick({lat:e.latlng.lat,lon:e.latlng.lng})});
 }
