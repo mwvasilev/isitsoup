@@ -1,4 +1,4 @@
-# Victoria house lookup
+# Is it soup? Victoria house lookup
 
 > Screening facts about an address in Greater Victoria, BC: earthquake soil, slope, tsunami and flood zones,
 > roads, nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
@@ -9,8 +9,8 @@ browser. Run the script in the source repository instead. It uses the same rules
 ## Run it
 Needs git and Node 18 or newer. Nothing to install. The clone needs network access; the lookup itself does not.
 
-    git clone --depth 1 https://github.com/mwvasilev/yyjpropertylookup
-    cd yyjpropertylookup
+    git clone --depth 1 https://github.com/mwvasilev/isitsoup
+    cd isitsoup
     node lookup.js "675 Belleville St, Victoria"
 
 Input can also be `latitude,longitude` or a Google Maps link containing coordinates.
@@ -36,8 +36,8 @@ Input can also be `latitude,longitude` or a Google Maps link containing coordina
 - This is not a site assessment. Tell the person to confirm anything that matters with an engineer, insurer or
   the municipality, and cite the `sources` for what you repeat.
 - The sources' own licence terms apply to their data. See
-  [README.md](https://github.com/mwvasilev/yyjpropertylookup/blob/main/README.md#sources-and-credits).
+  [README.md](https://github.com/mwvasilev/isitsoup/blob/main/README.md#sources-and-credits).
 
 ## More
-- [Source and script](https://github.com/mwvasilev/yyjpropertylookup)
-- [AGENTS.md](https://github.com/mwvasilev/yyjpropertylookup/blob/main/AGENTS.md): for agents changing the code
+- [Source and script](https://github.com/mwvasilev/isitsoup)
+- [AGENTS.md](https://github.com/mwvasilev/isitsoup/blob/main/AGENTS.md): for agents changing the code
