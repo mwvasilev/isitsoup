@@ -46,7 +46,7 @@ window.Lots={
  // result rows for the lot at a point; draws its outline if this lookup is still current
  async rows(map,lat,lon,row,current){
   this.clearOutline(map);const r=await find(lat,lon);
-  if(r.lot&&current()){this.clearOutline(map);outline=L.polygon(r.lot.ll,{pane:'lot',color:'#1b1f8a',weight:3,fill:false,interactive:false}).addTo(map)}
+  if(r.lot&&current()){this.clearOutline(map);outline=L.polygon(r.lot.ll,{pane:'lot',color:'#161616',weight:3,fill:false,interactive:false}).addTo(map)}
   return rows(r,row);
  },
  clearOutline(map){if(outline){map.removeLayer(outline);outline=null}},

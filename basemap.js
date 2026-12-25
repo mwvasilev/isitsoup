@@ -43,7 +43,7 @@ function makeLayers(map,D){
    cv.width=size.x*r;cv.height=size.y*r;cv.style.width=size.x+'px';cv.style.height=size.y+'px';
    L.DomUtil.setPosition(cv,map.containerPointToLayerPoint([0,0]));
    if(z<13)return;
-   const x=cv.getContext('2d');x.scale(r,r);x.font=`600 ${z>=16?13:12}px Inter,system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+   const x=cv.getContext('2d');x.scale(r,r);x.font=`600 ${z>=16?13:12}px "IBM Plex Sans",system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
    const b=map.getBounds(),list=D.roads((b.getWest()+123.7)*1e5,(b.getSouth()-48.3)*1e5,(b.getEast()+123.7)*1e5,(b.getNorth()-48.3)*1e5);
    const best=new Map();
    for(const rd of list){if(rd.n<0||(z<15&&rd.rank===0)||(z<14&&rd.rank<2))continue;
