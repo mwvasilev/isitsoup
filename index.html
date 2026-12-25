@@ -45,7 +45,7 @@
 <label title="Busy roads and traffic counts"><input type="radio" name="layer" value="traffic">Traffic</label>
 <label title="What kind of homes are nearby"><input type="radio" name="layer" value="homes">Homes</label>
 <label title="Proposals, permits and growth areas"><input type="radio" name="layer" value="dev">Development</label>
-<label title="Groceries, coffee, restaurants, pubs, schools, parks, rec centres and beaches"><input type="radio" name="layer" value="amen">Amenities</label>
+<label title="Groceries, coffee, restaurants, pubs, schools, parks, rec centres, pools, libraries and beaches"><input type="radio" name="layer" value="amen">Amenities</label>
 <label title="Bike lanes, paths and trails"><input type="radio" name="layer" value="bike">Bike</label>
 <label title="Sirens, shelters, supportive housing and harm reduction"><input type="radio" name="layer" value="svc">Sirens, support</label>
 </div></fieldset>
@@ -123,10 +123,12 @@ function show(){
  $('origwrap').hidden=!o;if(o)$('origname').textContent=o[1];
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
+ for(const b of $('legend').querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',overlays[k]?.shows?overlays[k].shows(b.dataset.kind):true);
 }
 function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=832)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
 $('layers').addEventListener('change',()=>{$('orig').checked=false;show()});
 $('orig').addEventListener('change',show);
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind]'),g=overlays[layer()];if(!b||!g?.toggle)return;g.toggle(b.dataset.kind);b.setAttribute('aria-pressed',g.shows(b.dataset.kind))});
 const ready=Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('base/base.json').then(r=>r.json())]).then(([l,b])=>{
  L1=l;
  for(const k of ['monahan','gm']) bases[k]=L.layerGroup(b[k].map(t=>L.imageOverlay(t.f,[[t.s,t.w],[t.n,t.e]],{pane:'hazard'})));
