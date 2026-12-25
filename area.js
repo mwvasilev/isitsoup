@@ -27,15 +27,15 @@ async function rows(lat,lon,row,lot){
  const rd=near(d.roads,r=>lineDist(r[2],lat,lon)),big=rd.find(r=>r[1][0]>=2),any=rd[0];
  const name=r=>esc(r[1][1]||ROAD[r[1][0]]);
  const lead=big&&big[0]<=150?big:any&&any[0]<=60?any:big&&big[0]<=400?big:null;
- const cs=near(d.counts,c=>flat(lat,lon,c[0],c[1])).filter(c=>c[0]<=600);
- const leadCount=lead&&cs.filter(c=>c[1][2]===lead[1][1]).sort((a,b)=>b[1][4]-a[1][4]||a[0]-b[0])[0],own=cs.find(c=>c[0]<=120);
+ const cs=near(d.counts,c=>flat(lat,lon,c[0],c[1])).filter(c=>c[0]<=1500);
+ const leadCount=lead&&cs.filter(c=>c[1][2]===lead[1][1]).sort((a,b)=>a[1][5]-b[1][5]||a[0]-b[0])[0],own=cs.find(c=>c[0]<=120);
  const tt=!lead?'ok':lead[1][0]>=2?lead[0]<=40?'bad':lead[0]<=100?'warn':'ok':lead[0]<=40?'warn':'ok';
  const seen=new Set(),roads=rd.filter(r=>r[0]<=400&&r[1][1]&&!seen.has(r[1][1]+r[1][0])&&seen.add(r[1][1]+r[1][0])).slice(0,4);
  let h='<h2>Neighbourhood</h2>'+row('traffic','Traffic',lead?`${name(lead)}, ${far(lead[0])}`:'None busy within 400 m',tt,[
   roads.length?roads.map(r=>`<b>${name(r)}</b>: ${ROAD[r[1][0]].toLowerCase()}, ${far(r[0])}`).join('<br>'):'',
-  leadCount?`Counted on ${esc(leadCount[1][2])}: ${count(leadCount[1])}.`:'',
+  leadCount?`Counted on ${esc(leadCount[1][2])}, ${far(leadCount[0])} away: ${count(leadCount[1])}.`:'',
   own&&own!==leadCount?`Closest count, on ${esc(own[1][2]||'the nearest street')}: ${count(own[1])}.`:'',
-  !leadCount&&!own?(vic?'No recent City count close by.':'Counts are only included for the City of Victoria.'):'',
+  !leadCount&&!own?(vic||saan?'No recent count close by.':'Counts are only included for the City of Victoria and Saanich.'):'',
   'Road class is a proxy for traffic. Distance is to the middle of the road.'],'traffic');
  // tall buildings: 5 storeys or more
  const tl=near(d.tall,t=>inRing(lat,lon,t[1])?0:lineDist(t[1],lat,lon)),t150=tl.filter(t=>t[0]<=150),t300=tl.filter(t=>t[0]<=300);
@@ -84,7 +84,7 @@ async function layers(opacity){
  };
 }
 const LEGEND={
- traffic:[key(COL[3],'Highway'),key(COL[2],'Arterial'),key(COL[1],'Collector'),key('#14161a','City count over 2,000 (tap)',1)],
+ traffic:[key(COL[3],'Highway'),key(COL[2],'Arterial'),key(COL[1],'Collector'),key('#14161a','Traffic count over 2,000 (tap)',1)],
  dev:[key(DEV.tall,'5+ storeys now'),key(DEV.prop,'Proposed (tap)',1),key(DEV.permit,'Large permit issued',1),key(DEV.grow,'Growth area')],
  svc:[...Object.values(SVC).map(([c,t])=>key(c,t,1)),key(SVC.p[0],'City emergency route')]
 };
