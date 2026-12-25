@@ -26,7 +26,7 @@ Rebuild: `cd ui/build && npm install && npm run build`.
    Pass a kind too, and build the layer with `parts()`, so a click on the entry hides or shows that part.
 10. **Order shows in the colour.** Where categories have an order, such as how close a project is to being built, go from light to dark.
 11. **Map controls stay beside the map:** the layer switch above it, legend and strength below it.
-12. **One laptop screen.** At 1440 × 860 only the results column may scroll. Rows are 32px, or 44px on phones.
+12. **One laptop screen.** At 1440 × 860 only the results column may scroll. Rows are 30px, or 44px on phones.
 
 ## Adding a map layer
 Add a radio to the `.switch` in the matching `.layers` group, a legend entry, and result lines through `row()`. No new CSS should be needed.

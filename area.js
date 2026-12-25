@@ -10,7 +10,7 @@ const STAGE=[
  ['#ffb784','Applied','An application is in review. Nothing is approved and it may never be built.'],
  ['#eb6200','Advancing','Council has backed the rezoning, or a building permit has been filed. More approvals are still needed.'],
  ['#750e13','Approved','A development or building permit is approved or issued, so construction can be close or under way.']];
-const GROW='#9775c9';
+const GROW='#9775c9',BUILD='#009d9a';
 // Homes layer, by the zoning-map convention: yellow for houses, darker for denser. Index: type in data/homes.json.
 const HOME=[null,
  ['#fddc69','House or duplex','Single homes and duplexes, including houses with a suite. Shown once you zoom in. Outside the City of Victoria this can include a triplex or fourplex.'],
@@ -30,6 +30,8 @@ const load=()=>data||(data=fetch('data/area.json').then(r=>{if(!r.ok)throw r.sta
 const pooled=(am,a)=>am.pts.some(b=>b[2]==='pool'&&flat(a[0],a[1],b[0],b[1])<150);
 let amen;
 const loadAmen=()=>amen||(amen=fetch('data/amenities.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(a=>{for(const p of a.parks)p[2]=p[2].map(dec);return a}).catch(e=>{amen=null;throw e}));
+let builds;
+const loadBuilds=()=>builds||(builds=fetch('data/builds.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{builds=null;throw e}));
 let bike;
 const loadBike=()=>bike||(bike=fetch('data/bike.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(b=>{for(const l of b.lines)l[2]=dec(l[2]);return b}).catch(e=>{bike=null;throw e}));
 const num=n=>n.toLocaleString('en-CA');
@@ -58,7 +60,7 @@ let homes;
 const loadHomes=()=>homes||(homes=fetch('data/homes.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h}).catch(e=>{homes=null;throw e}));
 
 async function rows(lat,lon,row,lot){
- const [d,hm,around,am,bk]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),loadAmen(),loadBike()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
+ const [d,hm,around,am,bk,bs]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),loadAmen(),loadBike(),loadBuilds()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
  // traffic: the nearest road of each class, worst effect first
  const rd=near(d.roads,r=>lineDist(r[2],lat,lon)),big=rd.find(r=>r[1][0]>=2),any=rd[0];
  const name=r=>esc(r[1][1]||ROAD[r[1][0]]);
@@ -91,6 +93,12 @@ async function rows(lat,lon,row,lot){
   shown.length?list(shown.map(([m,p])=>[esc(p[2]||'Address not given'),far(m),`${p[4]>0||p[5]?`${p[5]?size(p):esc(brief(p[3]))}`:esc(brief(p[3]))}<br>${status(p)}<br>${source(p)}`])):'',
   all.length>shown.length?`${all.length-shown.length} more on the map.`:'',
   note(known?`Projects of 4 or more storeys or 6 or more homes, as of December 2026. "Applied" is the date the municipality logged the application.${muni==='Langford'?' The Langford list is incomplete.':''}`:`Not included for ${esc(muni||'this area')}. Ask the municipality.`)],'dev');
+ // new houses, lot splits and other small jobs close enough to hear
+ const sm=near(bs,b=>flat(lat,lon,b[0],b[1])).filter(b=>b[0]<=200),s100=sm.filter(b=>b[0]<=100).length,covered=['Victoria','Saanich','Oak Bay'].includes(muni),part=muni==='Esquimalt';
+ h+=row('builds','Small builds',s100?`${s100} within 100 m`:covered?'None within 100 m':part?'None listed':'No data here',sm[0]&&sm[0][0]<=50?'warn':covered?'ok':s100||part?'':'none',[
+  sm.length?list(sm.slice(0,4).map(([m,b])=>[esc(b[2]),far(m),`${esc(b[4])}<br><span class="stage"><i style="background:${BUILD}"></i>${esc(b[6])}</span><br><a href="${esc(b[7])}" target="_blank" rel="noopener">${esc(b[8])}</a>`])):'',
+  sm.length>4?`${sm.length-4} more within 200 m.`:'',
+  note(covered||part?`New houses, garden suites, small multiplexes, lot splits, demolitions and major additions, as of December 2026. ${part?'Esquimalt does not publish house building permits, so most will be missing.':muni==='Saanich'?'Saanich does not say whether a permit is issued, so an older one may be under way or finished.':'A file can stay open after the work ends.'}`:`Not included for ${esc(muni||'this area')}. Ask the municipality.`)],'dev');
  // what zoning or growth plans allow around the lot
  const g=near(d.grow.filter(g=>g[2][0].length>3),g=>inPoly(lat,lon,g[2])?0:Math.min(...g[2].map(r=>lineDist(r,lat,lon)))).filter(g=>g[0]<=60),k=['t','v','s'].find(k=>g.some(x=>x[1][0]===k)),gx=k&&g.find(x=>x[1][0]===k),on=gx&&gx[0]===0;
  const txt=k==='v'?'Up to 6 storeys':k==='t'?'Transit area, up to 10 storeys':k==='s'?'Growth area':vic?/^GRD-1/.test(zone)?'Up to 4 storeys':'See zoning':saan?'Outside growth areas':'No data here';
@@ -149,7 +157,7 @@ function parts(kinds){
 }
 // Leaflet layers. Lines take the colour slider; dots carry the details in a popup.
 async function layers(opacity){
- const [d,hm,am,bk]=await Promise.all([load(),loadHomes(),loadAmen(),loadBike()]),dot=(lat,lon,c,html,r=6)=>L.circleMarker([lat,lon],{pane:'dots',radius:r,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,fixed:true,bubblingMouseEvents:false}).bindPopup(html,{maxWidth:260});
+ const [d,hm,am,bk,bs]=await Promise.all([load(),loadHomes(),loadAmen(),loadBike(),loadBuilds()]),dot=(lat,lon,c,html,r=6)=>L.circleMarker([lat,lon],{pane:'dots',radius:r,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,fixed:true,bubblingMouseEvents:false}).bindPopup(html,{maxWidth:260});
  const line=(p,c,w)=>L.polyline(p,{pane:'overlines',color:c,weight:w,opacity,stroked:true,interactive:false});
  const roads=c=>d.roads.filter(r=>r[0]===c).map(r=>line(r[2],COL[c],{1:3,2:5,3:6}[c]));
  const project=p=>dot(p[0],p[1],STAGE[p[6]][0],`<b>${esc(p[2]||'Address not given')}</b><br>${size(p)}<br>${status(p)}<br>${esc(p[3])}<br>${source(p)}`,p[4]>=10?9:p[4]<0&&!p[5]?5:7);
@@ -157,7 +165,7 @@ async function layers(opacity){
  const shut=am.pts.filter(a=>a[2]==='shut').map(a=>dot(a[0],a[1],'#fff',`<b>${esc(a[3])}</b><br>${esc(a[4])}`).setStyle({color:AMEN.pool[0],weight:2.5}));
  return{
   traffic:parts({c1:roads(1),c2:roads(2),c3:roads(3),count:d.counts.filter(c=>c[3]>=2000).map(c=>dot(c[0],c[1],'#14161a',`<b>${esc(c[2]||'Street')}</b><br>${esc(count(c))}`,4))}),
-  dev:parts({grow:d.grow.map(g=>L.polygon(g[2],{pane:'hazard',color:GROW,weight:1,fillOpacity:opacity*.5,half:true,interactive:false})),
+  dev:parts({small:bs.map(b=>dot(b[0],b[1],BUILD,`<b>${esc(b[2])}</b><br>${esc(b[4])}<br>${esc(b[6])}<br><a href="${esc(b[7])}" target="_blank" rel="noopener">${esc(b[8])}</a>`,4)),grow:d.grow.map(g=>L.polygon(g[2],{pane:'hazard',color:GROW,weight:1,fillOpacity:opacity*.5,half:true,interactive:false})),
    ...Object.fromEntries([0,1,2,3].map(i=>['s'+i,d.props.filter(p=>p[6]===i).map(project)]))}),
   homes:homesLayer(hm,d,opacity),
   amen:parts({park:am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
@@ -168,7 +176,7 @@ async function layers(opacity){
 }
 const LEGEND={
  traffic:[key(COL[3],'Highway',0,'','c3'),key(COL[2],'Arterial',0,'','c2'),key(COL[1],'Collector',0,'','c1'),key('#14161a','Traffic count over 2,000 (tap)',1,'','count')],
- dev:[...[1,2,3,0].map(i=>key(STAGE[i][0],STAGE[i][1],1,STAGE[i][2],'s'+i)),key(GROW,'Growth area',0,'Municipal plans or provincial rules allow taller buildings here. Nothing may be proposed yet.','grow')],
+ dev:[...[1,2,3,0].map(i=>key(STAGE[i][0],STAGE[i][1],1,STAGE[i][2],'s'+i)),key(BUILD,'Small build',1,'A new house, garden suite, small multiplex, lot split, demolition or major addition. Victoria, Saanich, Oak Bay and part of Esquimalt only.','small'),key(GROW,'Growth area',0,'Municipal plans or provincial rules allow taller buildings here. Nothing may be proposed yet.','grow')],
  homes:[...HOME.filter(Boolean).map(t=>key(t[0],t[1],0,t[2])),key(TALL,'Tall building outline',0,'Any building of 5 or more storeys, including offices and hotels. The data has gaps.')],
  amen:Object.entries(AMEN).map(([k,a])=>key(a[0],a[1],k!=='park',a[2],k)),
  bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria, only trails and separated paths are shown.</span>'],

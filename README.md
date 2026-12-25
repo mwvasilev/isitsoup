@@ -30,7 +30,7 @@ typeface (OFL-1.1). Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page. 
 | Homes | City of Victoria building type categories (2022), from a public map service outside the City's open data folder, so reuse terms are unconfirmed; elsewhere estimated from Statistics Canada address counts, ParcelMap BC and Overture building shapes |
 | Amenities | OpenStreetMap contributors (ODbL) and Overture Maps places; schools from DataBC |
 | Bike routes | City of Victoria open data; OpenStreetMap contributors via Overture Maps |
-| Development | Application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford; building heights from Overture Maps and City data, with gaps |
+| Development | Application pages, building permits and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford; building heights from Overture Maps and City data, with gaps |
 | Growth areas, height limits | City of Victoria Zoning Bylaw 2018 and zoning map; District of Saanich growth and transit-oriented areas |
 | Hospitals, fire, police, ambulance | DataBC (First Responders, Hospitals in BC) and municipal data |
 | Support services | Island Health, BC Housing, 211 BC, news reports and operators' own pages. Women's and transition housing is left out for residents' safety; please do not add it |
