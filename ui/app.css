@@ -31,6 +31,9 @@ h1{margin:0 0 var(--sp-3);font-size:.875rem;font-weight:600;line-height:1.28572}
 #matches{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 #matches:not(:empty){margin-top:var(--sp-3)}
 #place{margin:0;font-size:1.25rem;line-height:1.4;letter-spacing:0;font-weight:400}
+.return{appearance:none;display:block;margin:0;padding:0;border:0;background:none;font:inherit;font-size:.875rem;color:var(--cds-link-primary);cursor:pointer}
+.return:hover{text-decoration:underline}
+.return:focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
 
 /* result rows: Carbon accordion, small size, with a status icon, label and value in the heading */
 h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary);padding-block-end:var(--sp-2)}
