@@ -118,12 +118,21 @@ function show(){
  $('origwrap').hidden=!o;if(o)$('origname').textContent=o[1];
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
- for(const b of $('legend').querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',overlays[k]?.shows?overlays[k].shows(b.dataset.kind):true);
+ if($('legend').querySelector('[data-kind]'))$('legend').insertAdjacentHTML('afterbegin','<span class="every" role="group" aria-label="Show or hide everything on this layer"><button type="button" data-all="1">All</button><button type="button" data-all="">None</button></span>');
+ pressed();
+}
+// legend switches follow what the map shows
+function pressed(){
+ const g=overlays[layer()],bs=[...$('legend').querySelectorAll('[data-kind]')],on=bs.map(b=>g?.shows?g.shows(b.dataset.kind):true);
+ bs.forEach((b,i)=>b.setAttribute('aria-pressed',on[i]));
+ for(const b of $('legend').querySelectorAll('[data-all]'))b.setAttribute('aria-disabled',on.every(x=>x===!!b.dataset.all));
 }
 function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=832)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
 $('layers').addEventListener('change',()=>{$('orig').checked=false;show()});
 $('orig').addEventListener('change',show);
-$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind]'),g=overlays[layer()];if(!b||!g?.toggle)return;g.toggle(b.dataset.kind);b.setAttribute('aria-pressed',g.shows(b.dataset.kind))});
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind],[data-all]'),g=overlays[layer()];if(!b||!g?.toggle)return;
+ for(const x of b.dataset.kind?[b]:$('legend').querySelectorAll('[data-kind]'))if(b.dataset.kind||g.shows(x.dataset.kind)!==!!b.dataset.all)g.toggle(x.dataset.kind);
+ pressed()});
 const ready=Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('base/base.json').then(r=>r.json())]).then(([l,b])=>{
  L1=l;
  for(const k of ['monahan','gm']) bases[k]=L.layerGroup(b[k].map(t=>L.imageOverlay(t.f,[[t.s,t.w],[t.n,t.e]],{pane:'hazard'})));
