@@ -26,7 +26,7 @@ typeface (OFL-1.1). Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page. 
 | Flood plain | District of Saanich open data |
 | Lot boundaries | ParcelMap BC. Contains information licensed under the Open Government Licence - British Columbia |
 | Zoning, permits | City of Victoria and District of Saanich open data |
-| Road classes, traffic counts, emergency routes | City of Victoria and District of Saanich open data; OpenStreetMap classes elsewhere. The City does not state count units; vehicles per day is this project's reading |
+| Road classes, traffic counts, emergency routes | City of Victoria and District of Saanich open data; OpenStreetMap classes elsewhere. The City does not state count units; vehicles per day is this project's reading. Saanich counts are read off its 2023 weekday 24-hour volume map (PDF, no open licence stated) |
 | Development | City of Victoria and District of Saanich applications and permits; building heights from Overture Maps and City data, with gaps |
 | Growth areas, height limits | City of Victoria Zoning Bylaw 2018 and zoning map; District of Saanich growth and transit-oriented areas |
 | Hospitals, fire, police, ambulance | DataBC (First Responders, Hospitals in BC) and municipal data |
