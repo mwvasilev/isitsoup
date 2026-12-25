@@ -1,0 +1,43 @@
+/* The "Is it soup?" brand on top of Carbon. This is the only stylesheet that holds colours.
+   Each token is light-dark(light, dark), resolved where it is used, so an area can be forced to one
+   scheme with color-scheme. Palette: ink #14203A, tomato #FF5A36, deep tomato #D93A16, noodle #FFC94A,
+   cream #FFF4DE, oat #E8D9BC, mist #C9D3E6. */
+:root,:root[data-theme]{
+ --ink:#14203a;--tomato:#ff5a36;--noodle:#ffc94a;--cream:#fff4de;--rim:light-dark(#2c3d63,#e8d9bc);--spoon:light-dark(#6f7fa0,#c9d3e6);
+ --display:'Bagel Fat One','IBM Plex Sans',system-ui,sans-serif;
+ --cds-background:light-dark(#fff4de,#14203a);
+ --cds-background-inverse:light-dark(#14203a,#fff4de);
+ --cds-layer-01:light-dark(#fffaf0,#1e2c4b);
+ --cds-layer-hover-01:light-dark(#fbe9c8,#263657);
+ --cds-field-01:light-dark(#ffffff,#263657);
+ --cds-field-hover-01:light-dark(#fffaf0,#2c3d63);
+ --cds-text-primary:light-dark(#14203a,#fff4de);
+ --cds-text-secondary:light-dark(#4a5470,#c9d3e6);
+ --cds-text-placeholder:light-dark(#8d95a8,#6f7fa0);
+ --cds-text-disabled:light-dark(#a7adbb,#5a6a8c);
+ --cds-text-helper:light-dark(#4a5470,#c9d3e6);
+ --cds-text-inverse:light-dark(#fff4de,#14203a);
+ --cds-text-on-color:#14203a;
+ --cds-icon-primary:light-dark(#14203a,#fff4de);
+ --cds-icon-secondary:light-dark(#4a5470,#c9d3e6);
+ --cds-icon-inverse:light-dark(#fff4de,#14203a);
+ --cds-link-primary:light-dark(#14203a,#ffc94a);
+ --cds-link-primary-hover:light-dark(#d93a16,#fff4de);
+ --cds-button-primary:#ff5a36;
+ --cds-button-primary-hover:#ff7a5c;
+ --cds-button-primary-active:#ff9477;
+ --cds-button-tertiary:light-dark(#14203a,#ffc94a);
+ --cds-button-tertiary-hover:light-dark(#2c3d63,#ffd87a);
+ --cds-button-tertiary-active:light-dark(#2c3d63,#ffd87a);
+ --cds-focus:light-dark(#14203a,#ffc94a);
+ --cds-focus-inset:light-dark(#fff4de,#14203a);
+ --cds-border-subtle-00:light-dark(#e8d9bc,#2c3d63);
+ --cds-border-subtle-01:light-dark(#e8d9bc,#2c3d63);
+ --cds-border-strong-01:light-dark(#8a7a58,#7f8cab);
+ --cds-border-inverse:light-dark(#14203a,#c9d3e6);
+ --cds-border-interactive:light-dark(#d93a16,#ff5a36);
+ --cds-layer-selected-inverse:light-dark(#14203a,#ffc94a);
+ --cds-support-success:light-dark(#198038,#42be65);
+ --cds-support-warning:light-dark(#e59a00,#ffc94a);
+ --cds-support-error:light-dark(#c21c24,#ff8389);
+}

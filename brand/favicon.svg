@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Is it soup?">
+<title>Is it soup?</title>
+<rect width="64" height="64" rx="14" fill="#14203A"/>
+<svg x="7" y="7" width="50" height="50" viewBox="17 28 216 216">
+<path d="M28 130 C28 188 68 222 120 222 C172 222 212 188 212 130 Z" fill="#FFF4DE"/>
+<ellipse cx="120" cy="130" rx="84" ry="17" fill="#FF5A36"/>
+<g transform="rotate(-12 120 110)">
+<rect x="92" y="84" width="56" height="52" fill="#FFC94A"/>
+<polygon points="82,90 120,54 158,90" fill="#FFF4DE"/>
+</g>
+<path d="M36 130 A84 17 0 0 0 204 130 Z" fill="#FF5A36"/>
+</svg>
+</svg>

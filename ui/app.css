@@ -1,12 +1,14 @@
 /* Page layout and the few parts Carbon has no component for.
-   Rules: Carbon tokens only (var(--cds-*)), spacing in steps of 4px, no hex colours, no rounded cards, no shadows.
+   Rules: tokens only (var(--cds-*)), spacing in steps of 4px, no hex colours, no boxed cards, no shadows.
+   Colours and the display typeface are set in brand.css.
    See DESIGN.md before adding to this file. */
-:root{--sp-2:.25rem;--sp-3:.5rem;--sp-4:.75rem;--sp-5:1rem}
+:root{--round:.5rem;--sp-2:.25rem;--sp-3:.5rem;--sp-4:.75rem;--sp-5:1rem}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{font-size:100%}
 body{margin:0;background:var(--cds-background);color:var(--cds-text-primary);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:.875rem;line-height:1.42857;letter-spacing:.16px}
 a{color:var(--cds-link-primary)}
+:is(a:not(.leaflet-bar a,.leaflet-popup-close-button),.return,.body button,.every button:not([aria-disabled=true])){text-decoration:underline;text-decoration-color:var(--tomato);text-underline-offset:.2em}
 b{font-weight:600}
 .icon{width:1rem;height:1rem;flex:none;fill:currentColor}
 .helper{margin:0;font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
@@ -16,23 +18,35 @@ b{font-weight:600}
 .mapcol{grid-area:map;display:flex;flex-direction:column;border-inline-end:1px solid var(--cds-border-subtle)}
 /* the map is light in both themes, so its ground is too */
 #map{flex:1;min-height:0;background:#eeedea;isolation:isolate}
-.find{grid-area:find;padding:var(--sp-4) var(--sp-5)}
-.results{grid-area:results;overflow-y:auto;padding:0 var(--sp-5) var(--sp-3);scrollbar-width:thin}
+/* the brand band is ink in both themes */
+.find{grid-area:find;padding:.625rem var(--sp-5) var(--sp-4);color-scheme:dark;background:var(--ink);color:var(--cds-text-primary)}
+.results{grid-area:results;overflow-y:auto;padding:0 var(--sp-5) var(--sp-2);scrollbar-width:thin}
 
 /* search: Carbon search and button joined as one control */
-h1{margin:0 0 var(--sp-3);font-size:.875rem;font-weight:600;line-height:1.28572}
+h1{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin:0 0 var(--sp-3);font-size:.75rem;font-weight:400;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
+h1 img{display:block;flex:none}
 .search{display:flex}
 .search .cds--search{flex:1}
+.search .cds--search-input{border:0;border-start-start-radius:var(--round);border-end-start-radius:var(--round)}
+.search .cds--btn{border-start-end-radius:var(--round);border-end-end-radius:var(--round);font-weight:600}
+#matches .cds--btn{border-radius:var(--round)}
 .search .cds--btn{flex:none;padding-inline-end:var(--sp-5);min-inline-size:0}
-.find .cds--select{margin-top:1px}
+.find .cds--select{margin-top:var(--sp-2)}
 .find .cds--select__arrow{width:1rem;height:100%}
-.find .cds--select-input{background-color:var(--cds-field);color:var(--cds-text-secondary)}
+.find .cds--select-input{border:0;border-radius:var(--round);background-color:var(--cds-field);color:var(--cds-text-secondary)}
 #err{margin-top:var(--sp-3);color:var(--cds-text-primary);border-inline-start:3px solid var(--cds-support-warning);padding:var(--sp-2) var(--sp-3);background:var(--cds-layer)}
 #matches{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 #matches:not(:empty){margin-top:var(--sp-3)}
-#place{margin:0;font-size:1.25rem;line-height:1.4;letter-spacing:0;font-weight:400}
-.return{appearance:none;display:block;margin:0;padding:0;border:0;background:none;font:inherit;font-size:.875rem;color:var(--cds-link-primary);cursor:pointer}
-.return:hover{text-decoration:underline}
+#place{margin:var(--sp-2) 0 0;font:400 1.25rem/1.4 var(--display);letter-spacing:0}
+#empty{padding:var(--sp-5) 0;color:var(--cds-text-secondary)}
+#empty p{margin:0}
+#empty .ask{margin:var(--sp-4) 0 var(--sp-2);font:400 1.25rem/1.3 var(--display);letter-spacing:0;color:var(--cds-text-primary)}
+.bowl{display:block;width:7.5rem}
+.bowl .b{fill:light-dark(var(--ink),var(--cream))}
+.bowl .rim{fill:var(--rim)}
+.bowl .spoon{fill:var(--spoon);stroke:var(--spoon)}
+.return{appearance:none;display:block;margin:0;padding:0;border:0;background:none;font:400 .875rem/1.42857 'IBM Plex Sans',system-ui,sans-serif;color:var(--cds-link-primary);cursor:pointer}
+.return:hover{color:var(--cds-link-primary-hover)}
 .return:focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
 
 /* result rows: Carbon accordion, small size, with a status icon, label and value in the heading */
@@ -80,7 +94,7 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 .layers{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);padding:var(--sp-3) var(--sp-4);border-block-end:1px solid var(--cds-border-subtle)}
 .layers fieldset{margin:0;padding:0;border:0}
 .layers legend{padding:0 0 var(--sp-2);font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
-.switch{display:flex;border:1px solid var(--cds-border-inverse);border-radius:.25rem;overflow:hidden}
+.switch{display:flex;border:1px solid var(--cds-border-inverse);border-radius:1rem;overflow:hidden}
 .switch label{position:relative;display:flex;align-items:center;min-height:1.875rem;padding:0 var(--sp-4);cursor:pointer;white-space:nowrap;color:var(--cds-text-secondary);transition:background-color 70ms cubic-bezier(.2,0,.38,.9)}
 .switch label+label{border-inline-start:1px solid var(--cds-border-subtle)}
 .switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
@@ -92,7 +106,7 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 #legend{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);flex:1 1 16rem;color:var(--cds-text-secondary)}
 .tip{position:relative;cursor:help;border-block-end:1px dotted var(--cds-border-strong)}
 .tip:focus-visible{outline:2px solid var(--cds-focus);outline-offset:2px}
-.tip:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;z-index:5;inset-block-end:calc(100% + var(--sp-3));inset-inline-start:0;width:max-content;max-width:16rem;padding:var(--sp-3) var(--sp-4);background:var(--cds-background-inverse);color:var(--cds-text-inverse);font-size:.75rem;line-height:1.33333;text-align:start;pointer-events:none}
+.tip:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;z-index:5;inset-block-end:calc(100% + var(--sp-3));inset-inline-start:0;width:max-content;max-width:16rem;padding:var(--sp-3) var(--sp-4);background:var(--cds-background-inverse);color:var(--cds-text-inverse);border-radius:var(--round);font-size:.75rem;line-height:1.33333;text-align:start;pointer-events:none}
 .tog{appearance:none;margin:0;padding:0;border:0;border-block-end:1px dotted var(--cds-border-strong);background:none;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
 .tog:hover{color:var(--cds-text-primary)}
 .tog[aria-pressed=false]{color:var(--cds-text-placeholder)}
@@ -115,7 +129,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 .leaflet-container{font:inherit}
 .leaflet-container .leaflet-control-attribution{font-size:.6875rem;background:var(--cds-background);color:var(--cds-text-secondary)}
 .leaflet-container .leaflet-control-attribution a{color:var(--cds-link-primary)}
-.leaflet-touch .leaflet-bar,.leaflet-bar{border:0;border-radius:0;box-shadow:0 1px 3px rgb(0 0 0/.3)}
+.leaflet-touch .leaflet-bar,.leaflet-bar{border:0;border-radius:var(--round);overflow:hidden;box-shadow:0 1px 3px rgb(0 0 0/.3)}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:2.5rem;height:2.5rem;line-height:2.5rem;border-radius:0!important;background:var(--cds-background);color:var(--cds-text-primary);border-color:var(--cds-border-subtle);font:400 1.25rem/2.5rem 'IBM Plex Sans',system-ui,sans-serif}
 .leaflet-bar a:hover{background:var(--cds-layer-hover);color:var(--cds-text-primary)}
 .leaflet-bar a.leaflet-disabled{background:var(--cds-layer);color:var(--cds-text-disabled)}
@@ -124,17 +138,22 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 .compass{line-height:0;pointer-events:none}.compass svg{width:3.5rem;height:3.5rem}
 
 /* south point of the ring */
-.south{color:var(--cds-button-primary);font:600 .6875rem/16px 'IBM Plex Sans',system-ui,sans-serif;text-align:center;background:#fff;border-radius:50%}
+.south{color:var(--ink);font:600 .6875rem/16px 'IBM Plex Sans',system-ui,sans-serif;text-align:center;background:#fff;border-radius:50%}
 .back a{display:grid;place-items:center}
 
 /* facts behind a dot on the map */
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--cds-background);color:var(--cds-text-primary);border-radius:0}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--cds-background);color:var(--cds-text-primary)}
+.leaflet-popup-content-wrapper{border-radius:var(--round)}
+.house svg{display:block;width:100%;height:100%}
+.house.away{opacity:.75}.house.away:hover{opacity:1}
 .leaflet-popup-content{margin:var(--sp-4) var(--sp-5);font-size:.875rem;line-height:1.42857}
 .leaflet-container .leaflet-popup-content a{color:var(--cds-link-primary)}
 .leaflet-container a.leaflet-popup-close-button{color:var(--cds-icon-primary)}
 
 /* phone: search, then the map with its controls, then results */
 @media(max-width:52rem){
+  /* explanations span the legend, so none runs off a phone screen */
+  #legend{position:relative}#legend .tip{position:static}
  .app{grid-template:"find" "map" "results"/minmax(0,1fr);height:auto}
  .mapcol{border:0;border-block:1px solid var(--cds-border-subtle)}
  #map{flex:none;height:44vh;min-height:16rem}

@@ -3,13 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Victoria house lookup</title>
+<title>Is it soup? Victoria house lookup</title>
+<meta name="theme-color" content="#14203a">
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="brand/appicon-180.png">
 <link rel="alternate" type="text/markdown" href="llms.txt" title="Instructions for AI agents">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="ui/carbon.css">
+<link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/app.css">
 </head>
 <body>
@@ -24,7 +29,7 @@
 </svg>
 <div class="app">
 <section class="find">
-<h1>Victoria house lookup</h1>
+<h1><img src="brand/logo.svg" alt="Is it soup?" width="129" height="36"><span>Victoria house lookup</span></h1>
 <div class="search"><div class="cds--search cds--search--md"><svg class="cds--search-magnifier-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-search"/></svg><input type="text" class="cds--search-input" id="q" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off"></div><button id="go" class="cds--btn cds--btn--primary cds--btn--md cds--layout--size-md">Look up</button></div>
 <div class="cds--select"><div class="cds--select-input__wrapper"><select class="cds--select-input cds--select-input--md" id="preset" aria-label="Houses you looked up" disabled><option value="">No houses looked up yet</option></select><svg class="cds--select__arrow" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></div></div>
 <p id="err" role="status" hidden></p>
@@ -60,7 +65,9 @@
 </section>
 <section class="results" aria-live="polite">
 <div id="place"></div>
-<div id="empty" class="helper">Look up an address or tap the map.</div>
+<div id="empty"><svg class="bowl" viewBox="17 28 216 216" aria-hidden="true"><path class="b" d="M28 130C28 188 68 222 120 222C172 222 212 188 212 130Z"/><rect class="b" x="90" y="216" width="60" height="14" rx="7"/><ellipse class="rim" cx="120" cy="130" rx="92" ry="22"/><ellipse cx="120" cy="130" rx="84" ry="17" fill="#FF5A36"/><g transform="rotate(-12 120 110)"><rect x="92" y="84" width="56" height="52" fill="#FFC94A"/><polygon class="b" points="82,90 120,54 158,90"/><rect x="113" y="108" width="14" height="28" fill="#14203A"/></g><path class="spoon" d="M170 136L212 60" stroke-width="9" stroke-linecap="round" fill="none"/><ellipse class="spoon" cx="214" cy="56" rx="8" ry="13" transform="rotate(29 214 56)" stroke="none"/><path d="M36 130A84 17 0 0 0 204 130Z" fill="#FF5A36"/><path d="M58 137q12 6 28 6" stroke="#FF9477" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+<p class="ask">What is your house sitting on?</p>
+<p>Soft ground shakes harder, and wet, loose ground can turn soupy in an earthquake. Look up an address or tap the map to see what is under it and around it.</p></div>
 <div id="quake"></div><div id="water"></div><div id="area"></div><div id="lot"></div>
 <details class="about"><summary>Settings, limits and sources<svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></summary>
 <label>Check for worse ground within <select id="rad" class="cds--select-input"><option value="25">25 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select></label>
@@ -157,7 +164,7 @@ loadZones().then(z=>{for(const k in ZCOL)overlays[k]=L.layerGroup(z[k].map(p=>L.
 Area.layers(+$('op').value).then(a=>{Object.assign(overlays,a);show()}).catch(()=>say('The neighbourhood layers did not load. Reload to try again.'));
 Lots.attach(map);
 const Compass=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','compass');d.setAttribute('role','img');d.setAttribute('aria-label','Compass: north is up, south is down, east is right, west is left');
- d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#3c424a"/><path d="M40 16 L47 40 L33 40 Z" fill="#c62828"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="IBM Plex Sans,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14161a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
+ d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#14203a"/><path d="M40 16 L47 40 L33 40 Z" fill="#ff5a36"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="IBM Plex Sans,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14203a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
 new Compass({position:'topright'}).addTo(map);
 // a way back to the house, shown once it is out of the middle of the view or a tap has replaced it
 const Back=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar back');d.hidden=true;d.innerHTML='<a href="#" role="button" title="Back to the house" aria-label="Back to the house"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-home"/></svg></a>';
@@ -178,18 +185,20 @@ const status=t=>STATUS[t]?icon(t,'icon st-'+t,STATUS[t]):'<span></span>';
 const row=(id,label,value,tone,body,layer)=>`<details class="row t-${tone||'fact'}" data-id="${id}"${opened.has(id)?' open':''}><summary>${status(tone)}<span class="l">${label}</span><span class="v">${value}</span>${icon('down','icon chev')}</summary><div class="body">${body.filter(Boolean).map(t=>/^<(ul|p)/.test(t)?t:`<p>${t}</p>`).join('')}${layer?`<button data-layer="${layer}">Show on map</button>`:''}</div></details>`;
 document.querySelector('.results').addEventListener('toggle',e=>{const id=e.target.dataset?.id;if(id)opened[e.target.open?'add':'delete'](id)},true);
 document.querySelector('.results').addEventListener('click',e=>{const k=e.target.dataset?.layer;if(k)pickLayer(k)});
+const houseIcon=c=>L.divIcon({className:`house ${c}`,iconSize:[26,28],html:'<svg viewBox="72 42 96 102" aria-hidden="true"><g transform="rotate(-12 120 110)"><path d="M92 136V90H82L120 54L158 90H148V136Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M92 84H148V136H92Z" fill="#FFC94A"/><path d="M82 90L120 54L158 90Z" fill="#14203A"/><path d="M113 108H127V136H113Z" fill="#14203A"/></g></svg>'});
 const nameOf=h=>h[2]?h[2].split(',')[0]:'the last place';
 function goHouse(){if(house){$('matches').innerHTML='';say('');look(...house)}}
 async function look(lat,lon,label,tapped){
  try{await ready}catch{return}
  const me=++run,R=+$('rad').value;spot=[lat,lon,label,tapped];if(!tapped)house=spot;
  if(houseMark){map.removeLayer(houseMark);houseMark=null}
- if(tapped&&house)houseMark=L.circleMarker([house[0],house[1]],{radius:7,color:'#0f62fe',weight:2,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
+ if(tapped&&house)houseMark=L.marker([house[0],house[1]],{icon:houseIcon('away'),alt:`Back to ${nameOf(house)}`}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
- circle=L.circle([lat,lon],{radius:R,color:'#0f62fe',weight:2,fill:false,dashArray:'4 4'});
+ circle=L.circle([lat,lon],{radius:R,color:'#14203a',weight:2,fill:false,dashArray:'4 4'});
  // the ring carries an S at its south point, so the sunny side is easy to read
  circle=L.layerGroup([circle,L.marker([lat-R/111320,lon],{icon:L.divIcon({className:'south',html:'S',iconSize:[16,16]}),interactive:false,keyboard:false,alt:'South'})]).addTo(map);
- marker=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#0f62fe',fillOpacity:1}).addTo(map);
+ // the logo's house marks a house; a tapped spot is a plain dot
+ marker=(tapped?L.circleMarker([lat,lon],{pane:'dots',radius:7,color:'#14203a',weight:3,fillColor:'#ffc94a',fillOpacity:1,interactive:false}):L.marker([lat,lon],{icon:houseIcon(''),interactive:false,keyboard:false,alt:'The house'})).addTo(map);
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
  $('place').textContent=label||`Pin at ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
  if(tapped&&house){const b=document.createElement('button');b.type='button';b.className='return';b.textContent=`Back to ${nameOf(house)}`;b.addEventListener('click',goHouse);$('place').append(b)}
