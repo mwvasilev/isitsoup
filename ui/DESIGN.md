@@ -23,6 +23,7 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 8. **Answer first, detail on request.** A result is one line; its explanation goes in the row body. Aim for one line at 400px wide.
    In the body use `list()` for facts (name left, distance right, one quiet line below) and `note()` for caveats. No dense paragraphs.
 9. **Every legend entry explains itself.** Pass a tip to `key()` to show it on hover, focus or tap.
+   Pass a kind too, and build the layer with `parts()`, so a click on the entry hides or shows that part.
 10. **Order shows in the colour.** Where categories have an order, such as how close a project is to being built, go from light to dark.
 11. **Map controls stay beside the map:** the layer switch above it, legend and strength below it.
 12. **One laptop screen.** At 1440 × 860 only the results column may scroll. Rows are 32px, or 44px on phones.

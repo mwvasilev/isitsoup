@@ -18,7 +18,7 @@ const HOME=[null,
  ['#ff832b','Townhouses','Rows of attached homes.'],
  ['#ba4e00','Low-rise apartments','Apartment or condo buildings under about 5 storeys, such as 3-storey walk-ups.'],
  ['#3e1a00','Apartments, 5+ storeys','Taller apartment or condo buildings.']];
-const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3800','Coffee','Coffee shops, from business listings, so some may have closed.'],rest:['#d02670','Restaurant','Restaurants, from business listings, so some may have closed.'],pub:['#007d79','Pub or bar','Pubs and bars, from business listings, so some may have closed.'],school:['#8a3ffc','School','Kindergarten to grade 12, public and independent. The closest school is not always the catchment school.'],rec:['#161616','Rec centre','Recreation and community centres, pools and arenas.'],beach:['#b28600','Beach','Named and unnamed beaches with a public map listing.'],park:['#198038','Park','Parks and playing fields.']};
+const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3800','Coffee','Coffee shops, from business listings, so some may have closed.'],rest:['#d02670','Restaurant','Restaurants, from business listings, so some may have closed.'],pub:['#007d79','Pub or bar','Pubs and bars, from business listings, so some may have closed.'],school:['#8a3ffc','School','Kindergarten to grade 12, public and independent. The closest school is not always the catchment school.'],rec:['#6f6f6f','Rec centre','Recreation and community centres, pools and arenas.'],pool:['#33b1ff','Pool','Public indoor pools, most of them inside rec centres. A hollow dot is closed or not open yet.'],lib:['#ff832b','Library','Public library branches.'],beach:['#b28600','Beach','Named and unnamed beaches with a public map listing.'],park:['#198038','Park','Parks and playing fields.']};
 // index: class in data/bike.json
 const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane','A painted line only. Known only for the City of Victoria.'],['#b28600','Shared street','A quieter street signed for bikes and cars together. Known only for the City of Victoria.']];
 const TALL='#161616';
@@ -26,6 +26,8 @@ const SVC={h:['#c62828','Hospital emergency'],f:['#e8590c','Fire hall'],p:['#1c5
 let data;
 const load=()=>data||(data=fetch('data/area.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
  for(const r of d.roads)r[2]=dec(r[2]);for(const e of d.em)e[1]=dec(e[1]);for(const t of d.tall)t[1]=dec(t[1]);for(const g of d.grow)g[2]=g[2].map(dec);return d}).catch(e=>{data=null;throw e}));
+// a rec centre and its pool are listed separately, a few metres apart
+const pooled=(am,a)=>am.pts.some(b=>b[2]==='pool'&&flat(a[0],a[1],b[0],b[1])<150);
 let amen;
 const loadAmen=()=>amen||(amen=fetch('data/amenities.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(a=>{for(const p of a.parks)p[2]=p[2].map(dec);return a}).catch(e=>{amen=null;throw e}));
 let bike;
@@ -43,8 +45,11 @@ const count=c=>`about ${num(Math.round(c[3]/100)*100)} a day${c[5]?' in one dire
 const what=f=>`${esc(f[3])}, ${SVC[f[2]][1].toLowerCase()}`;
 // colour group from the wording of the status; a closed file may have been approved or dropped
 const PROPS=['Victoria','Saanich','Esquimalt','Oak Bay','Colwood','View Royal','Langford'];
-// legend entry; with a tip it explains itself on hover, focus or tap
-const key=(c,t,round,tip)=>`<span${tip?` class="tip" tabindex="0" data-tip="${esc(tip)}"`:''}><i class="sw" style="background:${c}${round?';border-radius:50%':''}"></i>${t}</span>`;
+// legend entry; with a tip it explains itself on hover, focus or tap. With a kind it is a switch that hides that part of the layer.
+const key=(c,t,round,tip,kind)=>{
+ const sw=`<i class="sw" style="--c:${c}${round?';border-radius:50%':''}"></i>${t}`;
+ return kind!=null?`<button type="button" class="tip tog" aria-pressed="true" data-kind="${kind}" data-tip="${esc((tip?tip+' ':'')+'Click to hide or show.')}">${sw}</button>`:`<span${tip?` class="tip" tabindex="0" data-tip="${esc(tip)}"`:''}>${sw}</span>`;
+};
 const list=a=>`<ul class="items">${a.filter(Boolean).map(([l,v,sub])=>`<li><b>${l}</b><span>${v}</span>${sub?`<div>${sub}</div>`:''}</li>`).join('')}</ul>`;
 const note=t=>t?`<p class="helper">${t}</p>`:'';
 const source=p=>p[8]?`<a href="${esc(p[8])}" target="_blank" rel="noopener">${esc(p[9])}</a>`:esc(p[9]);
@@ -96,11 +101,11 @@ async function rows(lat,lon,row,lot){
   vic&&/^GRD-1/.test(zone)?'General residential zoning allows buildings of 3 or more homes up to 4 storeys.':vic?`This lot is zoned ${esc(zone||'unknown')}, so read the bylaw for its height limit.`:saan?'Small multi-unit housing may still be allowed. Check with Saanich.':`No height data was found for ${esc(muni||'this area')}. Ask the municipality what can be built next door.`,
   note('What is allowed is not what will be built. Confirm with the municipality.')],'dev');
  // amenities: the closest of each kind
- const spot={};for(const k of ['groc','cafe','rest','pub','school','rec','beach'])spot[k]=near(am.pts.filter(a=>a[2]===k),a=>flat(lat,lon,a[0],a[1]));
+ const spot={};for(const k of ['groc','cafe','rest','pub','school','rec','pool','lib','beach'])spot[k]=near(am.pts.filter(a=>a[2]===k),a=>flat(lat,lon,a[0],a[1]));
  const pk=near(am.parks,p=>Math.min(...p[2].map(r=>inRing(lat,lon,r)?0:lineDist(r,lat,lon))));
  const safe=near(bk.lines.filter(l=>l[0]<2),l=>lineDist(l[2],lat,lon))[0];
  h+=row('amen','Amenities',`Groceries ${far(spot.groc[0][0])}, coffee ${far(spot.cafe[0][0])}`,spot.groc[0][0]<=1000?'ok':'',[
-  list([...spot.groc.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),'Groceries']),...spot.cafe.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Coffee']),...spot.rest.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Restaurant']),...spot.pub.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Pub')]),...spot.school.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),`School: ${esc(a[4].toLowerCase())}`]),[esc(pk[0][1][0]||'Unnamed park'),far(pk[0][0]),`Park, ${pk[0][1][1]} ha`],...spot.rec.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Rec centre']),...spot.beach.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Beach']),[esc(bk.names[safe[1][1]]||(safe[1][0]?'Separated bike lane':'Bike trail or path')),far(safe[0]),`Bike route: ${BIKE[safe[1][0]][1].toLowerCase()}`]]),
+  list([...spot.groc.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),'Groceries']),...spot.cafe.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Coffee']),...spot.rest.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Restaurant']),...spot.pub.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Pub')]),...spot.school.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),`School: ${esc(a[4].toLowerCase())}`]),[esc(pk[0][1][0]||'Unnamed park'),far(pk[0][0]),`Park, ${pk[0][1][1]} ha`],...spot.rec.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),pooled(am,a)?'Rec centre with indoor pool':'Rec centre']),...spot.pool.slice(0,pooled(am,spot.rec[0][1])?0:1).map(([m,a])=>[esc(a[3]),far(m),'Indoor pool']),...spot.lib.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Library']),...spot.beach.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Beach']),[esc(bk.names[safe[1][1]]||(safe[1][0]?'Separated bike lane':'Bike trail or path')),far(safe[0]),`Bike route: ${BIKE[safe[1][0]][1].toLowerCase()}`]]),
   note('Straight-line distances. Shops, restaurants and pubs come from business listings and may be out of date. The closest school is not always the catchment school.')],'amen');
  // sirens and support services
  const fc=near(d.fac,f=>flat(lat,lon,f[0],f[1])),si=fc.filter(f=>'hfpa'.includes(f[1][2])),su=fc.filter(f=>'sc'.includes(f[1][2])),er=near(d.em,e=>lineDist(e[1],lat,lon))[0];
@@ -133,29 +138,40 @@ function homesLayer(hm,d,opacity){
  group.strength=x=>{v=x;for(const g of [...parts,...houses.getLayers()])if(g.options.renderer)g.setStyle({fillOpacity:x})};
  return group;
 }
+// a layer made of parts the legend can switch off: {kind: [Leaflet layers]}
+function parts(kinds){
+ const all=Object.fromEntries(Object.entries(kinds).map(([k,a])=>[k,L.layerGroup(a)])),group=L.layerGroup(Object.values(all));
+ group.toggle=k=>group.hasLayer(all[k])?group.removeLayer(all[k]):group.addLayer(all[k]);
+ group.shows=k=>group.hasLayer(all[k]);
+ group.strength=v=>{for(const g of Object.values(all))g.eachLayer(x=>{const o=x.options;if(!o.fixed)x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})};
+ return group;
+}
 // Leaflet layers. Lines take the colour slider; dots carry the details in a popup.
 async function layers(opacity){
  const [d,hm,am,bk]=await Promise.all([load(),loadHomes(),loadAmen(),loadBike()]),dot=(lat,lon,c,html,r=6)=>L.circleMarker([lat,lon],{pane:'dots',radius:r,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,fixed:true,bubblingMouseEvents:false}).bindPopup(html,{maxWidth:260});
  const line=(p,c,w)=>L.polyline(p,{pane:'overlines',color:c,weight:w,opacity,stroked:true,interactive:false});
- const roads=[1,2,3].flatMap(c=>d.roads.filter(r=>r[0]===c).map(r=>line(r[2],COL[c],{1:3,2:5,3:6}[c])));
+ const roads=c=>d.roads.filter(r=>r[0]===c).map(r=>line(r[2],COL[c],{1:3,2:5,3:6}[c]));
+ const project=p=>dot(p[0],p[1],STAGE[p[6]][0],`<b>${esc(p[2]||'Address not given')}</b><br>${size(p)}<br>${status(p)}<br>${esc(p[3])}<br>${source(p)}`,p[4]>=10?9:p[4]<0&&!p[5]?5:7);
+ const place=k=>am.pts.filter(a=>a[2]===k&&!(k==='rec'&&pooled(am,a))).map(a=>dot(a[0],a[1],AMEN[k][0],`<b>${esc(a[3])}</b><br>${AMEN[k][1]}${a[4]?`: ${esc(a[4].toLowerCase())}`:''}`,k==='cafe'||k==='rest'?4:6));
+ const shut=am.pts.filter(a=>a[2]==='shut').map(a=>dot(a[0],a[1],'#fff',`<b>${esc(a[3])}</b><br>${esc(a[4])}`).setStyle({color:AMEN.pool[0],weight:2.5}));
  return{
-  traffic:L.layerGroup([...roads,...d.counts.filter(c=>c[3]>=2000).map(c=>dot(c[0],c[1],'#14161a',`<b>${esc(c[2]||'Street')}</b><br>${esc(count(c))}`,4))]),
-  dev:L.layerGroup([...d.grow.map(g=>L.polygon(g[2],{pane:'hazard',color:GROW,weight:1,fillOpacity:opacity*.5,half:true,interactive:false})),
-   ...[...d.props].sort((a,b)=>a[6]-b[6]).map(p=>dot(p[0],p[1],STAGE[p[6]][0],`<b>${esc(p[2]||'Address not given')}</b><br>${size(p)}<br>${status(p)}<br>${esc(p[3])}<br>${source(p)}`,p[4]>=10?9:p[4]<0&&!p[5]?5:7))]),
+  traffic:parts({c1:roads(1),c2:roads(2),c3:roads(3),count:d.counts.filter(c=>c[3]>=2000).map(c=>dot(c[0],c[1],'#14161a',`<b>${esc(c[2]||'Street')}</b><br>${esc(count(c))}`,4))}),
+  dev:parts({grow:d.grow.map(g=>L.polygon(g[2],{pane:'hazard',color:GROW,weight:1,fillOpacity:opacity*.5,half:true,interactive:false})),
+   ...Object.fromEntries([0,1,2,3].map(i=>['s'+i,d.props.filter(p=>p[6]===i).map(project)]))}),
   homes:homesLayer(hm,d,opacity),
-  amen:L.layerGroup([...am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
-   ...['rest','cafe','pub','beach','rec','school','groc'].flatMap(k=>am.pts.filter(a=>a[2]===k).map(a=>dot(a[0],a[1],AMEN[k][0],`<b>${esc(a[3])}</b><br>${AMEN[k][1]}${a[4]?`: ${esc(a[4].toLowerCase())}`:''}`,k==='cafe'||k==='rest'?4:6)))]),
-  bike:L.layerGroup([3,2,1,0].flatMap(c=>bk.lines.filter(l=>l[0]===c).map(l=>L.polyline(l[2],{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false})))),
-  svc:L.layerGroup([...d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...d.fac.map(f=>dot(f[0],f[1],SVC[f[2]][0],`<b>${esc(f[3])}</b><br>${SVC[f[2]][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))])
+  amen:parts({park:am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
+   ...Object.fromEntries(['rest','cafe','pub','beach','rec','lib','pool','school','groc'].map(k=>[k,k==='pool'?[...place(k),...shut]:place(k)]))}),
+  bike:parts(Object.fromEntries([3,2,1,0].map(c=>['b'+c,bk.lines.filter(l=>l[0]===c).map(l=>L.polyline(l[2],{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false}))]))),
+  svc:parts({route:d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...Object.fromEntries(Object.keys(SVC).map(k=>[k,d.fac.filter(f=>f[2]===k).map(f=>dot(f[0],f[1],SVC[k][0],`<b>${esc(f[3])}</b><br>${SVC[k][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))]))})
  };
 }
 const LEGEND={
- traffic:[key(COL[3],'Highway'),key(COL[2],'Arterial'),key(COL[1],'Collector'),key('#14161a','Traffic count over 2,000 (tap)',1)],
- dev:[...[1,2,3,0].map(i=>key(STAGE[i][0],STAGE[i][1],1,STAGE[i][2])),key(GROW,'Growth area',0,'Municipal plans or provincial rules allow taller buildings here. Nothing may be proposed yet.')],
+ traffic:[key(COL[3],'Highway',0,'','c3'),key(COL[2],'Arterial',0,'','c2'),key(COL[1],'Collector',0,'','c1'),key('#14161a','Traffic count over 2,000 (tap)',1,'','count')],
+ dev:[...[1,2,3,0].map(i=>key(STAGE[i][0],STAGE[i][1],1,STAGE[i][2],'s'+i)),key(GROW,'Growth area',0,'Municipal plans or provincial rules allow taller buildings here. Nothing may be proposed yet.','grow')],
  homes:[...HOME.filter(Boolean).map(t=>key(t[0],t[1],0,t[2])),key(TALL,'Tall building outline',0,'Any building of 5 or more storeys, including offices and hotels. The data has gaps.')],
- amen:Object.entries(AMEN).map(([k,a])=>key(a[0],a[1],k!=='park',a[2])),
- bike:[...BIKE.map(b=>key(b[0],b[1],0,b[2])),'<span>Outside the City of Victoria, only trails and separated paths are shown.</span>'],
- svc:[...Object.values(SVC).map(([c,t])=>key(c,t,1)),key(SVC.p[0],'City emergency route')]
+ amen:Object.entries(AMEN).map(([k,a])=>key(a[0],a[1],k!=='park',a[2],k)),
+ bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria, only trails and separated paths are shown.</span>'],
+ svc:[...Object.entries(SVC).map(([k,[c,t]])=>key(c,t,1,'',k)),key(SVC.p[0],'City emergency route',0,'','route')]
 };
 window.Area={rows,layers,LEGEND,key};
 })();
