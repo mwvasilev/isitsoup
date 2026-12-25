@@ -89,7 +89,8 @@ const SOFT={1:'low',2:'low',3:'moderate',4:'moderate to high',5:'high'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-let run=0,spot=null;
+// spot: what the results are about, [lat,lon,label,tapped on the map]. house: the last place looked up by name, to return to after a tap.
+let run=0,spot=null,house=null,houseMark;
 let L1,base,marker,circle,bases={},overlays={};
 // Addresses looked up here, newest first: [label,lat,lon]. Kept in this browser only, never in the page's files.
 const SEEN='seen-houses';
@@ -162,10 +163,10 @@ Lots.attach(map);
 const Compass=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','compass');d.setAttribute('role','img');d.setAttribute('aria-label','Compass: north is up, south is down, east is right, west is left');
  d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#3c424a"/><path d="M40 16 L47 40 L33 40 Z" fill="#c62828"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="IBM Plex Sans,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14161a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
 new Compass({position:'topright'}).addTo(map);
-// a way back to the house, shown only once it is out of the middle of the view
+// a way back to the house, shown once it is out of the middle of the view or a tap has replaced it
 const Back=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar back');d.hidden=true;d.innerHTML='<a href="#" role="button" title="Back to the house" aria-label="Back to the house"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-home"/></svg></a>';
- L.DomEvent.disableClickPropagation(d);L.DomEvent.on(d.firstChild,'click',e=>{L.DomEvent.preventDefault(e);if(spot)map.setView([spot[0],spot[1]],Math.max(map.getZoom(),16))});
- return this.box=d},update(){this.box.hidden=!spot||map.getBounds().pad(-.25).contains([spot[0],spot[1]])}});
+ L.DomEvent.disableClickPropagation(d);L.DomEvent.on(d.firstChild,'click',e=>{L.DomEvent.preventDefault(e);if(spot?.[3]&&house)goHouse();else if(spot)map.setView([spot[0],spot[1]],Math.max(map.getZoom(),16))});
+ return this.box=d},update(){this.box.hidden=!spot||!(spot[3]&&house)&&map.getBounds().pad(-.25).contains([spot[0],spot[1]])}});
 const back=new Back({position:'topleft'}).addTo(map);
 map.on('move',()=>back.update());
 Basemap.load(map,'base/streets.json').then(x=>{base=x;x.ground.addTo(map);show()}).catch(()=>say('The street map did not load. Reload to try again.'));
@@ -227,9 +228,13 @@ async function water(lat,lon,R){
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.',`Coastal flooding and sea level rise are not included. See the ${CRD}.`],'flood');
 }
 
-async function look(lat,lon,label){
+const nameOf=h=>h[2]?h[2].split(',')[0]:'the last place';
+function goHouse(){if(house){$('matches').innerHTML='';say('');look(...house)}}
+async function look(lat,lon,label,tapped){
  try{await ready}catch{return}
- const me=++run,R=+$('rad').value;spot=[lat,lon,label];
+ const me=++run,R=+$('rad').value;spot=[lat,lon,label,tapped];if(!tapped)house=spot;
+ if(houseMark){map.removeLayer(houseMark);houseMark=null}
+ if(tapped&&house)houseMark=L.circleMarker([house[0],house[1]],{radius:7,color:'#0f62fe',weight:2,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
  circle=L.circle([lat,lon],{radius:R,color:'#0f62fe',weight:2,fill:false,dashArray:'4 4'});
  // the ring carries an S at its south point, so the sunny side is easy to read
@@ -237,6 +242,8 @@ async function look(lat,lon,label){
  marker=L.circleMarker([lat,lon],{radius:7,color:'#fff',weight:2,fillColor:'#0f62fe',fillOpacity:1}).addTo(map);
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
  $('place').textContent=label||`Pin at ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+ if(tapped&&house){const b=document.createElement('button');b.type='button';b.className='return';b.textContent=`Back to ${nameOf(house)}`;b.addEventListener('click',goHouse);$('place').append(b)}
+ back.update();
  $('empty').hidden=true;
  const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{if(me===run)$(id).innerHTML=`<p class="helper">${what} did not load. Look the address up again.</p>`});
  for(const id of ['quake','water','area','lot'])$(id).innerHTML='';
@@ -248,7 +255,7 @@ async function look(lat,lon,label){
 }
 function parse(s){s=s.trim();let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||s.match(/^\(?\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*\)?$/);if(!m)return null;let a=+m[1],b=+m[2];if(a<0&&b>0)[a,b]=[b,a];return [a,b]}
 let addrIndex;
-function clearResult(){run++;spot=null;if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map);back.update()}
+function clearResult(){run++;spot=house=null;if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map);back.update()}
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');if(h.label)saveSeen([[h.label,h.lat,h.lon],...seen.filter(x=>x[0]!==h.label)]);look(h.lat,h.lon,h.label)}
@@ -269,7 +276,7 @@ $('go').addEventListener('click',go);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
 $('preset').addEventListener('change',e=>{if(e.target.value==='clear'){saveSeen([]);return}const h=seen.find(h=>h[0]===e.target.value);if(h){$('q').value='';pick({lat:h[1],lon:h[2],label:h[0]})}});
 $('rad').addEventListener('change',()=>{if(spot)look(...spot)});
-map.on('click',e=>{$('preset').value='';pick({lat:e.latlng.lat,lon:e.latlng.lng})});
+map.on('click',e=>{$('preset').value='';$('matches').innerHTML='';say('');look(e.latlng.lat,e.latlng.lng,'',true)});
 }
 </script>
 </body>
