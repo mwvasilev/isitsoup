@@ -5,7 +5,7 @@ let index,lines=null,outline=null;const cache={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const loadIndex=()=>index||(index=get('lots/index.json').catch(e=>{index=null;throw e}));
-function loadTile(k){return cache[k]||(cache[k]=get('lots/'+k+'.json').then(t=>{for(const l of t)l.ll=l[6].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e6,-123.7+x/1e6])}return o}));return t}).catch(e=>{delete cache[k];throw e}))}
+function loadTile(k){return cache[k]||(cache[k]=get('lots/'+k+'.json').then(t=>{for(const [i,l] of t.entries())l.tile=k,l.i=i,l.ll=l[6].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e6,-123.7+x/1e6])}return o}));return t}).catch(e=>{delete cache[k];throw e}))}
 const inRing=(lat,lon,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((a>lat)!==(d>lat)&&lon<(e-b)*(lat-a)/(d-a)+b)c=!c}return c};
 const inside=(l,lat,lon)=>l.ll.some(p=>inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h)));
 // metres from the point to the lot's edge
@@ -36,12 +36,23 @@ function rows({I,lot,near},row){
   'From the provincial parcel map; a survey governs.'])+
  row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
  row('permits','Permits',vic?k?`${k} in the past year`:'None in the past year':'No data here',vic?'':'none',vic?[
-  ...permits.map(p=>`<b>${day(p[1])}</b> · ${esc(p[2])} ${esc(p[0])}${p[4]>0?` · $${p[4].toLocaleString('en-CA')}`:''}<br>${esc(p[3])}`),
+  k?`<ul class="items">${permits.map(p=>`<li><b>${esc(p[2])}</b><span>${day(p[1])}</span><div>${esc(p[3])}<br>${esc(p[0])}${p[4]>0?`, $${p[4].toLocaleString('en-CA')}`:''}</div></li>`).join('')}</ul>`:'',
   'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Only included for the City of Victoria. Ask ${esc(muni)} for this property's permit history.`]);
 }
 window.Lots={
  // [municipality, zone code] at a point
  async about(lat,lon){const r=await find(lat,lon);return r.lot?[r.lot[1],(r.I.zones[r.lot[2]]||[''])[0]]:['','']},
+ // every lot in the given bounds
+ async view(b){
+  const I=await loadIndex(),want=[];
+  for(let x=Math.floor((b.getWest()-I.x0)/I.dx);x<=Math.floor((b.getEast()-I.x0)/I.dx);x++)for(let y=Math.floor((b.getSouth()-I.y0)/I.dy);y<=Math.floor((b.getNorth()-I.y0)/I.dy);y++)if(I.tiles.includes(x+'_'+y))want.push(loadTile(x+'_'+y));
+  return(await Promise.all(want)).flat().filter(l=>b.intersects(l.ll[0][0]));
+ },
+ // other lots whose edge is within R metres of a point
+ async around(lat,lon,R){
+  const a=R/111320,o=a/Math.cos(lat*Math.PI/180),l=await this.view(L.latLngBounds([lat-a,lon-o],[lat+a,lon+o]));
+  return l.filter(l=>!inside(l,lat,lon)&&dist(l,lat,lon)<=R);
+ },
  async muni(lat,lon){const r=await find(lat,lon);return r.lot?r.lot[1]:''},
  // result rows for the lot at a point; draws its outline if this lookup is still current
  async rows(map,lat,lon,row,current){
@@ -56,10 +67,9 @@ window.Lots={
   map.on('moveend',async()=>{
    const me=++run;if(lines){map.removeLayer(lines);lines=null}
    if(map.getZoom()<17)return;
-   const I=await loadIndex(),b=map.getBounds(),all=[];
-   for(let x=Math.floor((b.getWest()-I.x0)/I.dx);x<=Math.floor((b.getEast()-I.x0)/I.dx);x++)for(let y=Math.floor((b.getSouth()-I.y0)/I.dy);y<=Math.floor((b.getNorth()-I.y0)/I.dy);y++)if(I.tiles.includes(x+'_'+y))all.push(...await loadTile(x+'_'+y));
+   const all=await Lots.view(map.getBounds());
    if(me!==run)return;
-   lines=L.layerGroup(all.filter(l=>b.intersects(l.ll[0][0])).map(l=>L.polygon(l.ll,{renderer,color:'#4a4f78',weight:1,opacity:.7,fill:false,interactive:false}))).addTo(map);
+   lines=L.layerGroup(all.map(l=>L.polygon(l.ll,{renderer,color:'#4a4f78',weight:1,opacity:.7,fill:false,interactive:false}))).addTo(map);
   });
  }
 };
