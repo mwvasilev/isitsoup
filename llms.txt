@@ -34,7 +34,7 @@ Input can also be `latitude,longitude` or a Google Maps link containing coordina
 - `no_data` means unknown. It never means safe, none or zero. Say that it is unknown.
 - `low_concern` and "None mapped" mean nothing shows in this data, not that there is no hazard.
 - Coverage differs by municipality. Zoning covers Victoria, Saanich, Oak Bay and Esquimalt, permits only Victoria, flood plain only
-  Saanich, tsunami zones only Victoria and Saanich, school catchments only School District 61. Other checks say so in their own text.
+  Saanich, tsunami zones only Victoria, Saanich, Oak Bay and Esquimalt, school catchments only School District 61. Other checks say so in their own text.
 - `landslide` is earthquake landslide hazard. `steep` is how much the lot slopes. Neither implies the other.
 - `sea` is this tool's own estimate of storm tides with sea level rise, without waves. It is not an official flood map.
 - Read the `caveats`. Levels are this tool's own screening judgement, not an official rating.

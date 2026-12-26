@@ -63,11 +63,11 @@ async function sea(layers,pixels,muni,lat,lon,R,row){
 }
 // z is data/zones.json; muni is the municipality at the point, or ''
 function water(z,muni,lat,lon,R,row){
- const t=zoneDist(z.tsunami,lat,lon),f=zoneDist(z.flood,lat,lon),vic=muni==='Victoria',saan=muni==='Saanich';
+ const t=zoneDist(z.tsunami,lat,lon),f=zoneDist(z.flood,lat,lon),saan=muni==='Saanich',cov=['Victoria','Saanich','Oak Bay','Esquimalt'].includes(muni);
  const val=(d,cov)=>d===0?'In the zone':d<=R?`Zone within ${R} m`:cov?'Outside the zone':'No data here';
  const tone=(d,cov)=>d===0?'bad':d<=R?'warn':cov?'ok':'none';
  return '<h2>Water</h2>'+
-  row('tsunami','Tsunami',val(t,vic||saan),tone(t,vic||saan),[vic||saan?`${vic?'City of Victoria':'Saanich'} planning zone, from 2020-21 modelling.`:`Open zone data was found only for Victoria and Saanich. Check the ${CRD}.`,'After strong shaking near the water, go to high ground whatever the map says.'],'tsunami')+
+  row('tsunami','Tsunami',val(t,cov),tone(t,cov),[cov||t<=R?'Regional planning zone, from 2020-21 modelling.':`Zones are only included for Victoria, Saanich, Oak Bay and Esquimalt. Check the ${CRD}.`,'After strong shaking near the water, go to high ground whatever the map says.'],'tsunami')+
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.','For flooding from the sea, see Sea level.'],'flood');
 }
 

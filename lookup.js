@@ -44,7 +44,7 @@ const src=(name,url)=>url?{name,url}:{name};
 const MONAHAN=src('P.A. Monahan, Soil Hazard Map of Greater Victoria','https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf');
 const CITYMAP=src('City of Victoria, Citywide Seismic Vulnerability Assessment, Fig. 11b (2016)','https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment');
 const GM=src('Monahan et al. 2000, GM2000-01 Relative Earthquake Hazard Map, BC Geological Survey','https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf');
-const CRD=src('CRD Coastal Flood Inundation Mapping, via City of Victoria and Saanich open data','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
+const CRD=src('CRD Coastal Flood Inundation Mapping, via City of Victoria and Saanich open data, and the Capital Region tsunami map for Oak Bay and Esquimalt','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
 const CRDLEVELS=src('CRD Coastal Flood Inundation Mapping, Task 2 report (2021): water levels only','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
 const HRDEM=src('Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada)','https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b');
 const VIC=src('City of Victoria open data','https://opendata.victoria.ca');
