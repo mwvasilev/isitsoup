@@ -1,5 +1,5 @@
 // Street address matching against data/addresses.json (Statistics Canada National Address Register).
-// Each record: [street, municipality, [[civic number, (lat-48.3)*1e5, (lon+123.7)*1e5], ...]]
+// Each record: [street, municipality, [[civic number, (lat-48.3)*1e5, (lon+123.7)*1e5, 1 if a municipal record confirms its lot], ...]]
 (function(root){
 const TYPE={street:'st',road:'rd',avenue:'ave',av:'ave',place:'pl',drive:'dr',crescent:'cres',cr:'cres',court:'crt',ct:'crt',terrace:'terr',ter:'terr',highway:'hwy',parkway:'pky',pkwy:'pky',heights:'hts',circle:'cir',boulevard:'blvd',gardens:'gdns',landing:'landng',crossing:'crssng',square:'sq',point:'pt',east:'e',west:'w',north:'n',south:'s',saint:'st',mount:'mt'};
 const ORD={first:'1st',second:'2nd',third:'3rd',fourth:'4th',fifth:'5th',sixth:'6th',seventh:'7th',eighth:'8th',ninth:'9th',tenth:'10th'};
@@ -18,7 +18,7 @@ function parse(q){
  return {num:m[1]+(m[2]||'').toUpperCase(),n:+m[1],city,...split(w)};
 }
 function index(data){return data.map(([st,muni,pts])=>({st,muni,pts,...split(words(st))}))}
-const point=(r,p)=>({num:p[0],street:r.st,muni:r.muni,label:`${p[0]} ${title(r.st)}, ${r.muni}`,lat:48.3+p[1]/1e5,lon:-123.7+p[2]/1e5});
+const point=(r,p)=>({num:p[0],street:r.st,muni:r.muni,label:`${p[0]} ${title(r.st)}, ${r.muni}`,lat:48.3+p[1]/1e5,lon:-123.7+p[2]/1e5,unsure:p[3]!==1});
 const title=s=>s.split(' ').map(w=>w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ').replace(/^./,c=>c.toUpperCase());
 // returns {exact:[...], near:[...]} ; near = closest numbers on a matching street, or null if not an address
 function find(idx,q){

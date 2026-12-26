@@ -38,6 +38,8 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Flood plain | District of Saanich open data |
 | Lot boundaries | ParcelMap BC. Contains information licensed under the Open Government Licence - British Columbia |
 | Zoning, permits | City of Victoria and District of Saanich open data |
+| Oak Bay zoning and height limits | District of Oak Bay [Zoning Bylaw 3531](https://www.oakbay.ca/council-administration/bylaws-policies/oak-bay-municipal-bylaws/), consolidated to 14 December 2026, and its zoning map of 27 April 2026 |
+| Esquimalt zoning and height limits | Township of Esquimalt [zoning map](https://www.esquimalt.ca/municipal-services/maps), small-scale housing overlay map (July 2024) and Zoning Bylaw 2050, consolidated to 24 June 2024 |
 | Road classes, traffic counts, emergency routes | City of Victoria and District of Saanich open data; OpenStreetMap classes elsewhere. The City does not state count units; vehicles per day is this project's reading. Saanich counts are read off its 2023 weekday 24-hour volume map (PDF, no open licence stated) |
 | Homes | City of Victoria building type categories (2022), from a public map service outside the City's open data folder, so reuse terms are unconfirmed; elsewhere estimated from Statistics Canada address counts, ParcelMap BC and Overture building shapes |
 | Amenities | OpenStreetMap contributors (ODbL) and Overture Maps places; schools from DataBC |
@@ -47,7 +49,7 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Growth areas, height limits | City of Victoria Zoning Bylaw 2018 and zoning map; District of Saanich growth and transit-oriented areas |
 | Hospitals, fire, police, ambulance | DataBC (First Responders, Hospitals in BC) and municipal data |
 | Streets | (c) OpenStreetMap contributors (ODbL), via Overture Maps |
-| Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product |
+| Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product. Placed on lots using City of Victoria, District of Saanich and Township of Esquimalt address points and the house numbers on Oak Bay's zoning map. Contains information licenced under the Open Government Licence – District of Saanich. Addresses without a match are marked as not confirmed |
 
 Data snapshot: December 2026. Lots, permits and addresses do not update on their own.
 

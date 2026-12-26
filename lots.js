@@ -1,5 +1,6 @@
-// Lot size (ParcelMap BC), zoning (Victoria, Saanich) and permits (Victoria, past year), from lots/*.json.
+// Lot size (ParcelMap BC), zoning (Victoria, Saanich, Oak Bay, Esquimalt) and permits (Victoria, past year), from lots/*.json.
 // Lot record: [area m2, municipality, zone index, strata lots on parcel, is strata, permits, parts[rings[delta coords x1e6]]]
+// Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Only Oak Bay and Esquimalt have the last two.
 (function(){
 let index,lines=null,outline=null;const cache={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,7 +35,7 @@ function rows({I,lot,near},row){
   strata?`Strata property: this is the whole parcel, shared by ${n} strata ${n===1?'lot':'lots'}.`:'',
   near!==undefined?`The pin is just outside any lot, so this is the nearest one (${Math.round(near)} m).`:'',
   'From the provincial parcel map; a survey governs.'])+
- row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
+ row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'','Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
  row('permits','Permits',vic?k?`${k} in the past year`:'None in the past year':'No data here',vic?'':'none',vic?[
   k?`<ul class="items">${permits.map(p=>`<li><b>${esc(p[2])}</b><span>${day(p[1])}</span><div>${esc(p[3])}<br>${esc(p[0])}${p[4]>0?`, $${p[4].toLocaleString('en-CA')}`:''}</div></li>`).join('')}</ul>`:'',
   'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Only included for the City of Victoria. Ask ${esc(muni)} for this property's permit history.`]);
@@ -42,6 +43,16 @@ function rows({I,lot,near},row){
 window.Lots={
  // [municipality, zone code] at a point
  async about(lat,lon){const r=await find(lat,lon);return r.lot?[r.lot[1],(r.I.zones[r.lot[2]]||[''])[0]]:['','']},
+ // zones with height limits on lots within R metres, tallest first: [metres away, zone]. The lot itself is 0 m away.
+ async zonesNear(lat,lon,R){
+  const {I,lot}=await find(lat,lon),near=new Map();
+  for(const l of [...(lot?[lot]:[]),...await this.around(lat,lon,R)]){
+   const z=I.zones[l[2]];if(!z||!z[3])continue;
+   const m=l===lot?0:dist(l,lat,lon),k=z[0]+z[3],was=near.get(k);if(!was||m<was[0])near.set(k,[m,z]);
+  }
+  const tall=([,z])=>z[3][1]||0;
+  return[...near.values()].sort((a,b)=>tall(b)-tall(a)||a[0]-b[0]);
+ },
  // every lot in the given bounds
  async view(b){
   const I=await loadIndex(),want=[];
@@ -54,9 +65,11 @@ window.Lots={
   return l.filter(l=>!inside(l,lat,lon)&&dist(l,lat,lon)<=R);
  },
  async muni(lat,lon){const r=await find(lat,lon);return r.lot?r.lot[1]:''},
- // result rows for the lot at a point; draws its outline if this lookup is still current
- async rows(map,lat,lon,row,current){
-  this.clearOutline(map);const r=await find(lat,lon);
+ // result rows for the lot at a point, or a request to pick the lot when unsure (an address no municipal record ties to a lot); draws its outline if this lookup is still current
+ async rows(map,lat,lon,row,current,unsure){
+  this.clearOutline(map);
+  if(unsure)return '<h2>Property</h2>'+[['size','Lot size'],['zone','Zoning'],['permits','Permits']].map(([id,label])=>row(id,label,'Lot not confirmed','none',['No municipal record here confirms which lot this address is on, and the map pin may be on a neighbour\'s.','Tap the right lot on the map to see its details.'])).join('');
+  const r=await find(lat,lon);
   if(r.lot&&current()){this.clearOutline(map);outline=L.polygon(r.lot.ll,{pane:'lot',color:'#161616',weight:3,fill:false,interactive:false}).addTo(map)}
   return rows(r,row);
  },
