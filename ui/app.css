@@ -25,7 +25,10 @@ b{font-weight:600}
 /* search: Carbon search and button joined as one control */
 h1{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin:0 0 var(--sp-3);font-size:.75rem;font-weight:400;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 h1 img{display:block;flex:none}
-.search{display:flex}
+.search{position:relative;display:flex}
+#suggest{position:absolute;z-index:10;inset:calc(100% + 2px) 0 auto;margin:0;padding:var(--sp-2) 0;list-style:none;background:var(--cds-layer);border-radius:var(--round);box-shadow:0 .25rem 1rem rgba(0,0,0,.4);font-size:.875rem;line-height:1.42857}
+#suggest li{padding:.4375rem var(--sp-4);cursor:pointer}
+#suggest li:is(:hover,[aria-selected=true]){background:var(--cds-layer-hover)}
 .search .cds--search{flex:1}
 .search .cds--search-input{border:0;border-start-start-radius:var(--round);border-end-start-radius:var(--round)}
 .search .cds--btn{border-start-end-radius:var(--round);border-end-end-radius:var(--round);font-weight:600}
@@ -144,6 +147,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 /* facts behind a dot on the map */
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--cds-background);color:var(--cds-text-primary)}
 .leaflet-popup-content-wrapper{border-radius:var(--round)}
+.leaflet-tooltip.school{padding:0 var(--sp-2);border:0;box-shadow:none;background:rgba(255,255,255,.85);color:var(--ink);font-size:.6875rem;line-height:1.4}.leaflet-tooltip.school::before{content:none}
 .house svg{display:block;width:100%;height:100%}
 .house.away{opacity:.75}.house.away:hover{opacity:1}
 .leaflet-popup-content{margin:var(--sp-4) var(--sp-5);font-size:.875rem;line-height:1.42857}
