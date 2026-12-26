@@ -121,7 +121,7 @@ const LEGEND={
  gm:[['180,180,180','Low'],['215,245,165','Low to moderate'],['255,190,120','Low to high'],['250,240,40','Moderate'],['255,120,120','Moderate to high'],['225,20,20','High'],['104,79,139','Purple tint: liquefaction','Wet, loose soil that can act like a liquid in strong shaking.']].map(([c,t,tip])=>key('rgb('+c+')',t,tip)),
 };
 // the published map each traced layer came from
-const ORIG={monahan:['monahan','Show the published Monahan map'],gm:['gm','Show the published 2000 map'],slope:['gm','Show the published 2000 map (landslide hazard is dotted)']};
+const ORIG={monahan:['monahan','Show the published map'],gm:['gm','Show the published 2000 map'],slope:['gm','Show the published 2000 map (landslide hazard is dotted)']};
 const map=L.map('map',{zoomSnap:0.5,minZoom:11,maxZoom:18}).setView([48.44,-123.38],12);
 for(const [n,z] of [['ground',200],['hazard',350],['lot',410],['streets',420],['overlines',430],['labels',450],['dots',460]]){map.createPane(n).style.zIndex=z;map.getPane(n).style.pointerEvents=n==='dots'?'auto':'none'}
 map.attributionControl.setPrefix('');
@@ -129,8 +129,10 @@ map.attributionControl.addAttribution('Streets: © OpenStreetMap contributors, O
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 // two soil maps share one Soil button; the switch at the start of the legend picks between them
 let soil='monahan';
-const SOILS=[['monahan','Regional','Monahan 2005: most of Greater Victoria, good to about 5 m'],['city','Vic','City of Victoria 2016: newer and finer classes, city only, good to about 50 m']];
-const layer=()=>{const k=document.querySelector('[name=layer]:checked').value;return k==='monahan'?soil:k};
+const SOILS=[['monahan','All areas','Regional map, 2005. Good to about 5 m.'],['city','Victoria only','City study, 2016. Newer, with finer classes, but only good to about 50 m.']];
+// the Victoria map is offered only while some of it is in view; elsewhere the regional map stands in
+let vicSeen=true;
+const layer=()=>{const k=document.querySelector('[name=layer]:checked').value;return k!=='monahan'?k:vicSeen?soil:'monahan'};
 function show(){
  const k=layer(),o=ORIG[k],orig=!!o&&$('orig').checked;
  for(const g of [...Object.values(overlays),...Object.values(bases)])map.removeLayer(g);
@@ -139,7 +141,9 @@ function show(){
  $('origwrap').hidden=!o;if(o)$('origname').textContent=o[1];
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
- if(SOILS.some(s=>s[0]===k))$('legend').insertAdjacentHTML('afterbegin',`<span class="switch" role="radiogroup" aria-label="Soil map">${SOILS.map(([v,t,tip])=>`<label title="${tip}"><input type="radio" name="soil" value="${v}"${v===k?' checked':''}>${t}</label>`).join('')}</span>`);
+ const about=SOILS.find(s=>s[0]===k);
+ if(about&&!orig)$('legend').insertAdjacentHTML('beforeend',`<span>${about[2]}</span>`);
+ if(about&&vicSeen)$('legend').insertAdjacentHTML('afterbegin',`<span class="switch" role="radiogroup" aria-label="Soil map">${SOILS.map(([v,t])=>`<label><input type="radio" name="soil" value="${v}"${v===k?' checked':''}>${t}</label>`).join('')}</span>`);
  if($('legend').querySelector('[data-kind]'))$('legend').insertAdjacentHTML('afterbegin','<span class="every" role="group" aria-label="Show or hide everything on this layer"><button type="button" data-all="1">All</button><button type="button" data-all="">None</button></span>');
  pressed();
 }
@@ -204,6 +208,12 @@ map.on('move',()=>back.update());
 // zoomed out, the ring is too small for its compass letters, which would cover the house
 function letters(){if(!spot)return;const px=+$('rad').value/(156543*Math.cos(spot[0]*Math.PI/180)/2**map.getZoom());$('map').classList.toggle('far',px<24)}
 map.on('zoomend',letters);
+async function vicCheck(){
+ await ready;const b=map.getBounds(),n=16,h=b.getNorth()-b.getSouth(),w=b.getEast()-b.getWest();let any=false;
+ for(let i=0;i<n*n&&!any;i++)any=!!await Hazards.codeAt(L1.city,b.getSouth()+h*(i%n+.5)/n,b.getWest()+w*((i/n|0)+.5)/n,tileData);
+ if(any!==vicSeen){vicSeen=any;if(document.querySelector('[name=layer]:checked').value==='monahan'){$('orig').checked=false;show()}}
+}
+map.on('moveend',()=>vicCheck().catch(()=>{}));
 Basemap.load(map,'base/streets.json').then(x=>{base=x;x.ground.addTo(map);show()}).catch(()=>say('The street map did not load. Reload to try again.'));
 $('op').addEventListener('input',e=>{for(const g of Object.values(overlays))g.strength?g.strength(+e.target.value):g.eachLayer(x=>{const v=+e.target.value,o=x.options;if(o.fixed)return;x.setOpacity?x.setOpacity(v):x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})});
 // pixel access
