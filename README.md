@@ -41,6 +41,7 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Road classes, traffic counts, emergency routes | City of Victoria and District of Saanich open data; OpenStreetMap classes elsewhere. The City does not state count units; vehicles per day is this project's reading. Saanich counts are read off its 2023 weekday 24-hour volume map (PDF, no open licence stated) |
 | Homes | City of Victoria building type categories (2022), from a public map service outside the City's open data folder, so reuse terms are unconfirmed; elsewhere estimated from Statistics Canada address counts, ParcelMap BC and Overture building shapes |
 | Amenities | OpenStreetMap contributors (ODbL) and Overture Maps places; schools from DataBC |
+| School catchments | [Greater Victoria School District](https://www.sd61.bc.ca/schools/school-catchment-boundaries) maps, in effect since September 2020, English program only. Sooke and Saanich districts are not included |
 | Bike routes | City of Victoria open data; OpenStreetMap contributors via Overture Maps |
 | Development | Application pages, building permits and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford; building heights from Overture Maps and City data, with gaps |
 | Growth areas, height limits | City of Victoria Zoning Bylaw 2018 and zoning map; District of Saanich growth and transit-oriented areas |

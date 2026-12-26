@@ -34,7 +34,28 @@ function find(idx,q){
  near.sort((a,b)=>a.d-b.d);
  return {exact:[],near:narrow(near).slice(0,4)};
 }
+// Suggestions while someone is still typing: every street word typed must match, and the last one may be unfinished.
+const LONG={};for(const [long,short] of [...Object.entries(TYPE),...Object.entries(ORD)])(LONG[short]||(LONG[short]=[])).push(long);
+const raw=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+function suggest(idx,q,limit=6){
+ const m=q.replace(/^\s*(?:(?:unit|suite|apt)\.?\s*|#\s*)\w+[\s,-]+/i,'').replace(/^\s*\d+[a-z]?\s*-\s*(?=\d)/i,'').match(/^\s*(\d+[a-z]?)[\s,]+(.*)$/i);if(!m)return [];
+ const num=m[1].toUpperCase(),typed=raw(m[2]),open=!/[\s,]$/.test(m[2]);if(!typed.length)return [];
+ const fits=(t,w,last)=>t===w||TYPE[t]===w||ORD[t]===w||(last&&open&&[w,...(LONG[w]||[])].some(x=>x.startsWith(t)));
+ const out=[];
+ for(const r of idx){
+  const w=r.words||(r.words=words(r.st));let i=0;
+  while(i<typed.length&&i<w.length&&fits(typed[i],w[i],i===typed.length-1))i++;
+  if(!i)continue;
+  // words after the street name are the city; "Victoria" is the mailing city for several municipalities
+  const city=typed.slice(i).join(' ').replace(/ (bc|british columbia)( .*)?$/,'');
+  if(city&&!(r.muni.toLowerCase().startsWith(city)||'victoria'.startsWith(city)))continue;
+  const full=i===w.length?0:1,own=city&&r.muni.toLowerCase().startsWith(city)?0:1;
+  for(const p of r.pts)if(p[0]===num)out.push([0,own,full,0,r,p]);else if(p[0].startsWith(num))out.push([1,own,full,parseInt(p[0]),r,p]);
+ }
+ out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]||(a[4].st<b[4].st?-1:a[4].st>b[4].st?1:0));
+ return out.slice(0,limit).map(x=>point(x[4],x[5]));
+}
 // coordinates or a Google Maps link, as [lat,lon]; null if it is neither
 function coords(s){s=s.trim();let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||s.match(/^\(?\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*\)?$/);if(!m)return null;let a=+m[1],b=+m[2];if(a<0&&b>0)[a,b]=[b,a];return [a,b]}
-root.Addr={parse,index,find,point:coords};
+root.Addr={parse,index,find,suggest,point:coords};
 })(typeof module!=='undefined'?module.exports:window);
