@@ -202,7 +202,7 @@ const LEGEND={
  dev:[...[1,2,3,0].map(i=>key(STAGE[i][0],STAGE[i][1],1,STAGE[i][2],'s'+i)),key(BUILD,'Small build',1,'A new house, garden suite, small multiplex, lot split, demolition or major addition. Victoria, Saanich, Oak Bay and part of Esquimalt only.','small'),key(GROW,'Growth area',0,'Municipal plans or provincial rules allow taller buildings here. Nothing may be proposed yet.','grow')],
  homes:[...HOME.filter(Boolean).map(t=>key(t[0],t[1],0,t[2])),key(TALL,'Tall building outline',0,'Any building of 5 or more storeys, including offices and hotels. The data has gaps.')],
  amen:Object.entries(AMEN).map(([k,a])=>key(a[0],a[1],k!=='park',a[2],k)),
- bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria: Used with permission from the Capital Regional District.</span>'],
+ bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria: Capital Regional District Bike Map.</span>'],
  school:[...Object.entries(SCHOOL).map(([k,[c,t,tip]])=>key(c,t,0,tip,k)),'<span>Greater Victoria School District only.</span>'],
  svc:[...Object.entries(SVC).map(([k,[c,t]])=>key(c,t,1,'',k)),key(SVC.p[0],'City emergency route',0,'','route')]
 };
