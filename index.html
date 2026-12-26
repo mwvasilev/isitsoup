@@ -50,7 +50,7 @@
 </div></fieldset>
 <fieldset><legend>Neighbourhood</legend><div class="switch">
 <label title="Busy roads and traffic counts"><input type="radio" name="layer" value="traffic">Traffic</label>
-<label title="What kind of homes are nearby"><input type="radio" name="layer" value="homes">Homes</label>
+<label title="Houses, townhouses and apartment buildings, and how close the nearest apartments are"><input type="radio" name="layer" value="homes">Density</label>
 <label title="Proposals, permits, new houses, lot splits and growth areas"><input type="radio" name="layer" value="dev">Development</label>
 <label title="Groceries, coffee, restaurants, pubs, schools, parks, rec centres, pools, libraries and beaches"><input type="radio" name="layer" value="amen">Amenities</label>
 <label title="Public school catchments"><input type="radio" name="layer" value="school">Schools</label>
@@ -100,7 +100,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // spot: what the results are about, [lat,lon,label,tapped on the map,lot not confirmed]. house: the last place looked up by name, to return to after a tap.
 let run=0,spot=null,house=null,houseMark;
-let L1,base,marker,circle,bases={},overlays={};
+let L1,base,marker,circle,links,bases={},overlays={};
 // Addresses looked up here, newest first: [label,lat,lon]. Kept in this browser only, never in the page's files.
 const SEEN='seen-houses';
 let seen=[];
@@ -138,6 +138,7 @@ function show(){
  for(const g of [...Object.values(overlays),...Object.values(bases)])map.removeLayer(g);
  (orig?bases[o[0]]:overlays[k])?.addTo(map);
  if(base)for(const g of [base.streets,base.labels])orig?map.removeLayer(g):g.addTo(map);
+ measure();
  $('origwrap').hidden=!o;if(o)$('origname').textContent=o[1];
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
@@ -208,6 +209,9 @@ map.on('move',()=>back.update());
 // zoomed out, the ring is too small for its compass letters, which would cover the house
 function letters(){if(!spot)return;const px=+$('rad').value/(156543*Math.cos(spot[0]*Math.PI/180)/2**map.getZoom());$('map').classList.toggle('far',px<24)}
 map.on('zoomend',letters);
+// distances to the nearest apartments: on the density layer, while close enough to tell the lines apart
+function measure(){if(links)layer()==='homes'&&map.getZoom()>=15?links.addTo(map):map.removeLayer(links)}
+map.on('zoomend',measure);
 async function vicCheck(){
  await ready;const b=map.getBounds(),n=16,h=b.getNorth()-b.getSouth(),w=b.getEast()-b.getWest();let any=false;
  for(let i=0;i<n*n&&!any;i++)any=!!await Hazards.codeAt(L1.city,b.getSouth()+h*(i%n+.5)/n,b.getWest()+w*((i/n|0)+.5)/n,tileData);
@@ -226,7 +230,7 @@ const STATUS={ok:'Low concern',warn:'Caution',bad:'High concern',none:'No data'}
 const status=t=>STATUS[t]?icon(t,'icon st-'+t,STATUS[t]):'<span></span>';
 const row=(id,label,value,tone,body,layer)=>`<details class="row t-${tone||'fact'}" data-id="${id}"${opened.has(id)?' open':''}><summary>${status(tone)}<span class="l">${label}</span><span class="v">${value}</span>${icon('down','icon chev')}</summary><div class="body">${body.filter(Boolean).map(t=>/^<(ul|p)/.test(t)?t:`<p>${t}</p>`).join('')}${layer?`<button data-layer="${layer}">Show on map</button>`:''}</div></details>`;
 document.querySelector('.results').addEventListener('toggle',e=>{const id=e.target.dataset?.id;if(id)opened[e.target.open?'add':'delete'](id)},true);
-document.querySelector('.results').addEventListener('click',e=>{const k=e.target.dataset?.layer;if(!k)return;pickLayer(k);if(k==='school'&&spot&&map.getZoom()>14)map.setView([spot[0],spot[1]],14)}); // catchments are wider than a street view
+document.querySelector('.results').addEventListener('click',e=>{const k=e.target.dataset?.layer;if(!k)return;pickLayer(k);if(k==='school'&&spot&&map.getZoom()>14)map.setView([spot[0],spot[1]],14);if(k==='homes'&&links?.ends.some(p=>!map.getBounds().contains(p)))map.fitBounds([[spot[0],spot[1]],...links.ends],{padding:[56,40],maxZoom:17})}); // catchments are wider than a street view
 const houseIcon=c=>L.divIcon({className:`house ${c}`,iconSize:[26,28],html:'<svg viewBox="72 42 96 102" aria-hidden="true"><g transform="rotate(-12 120 110)"><path d="M92 136V90H82L120 54L158 90H148V136Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M92 84H148V136H92Z" fill="#FFC94A"/><path d="M82 90L120 54L158 90Z" fill="#14203A"/><path d="M113 108H127V136H113Z" fill="#14203A"/></g></svg>'});
 const nameOf=h=>h[2]?h[2].split(',')[0]:'the last place';
 function goHouse(){if(house){$('matches').innerHTML='';say('');look(...house)}}
@@ -236,6 +240,8 @@ async function look(lat,lon,label,tapped,unsure){
  if(houseMark){map.removeLayer(houseMark);houseMark=null}
  if(tapped&&house)houseMark=L.marker([house[0],house[1]],{icon:houseIcon('away'),alt:`Back to ${nameOf(house)}`}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
+ if(links){map.removeLayer(links);links=null}
+ Area.links(lat,lon,unsure).then(g=>{if(me!==run)return;links=g;measure()}).catch(()=>{});
  circle=L.circle([lat,lon],{radius:R,color:'#14203a',weight:2,fill:false,dashArray:'4 4'});
  // the ring doubles as a compass
  const point=(a,o,t)=>L.marker([a,o],{icon:L.divIcon({className:'bearing',html:t[0],iconSize:[16,16]}),interactive:false,keyboard:false,alt:t});
@@ -263,7 +269,7 @@ function tally(failed){
  $('tally').innerHTML=[['bad','high concern'],['warn','caution'],['none','no data']].filter(([t])=>n(t)).map(([t,w])=>`<span>${icon(t,'icon st-'+t)}${n(t)} ${w}</span>`).join('')+(failed?'<span>Some results did not load</span>':'')||'Nothing flagged';
 }
 let addrIndex;
-function clearResult(){run++;spot=house=null;if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;$('tally').textContent='Look up an address or tap the map';Lots.clearOutline(map);back.update()}
+function clearResult(){run++;spot=house=null;if(links){map.removeLayer(links);links=null}if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;$('tally').textContent='Look up an address or tap the map';Lots.clearOutline(map);back.update()}
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');if(h.label){$('q').value=h.label;saveSeen([[h.label,h.lat,h.lon],...seen.filter(x=>x[0]!==h.label)])}look(h.lat,h.lon,h.label,false,h.unsure)}

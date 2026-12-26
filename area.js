@@ -11,13 +11,14 @@ const STAGE=[
  ['#eb6200','Advancing','Council has backed the rezoning, or a building permit has been filed. More approvals are still needed.'],
  ['#750e13','Approved','A development or building permit is approved or issued, so construction can be close or under way.']];
 const GROW='#9775c9',BUILD='#009d9a';
-// Homes layer, by the zoning-map convention: yellow for houses, darker for denser. Index: type in data/homes.json.
+// Density layer. Anything up to townhouses is a quiet sand that deepens with density; apartments jump to another hue so they stand out.
+// Index: type in data/homes.json.
 const HOME=[null,
- ['#fddc69','House or duplex','Single homes and duplexes, including houses with a suite. Shown once you zoom in. Outside the City of Victoria this can include a triplex or fourplex.'],
- ['#ffb784','Triplex, fourplex or split house','Three or four homes, or an older house divided into suites. Only known for the City of Victoria.'],
- ['#ff832b','Townhouses','Rows of attached homes.'],
- ['#ba4e00','Low-rise apartments','Apartment or condo buildings under about 5 storeys, such as 3-storey walk-ups.'],
- ['#3e1a00','Apartments, 5+ storeys','Taller apartment or condo buildings.']];
+ ['#f2e6bd','House or duplex','Single homes and duplexes, including houses with a suite. Outside the City of Victoria this can include a triplex or fourplex.'],
+ ['#e3c983','Triplex, fourplex or split house','Three or four homes, or an older house divided into suites. Only known for the City of Victoria.'],
+ ['#bf9540','Townhouses','Rows of attached homes.'],
+ ['#e0246a','Low-rise apartments','Apartment or condo buildings under about 5 storeys, such as 3-storey walk-ups.'],
+ ['#4c1d95','Apartments, 5+ storeys','Taller apartment or condo buildings.']];
 const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3800','Coffee','Coffee shops, from business listings, so some may have closed.'],rest:['#d02670','Restaurant','Restaurants, bakeries, delis and fast food, from business listings, so some may have closed.'],pub:['#007d79','Pub or bar','Pubs and bars, from business listings, so some may have closed.'],school:['#8a3ffc','School','Kindergarten to grade 12, public and independent. The closest school is not always the catchment school.'],rec:['#6f6f6f','Rec centre','Recreation and community centres, pools and arenas.'],pool:['#33b1ff','Pool','Public indoor pools, most of them inside rec centres. A hollow dot is closed or not open yet.'],lib:['#ff832b','Library','Public library branches.'],beach:['#b28600','Beach','Named and unnamed beaches with a public map listing.'],park:['#198038','Park','Parks and playing fields.']};
 // index: class in data/bike.json
 const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane or shoulder','A painted line only. Outside the City of Victoria this can be just a road shoulder.'],['#b28600','Shared street','A quieter street signed for bikes and cars together.']];
@@ -54,6 +55,8 @@ const loadBike=()=>bike||(bike=fetch('data/bike.json').then(r=>{if(!r.ok)throw r
 const num=n=>n.toLocaleString('en-CA');
 const flat=(a,b,c,d)=>Math.hypot((a-c)*111320,(b-d)*111320*Math.cos(a*Math.PI/180));
 function lineDist(line,lat,lon){const ky=111320,kx=ky*Math.cos(lat*Math.PI/180);let best=Infinity;for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1)));best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}return best}
+// the point on a ring closest to a spot
+function closest(ring,lat,lon){const kx=Math.cos(lat*Math.PI/180);let best,d=Infinity;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[j],b=ring[i],ax=(a[1]-lon)*kx,ay=a[0]-lat,dx=(b[1]-a[1])*kx,dy=b[0]-a[0],t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1))),m=Math.hypot(ax+t*dx,ay+t*dy);if(m<d){d=m;best=[a[0]+t*dy,a[1]+t*(b[1]-a[1])]}}return best}
 const inRing=(lat,lon,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((a>lat)!==(d>lat)&&lon<(e-b)*(lat-a)/(d-a)+b)c=!c}return c};
 const inPoly=(lat,lon,p)=>inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h));
 const far=d=>d<1000?`${Math.max(10,Math.round(d/10)*10)} m`:`${(d/1000).toFixed(1)} km`;
@@ -76,8 +79,21 @@ const status=p=>`<span class="stage"><i style="background:${STAGE[p[6]][0]}"></i
 let homes;
 const loadHomes=()=>homes||(homes=fetch('data/homes.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h}).catch(e=>{homes=null;throw e}));
 
+// The closest apartment lots within 300 m of a spot: the first three, plus the closest of 5+ storeys.
+// m: metres to the edge of their lot, 0 on it. next: the two lots touch, or for an unconfirmed lot, under 10 m. at: where that edge is.
+async function apartments(lat,lon,unsure){
+ const [hm,lot]=await Promise.all([loadHomes(),unsure?null:Lots.outline(lat,lon)]);
+ const touch=(a,b)=>a.some(p=>lineDist([...b,b[0]],p[0],p[1])<=3)||b.some(p=>lineDist([...a,a[0]],p[0],p[1])<=3);
+ const all=hm.multi.filter(m=>m[0]>=4).map(a=>{
+  const on=a[2].some(r=>inRing(lat,lon,r)),at=on?[lat,lon]:near(a[2].map(r=>closest(r,lat,lon)),p=>flat(lat,lon,p[0],p[1]))[0][1],m=on?0:flat(lat,lon,at[0],at[1]);
+  return{a,at,m,next:m>0&&m<=300&&(lot?a[2].some(r=>lot.some(l=>touch(r,l))):m<10)};
+ }).filter(x=>x.m<=300).sort((x,y)=>(y.next||!y.m)-(x.next||!x.m)||x.m-y.m);
+ const list=all.slice(0,3),tall=all.find(x=>x.a[0]===5);
+ return tall&&!list.includes(tall)?[...list,tall]:list;
+}
+
 async function rows(lat,lon,row,lot,unsure){
- const [d,hm,around,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
+ const [d,hm,around,ap,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),apartments(lat,lon,unsure),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
  // traffic: the nearest road of each class, worst effect first
  const rd=near(d.roads,r=>lineDist(r[2],lat,lon)),big=rd.find(r=>r[1][0]>=2),any=rd[0];
  const name=r=>esc(r[1][1]||ROAD[r[1][0]]);
@@ -92,17 +108,16 @@ async function rows(lat,lon,row,lot,unsure){
   own&&own!==leadCount?`Closest count, on ${esc(own[1][2]||'the nearest street')}: ${count(own[1])}.`:'',
   !leadCount&&!own?(vic||saan?'No recent count close by.':'Counts are only included for the City of Victoria and Saanich.'):'',
   note('Road class is a proxy for traffic. Distance is to the middle of the road.')],'traffic');
- // what kind of homes are around: lots within 100 m by type, then the closest apartments
+ // density: how close the nearest apartments are, then lots within 100 m by type
  const tally=[0,0,0,0,0,0];for(const l of around)tally[+hm.tiles[l.tile][l.i]]++;
  const lots=tally.slice(1).reduce((a,b)=>a+b,0),apts=tally[4]+tally[5],share=lots?(tally[1]+tally[2])/lots:0;
- const ap=near(hm.multi.filter(m=>m[0]>=4),m=>Math.min(...m[2].map(r=>inRing(lat,lon,r)?0:lineDist(r,lat,lon)))).filter(m=>m[0]<=300);
  const tl=near(d.tall,t=>inRing(lat,lon,t[1])?0:lineDist(t[1],lat,lon))[0];
- const mix=!lots?'No homes within 100 m':tally[1]===lots?'All houses':share>=.7?'Mostly houses':apts>=lots/2?'Mostly apartments':'Mixed';
- h+=row('homes','Homes nearby',apts&&mix!=='Mostly apartments'?`${mix==='Mixed'?mix:'Houses'}, ${apts} apartment ${apts===1?'lot':'lots'}`:mix,!lots?'none':ap[0]&&ap[0][0]<=30?'bad':apts?'warn':'ok',[
-  lots?`<b>Lots within 100 m</b>`+list(HOME.map((t,i)=>t&&tally[i]&&[key(t[0],t[1]),tally[i]])):'',
-  ap.length?`<b>Closest apartments</b>`+list(ap.slice(0,3).map(([m,a])=>[a[0]===5?'5+ storeys':'Low-rise',m<10?'next door':far(m),a[1]?`About ${num(a[1])} homes`:''])):'No apartment buildings known within 300 m.',
+ const mix=!lots?'No homes within 100 m':tally[1]===lots?'All houses':share>=.7?'Mostly houses':apts>=lots/2?'Mostly apartments':'Mixed',first=ap[0],kind=x=>x.a[0]===5?'5+ storeys':'Low-rise';
+ h+=row('homes','Density',!first?mix:!first.m?'Apartments on this lot':`${kind(first)} ${first.next?'next door':far(first.m)+' away'}`,first?first.next||first.m<=30?'bad':first.m<=100||apts?'warn':'ok':lots?'ok':'none',[
+  ap.length?`<b>Closest apartments</b>`+list(ap.map(x=>[key(HOME[x.a[0]][0],kind(x)),!x.m?'this lot':x.next?'next door':far(x.m),x.a[1]?`About ${num(x.a[1])} homes`:''])):'No apartment buildings known within 300 m.',
+  lots?`<b>${mix} within 100 m, by lot</b>`+list(HOME.map((t,i)=>t&&tally[i]&&[key(t[0],t[1]),tally[i]])):'',
   tl&&tl[0]<2000?`Nearest building of 5 or more storeys: ${far(tl[0])}${tl[1][0]>0?` (${tl[1][0]} storeys)`:''}.`:'',
-  note(`${vic?'City parcel categories from 2022, plus newer address counts.':'Estimated from address counts, strata records and building shapes. In a test against City of Victoria records this missed about 1 in 6 multi-home lots.'} It shows the type of building, not who lives there.`)],'homes');
+  note(`${vic?'City parcel categories from 2022, plus newer address counts.':'Estimated from address counts, strata records and building shapes. In a test against City of Victoria records this missed about 1 in 6 multi-home lots.'} Distances run from the pin to the edge of the apartment lot. Next door means the lots touch.`)],'homes');
  // proposals and permits
  const cov=vic||saan,known=PROPS.includes(muni),all=near(d.props,p=>flat(lat,lon,p[0],p[1])).filter(p=>p[0]<=400),pr=all.filter(p=>p[1][6]),p200=pr.filter(p=>p[0]<=200),top=Math.max(0,...pr.map(p=>p[1][4]));
  const shown=[...pr,...all.filter(p=>!p[1][6])].slice(0,4);
@@ -150,23 +165,45 @@ async function rows(lat,lon,row,lot,unsure){
   note('Hospital emergency departments, fire halls, police and ambulance stations.')],'svc');
  return h;
 }
-// Multi-home lots at every zoom; houses are added from the lot files once the map is close enough to read them.
+// Multi-home lots at every zoom. Houses are drawn lot by lot up close, and as whole blocks (data/house-blocks.json) further out.
+let blocks;
+const loadBlocks=()=>blocks||(blocks=fetch('data/house-blocks.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(b=>b.map(p=>p.map(dec))).catch(e=>{blocks=null;throw e}));
 function homesLayer(hm,d,opacity){
- const renderer=L.canvas({pane:'hazard'}),houses=L.layerGroup(),group=L.layerGroup();let v=opacity,run=0;
- const fill=(p,t)=>L.polygon(p,{renderer,stroke:false,fillColor:HOME[t][0],fillOpacity:v,interactive:false});
- const parts=[...hm.multi.map(m=>fill(m[2].map(r=>[r]),m[0])),...d.tall.map(t=>L.polygon(t[1],{pane:'overlines',color:'#fff',weight:1,fillColor:TALL,fillOpacity:.9,interactive:false}))];
- for(const p of parts)group.addLayer(p);group.addLayer(houses);
+ // near solid at the default strength, so the map matches its legend
+ const renderer=L.canvas({pane:'hazard'}),houses=L.featureGroup(),solid=v=>Math.min(1,v*1.8);let v=opacity,run=0,far;
+ const fill=(p,t)=>L.polygon(p,{renderer,stroke:false,fillColor:HOME[t][0],fillOpacity:solid(v),interactive:false});
+ const lots=t=>hm.multi.filter(m=>m[0]===t).map(m=>fill(m[2].map(r=>[r]),t));
+ const group=parts({h1:[houses],h2:lots(2),h3:lots(3),h4:lots(4),h5:lots(5),
+  tall:d.tall.map(t=>L.polygon(t[1],{pane:'overlines',color:'#fff',weight:1,fillColor:TALL,fillOpacity:.9,fixed:true,interactive:false}))});
  async function draw(){
-  const map=group._map,me=++run;if(!map)return;
-  if(map.getZoom()<16){houses.clearLayers();return}
-  const list=await Lots.view(map.getBounds());if(me!==run||!group._map)return;
-  houses.clearLayers();for(const l of list)if(hm.tiles[l.tile][l.i]==='1')houses.addLayer(fill(l.ll,1));
+  const map=this._map||this,me=++run;let next;
+  if(map.getZoom()<16){if(far&&houses.hasLayer(far))return;const b=await loadBlocks();next=[far=far||fill(b,1)]}
+  else next=(await Lots.view(map.getBounds())).filter(l=>hm.tiles[l.tile][l.i]==='1').map(l=>fill(l.ll,1));
+  if(me!==run)return;
+  houses.clearLayers();for(const l of next)houses.addLayer(l.setStyle({fillOpacity:solid(v)}));
  }
- group.on('add',()=>{group._map.on('moveend',draw);draw()}).on('remove',()=>{run++;map0&&map0.off('moveend',draw)});
- let map0;group.on('add',()=>{map0=group._map});
- group.options.fixed=true;
- group.strength=x=>{v=x;for(const g of [...parts,...houses.getLayers()])if(g.options.renderer)g.setStyle({fillOpacity:x})};
+ const redraw=function(){draw.call(this).catch(()=>{})};
+ group.on('add',function(){this._map.on('moveend',redraw);redraw.call(this)}).on('remove',function(){run++;this._map.off('moveend',redraw)});
+ const strength=group.strength;
+ group.strength=x=>{v=x;strength(solid(x))};
  return group;
+}
+// Lines from a spot to the apartments its result lists, each labelled with the same distance. A line hidden behind a closer one
+// to the same kind of building is left out.
+async function links(lat,lon,unsure){
+ const g=L.layerGroup(),drawn=[];g.ends=[];
+ for(const {a,m,next,at} of await apartments(lat,lon,unsure)){
+  if(!m)continue;
+  const dy=at[0]-lat,dx=(at[1]-lon)*Math.cos(lat*Math.PI/180),way=Math.atan2(dy,dx);
+  if(drawn.some(([t,w])=>t===a[0]&&Math.cos(way-w)>.9))continue;
+  drawn.push([a[0],way]);g.ends.push(at);
+  for(const [color,weight] of [['#fff',5],['#14203a',2]])g.addLayer(L.polyline([[lat,lon],at],{pane:'dots',color,weight,interactive:false}));
+  g.addLayer(L.circleMarker(at,{pane:'dots',radius:4,color:'#fff',weight:1.5,fillColor:'#14203a',fillOpacity:1,interactive:false}));
+  // a short line has its label beside it; a longer one carries it, so it is plain which line it belongs to
+  const flatter=Math.abs(dx)>Math.abs(dy),k=m>100?.65:.5;
+  g.addLayer(L.circleMarker([lat+(at[0]-lat)*k,lon+(at[1]-lon)*k],{pane:'dots',radius:0,stroke:false,interactive:false}).bindTooltip(next?'Next door':far(m),{permanent:true,className:'distance',...m>100?{direction:'center'}:flatter?{direction:'top',offset:[0,-2]}:{direction:'right',offset:[4,0]}}));
+ }
+ return g;
 }
 // a layer made of parts the legend can switch off: {kind: [Leaflet layers]}
 function parts(kinds){
@@ -207,11 +244,11 @@ async function layers(opacity){
 const LEGEND={
  traffic:[key(COL[3],'Highway',0,'','c3'),key(COL[2],'Arterial',0,'','c2'),key(COL[1],'Collector',0,'','c1'),key('#14161a','Traffic count over 2,000 (tap)',1,'','count')],
  dev:[...[1,2,3,0].map(i=>key(STAGE[i][0],STAGE[i][1],1,STAGE[i][2],'s'+i)),key(BUILD,'Small build',1,'A new house, garden suite, small multiplex, lot split, demolition or major addition. Victoria, Saanich, Oak Bay and part of Esquimalt only.','small'),key(GROW,'Growth area',0,'Municipal plans or provincial rules allow taller buildings here. Nothing may be proposed yet.','grow')],
- homes:[...HOME.filter(Boolean).map(t=>key(t[0],t[1],0,t[2])),key(TALL,'Tall building outline',0,'Any building of 5 or more storeys, including offices and hotels. The data has gaps.')],
+ homes:[...HOME.map((t,i)=>t&&key(t[0],t[1],0,t[2],'h'+i)).slice(1).reverse(),key(TALL,'Any building, 5+ storeys',0,'The outline of any building of 5 or more storeys, including offices and hotels. The data has gaps.','tall')],
  amen:Object.entries(AMEN).map(([k,a])=>key(a[0],a[1],k!=='park',a[2],k)),
  bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria: Capital Regional District Bike Map.</span>'],
  school:[...Object.entries(SCHOOL).map(([k,[c,t,tip]])=>key(c,t,0,tip,k)),'<span>Greater Victoria School District only.</span>'],
  svc:[...Object.entries(SVC).map(([k,[c,t]])=>key(c,t,1,'',k)),key(SVC.p[0],'City emergency route',0,'','route')]
 };
-window.Area={rows,layers,LEGEND,key};
+window.Area={rows,layers,links,LEGEND,key};
 })();

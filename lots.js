@@ -56,6 +56,8 @@ function rows({I,lot,near},row){
 window.Lots={
  // [municipality, zone code] at a point
  async about(lat,lon){const r=await find(lat,lon);return r.lot?[r.lot[1],(r.I.zones[r.lot[2]]||[''])[0]]:['','']},
+ // outer edges of the lot a point is on, or null
+ async outline(lat,lon){const r=await find(lat,lon);return r.lot&&r.near===undefined?r.lot.ll.map(p=>p[0]):null},
  // zones with height limits on lots within R metres, tallest first: [metres away, zone]. The lot itself is 0 m away.
  async zonesNear(lat,lon,R){
   const {I,lot}=await find(lat,lon),near=new Map();

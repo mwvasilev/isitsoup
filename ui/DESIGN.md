@@ -31,6 +31,8 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 9. **Every legend entry explains itself.** Pass a tip to `key()` to show it on hover, focus or tap.
    Pass a kind too, and build the layer with `parts()`, so a click on the entry hides or shows that part. All and None are added for you.
 10. **Order shows in the colour.** Where categories have an order, such as how close a project is to being built, go from light to dark.
+   When only part of the order matters to a buyer, change hue there: on Density, houses to townhouses are quiet sands and apartments are pink and violet.
+   Draw areas solid enough at the default strength that the map matches its legend.
 11. **Map controls stay beside the map:** the layer switch above it, legend and strength below it.
 12. **One laptop screen.** At 1440 × 860 only the results column may scroll. Rows are 30px, or 44px on phones.
 13. **One phone screen, and the page never scrolls.** From the top: search, one sideways strip of layers, the map, its legend and strength,
