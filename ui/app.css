@@ -155,6 +155,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--cds-background);color:var(--cds-text-primary)}
 .leaflet-popup-content-wrapper{border-radius:var(--round)}
 .leaflet-tooltip.school{padding:0 var(--sp-2);border:0;box-shadow:none;background:rgba(255,255,255,.85);color:var(--ink);font-size:.6875rem;line-height:1.4}.leaflet-tooltip.school::before{content:none}
+.leaflet-tooltip.distance{padding:0 var(--sp-3);border:0;border-radius:var(--round);box-shadow:0 1px 3px rgb(0 0 0/.3);background:#fff;color:var(--ink);font-size:.75rem;font-weight:600;line-height:1.6}.leaflet-tooltip.distance::before{content:none}
 .house svg{display:block;width:100%;height:100%}
 .house.away{opacity:.75}.house.away:hover{opacity:1}
 .leaflet-popup-content{margin:var(--sp-4) var(--sp-5);font-size:.875rem;line-height:1.42857}
