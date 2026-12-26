@@ -55,7 +55,7 @@ const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],slope:[GM],tsunami:[CR
  traffic:[VIC,SAAN,OSM],homes:[VIC,src('Statistics Canada address counts'),PARCEL,OVERTURE],props:[MUNI],builds:[MUNI],
  allowed:[src('City of Victoria Zoning Bylaw 2018','https://www.victoria.ca/media/file/zoning-bylaw-2018'),SAAN],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),VIC,
-  src('Capital Regional District Bike Map. Used with permission from the Capital Regional District.','https://www.crd.ca/government-administration/data-documents/maps-geospatial-data')],schools:[src('Greater Victoria School District (SD61) catchment boundaries, in effect since September 2020','https://www.sd61.bc.ca/schools/school-catchment-boundaries'),src('DataBC (schools)')],
+  src('Capital Regional District Bike Map','https://www.crd.ca/government-administration/data-documents/maps-geospatial-data')],schools:[src('Greater Victoria School District (SD61) catchment boundaries, in effect since September 2020','https://www.sd61.bc.ca/schools/school-catchment-boundaries'),src('DataBC (schools)')],
  sirens:[src('DataBC (hospitals, first responders)'),VIC],
  size:[PARCEL],zone:[VIC,SAAN],permits:[VIC]};
 const out=[];
