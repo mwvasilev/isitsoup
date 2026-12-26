@@ -9,7 +9,7 @@ function words(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 // name = words without the trailing type/direction, so "Rd" or no type both match
 function split(w){let i=w.length;while(i>1&&SUFFIX.has(w[i-1]))i--;return {name:w.slice(0,i).join(' '),tail:w.slice(i)}}
 function parse(q){
- let s=q.trim().replace(/\b[a-z]\d[a-z]\s*\d[a-z]\d\b/i,'').replace(/,?\s*\bcanada\b/i,'').replace(/,?\s*\b(bc|b\.c\.|british columbia)(?![a-z])/i,'');
+ let s=q.trim().replace(/\b[a-z]\d[a-z]\s*\d[a-z]\d\b/i,'').replace(/,?\s*\bcanada\s*$/i,'').replace(/,?\s*\b(bc|b\.c\.|british columbia)(?![a-z])/i,'');
  s=s.replace(/^\s*(unit|suite|apt)\.?\s*\w+[\s,-]+/i,'').replace(/^\s*#\s*\w+[\s,-]+/,'').replace(/^\s*\d+[a-z]?\s*-\s*(?=\d)/i,'');
  const m=s.match(/^\s*(\d+)\s*([a-z](?![a-z]))?[\s,]+(.*)$/i); if(!m)return null;
  let parts=m[3].split(',').map(x=>x.trim()).filter(Boolean),street=parts[0]||'',city=(parts[1]||'').toLowerCase();
