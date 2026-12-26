@@ -91,6 +91,15 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 .about label{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-3) 0}
 .about p{margin:var(--sp-3) 0;font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 
+/* who made this: the last line of the results, at the foot of the column when they are short */
+.results{display:flex;flex-direction:column}
+#detail{flex:1 0 auto;display:flex;flex-direction:column}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-5);margin-top:auto;padding-block-start:var(--sp-3);font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
+.by span{margin-inline-end:auto}
+.by a{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:2rem}
+.by a:hover{color:var(--cds-link-primary-hover)}
+.by a:focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
+
 /* map controls: one layer at a time. Radio inputs drawn as Carbon content switchers, one per group */
 .layers{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);padding:var(--sp-3) var(--sp-4);border-block-end:1px solid var(--cds-border-subtle)}
 .layers fieldset{margin:0;padding:0;border:0}
@@ -208,7 +217,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  /* the map's home button already leads back, so a closed sheet stays short */
  [data-sheet=peek] .return{display:none}
  [data-sheet=peek]:not(.dragging) #detail{visibility:hidden;transition:visibility 0s .2s}
- .row>summary,.about>summary{min-height:2.75rem}
+ .row>summary,.about>summary,.by a{min-height:2.75rem}
 }
 /* phone on its side: search on one line, and the slider gives its row to the map */
 @media(max-height:30rem){
