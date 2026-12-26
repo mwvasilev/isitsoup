@@ -38,8 +38,8 @@ async function quake(layers,pixels,lat,lon,R,row){
   row('soil','Soil',plan?`${MON[plan][0]}, ${MON[plan][1]}${plan>here?` (${near})`:''}`:NA,plan?plan>=4?'bad':plan===3?'warn':'ok':'none',plan?[
    `Expect ${SOFT[plan]} amplification of shaking. That wording is this page's reading of the class.`,
    plan>here?`<b>A worse class is ${near}, so plan for ${MON[plan][0]}.</b>`:'',
-   `<b>Monahan map:</b> ${m>=1&&m<=5?MON[m][0]:'not mapped'} here${mW>m?`, ${MON[mW][0]} ${near}`:''}.`,
-   c||cW?`<b>Vic 2016 map:</b> ${c?CITY[c][0]:'not mapped'} here${cW>c?`, ${CITY[cW][0]} ${near}`:''}. Good to about 50 m.`:'The Vic 2016 map only covers the City of Victoria.']
+   `<b>Regional map (2005):</b> ${m>=1&&m<=5?MON[m][0]:'not mapped'} here${mW>m?`, ${MON[mW][0]} ${near}`:''}.`,
+   c||cW?`<b>Victoria map (2016):</b> ${c?CITY[c][0]:'not mapped'} here${cW>c?`, ${CITY[cW][0]} ${near}`:''}. Good to about 50 m.`:'The Victoria map (2016) only covers the City of Victoria.']
    :['Outside the mapped area, or on water.'],cW&&CITY2MON[cW]>mW?'city':'monahan')+
   row('shake','Shaking',a?cap(AMP[a].replace(/ \(.*/,'')):NA,a?AMPRANK[a]>=5?'bad':AMPRANK[a]>=3?'warn':'ok':'none',[
    a===3?'There was little data here, so treat it as moderate.':'',
@@ -71,5 +71,5 @@ function water(z,muni,lat,lon,R,row){
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.','For flooding from the sea, see Sea level.'],'flood');
 }
 
-root.Hazards={MON,SOFT,quake,water,sea};
+root.Hazards={codeAt,MON,SOFT,quake,water,sea};
 })(typeof module!=='undefined'?module.exports:window);
