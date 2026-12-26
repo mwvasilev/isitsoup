@@ -34,6 +34,9 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 11. **Map controls stay beside the map:** the layer switch above it, legend and strength below it.
 12. **One laptop screen.** At 1440 × 860 only the results column may scroll. Rows are 30px, or 44px on phones.
 
+## Voice
+Soup jokes belong in the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once, in the header.
+
 ## Adding a map layer
 Add a radio to the `.switch` in the matching `.layers` group, a legend entry, and result lines through `row()`. No new CSS should be needed.
 

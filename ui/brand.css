@@ -3,7 +3,7 @@
    scheme with color-scheme. Palette: ink #14203A, tomato #FF5A36, deep tomato #D93A16, noodle #FFC94A,
    cream #FFF4DE, oat #E8D9BC, mist #C9D3E6. */
 :root,:root[data-theme]{
- --ink:#14203a;--tomato:#ff5a36;--noodle:#ffc94a;--cream:#fff4de;--rim:light-dark(#2c3d63,#e8d9bc);--spoon:light-dark(#6f7fa0,#c9d3e6);
+ --ink:#14203a;--tomato:#ff5a36;--noodle:#ffc94a;--cream:#fff4de;
  --display:'Bagel Fat One','IBM Plex Sans',system-ui,sans-serif;
  --cds-background:light-dark(#fff4de,#14203a);
  --cds-background-inverse:light-dark(#14203a,#fff4de);

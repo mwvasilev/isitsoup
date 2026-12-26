@@ -42,12 +42,8 @@ h1 img{display:block;flex:none}
 #matches:not(:empty){margin-top:var(--sp-3)}
 #place{margin:var(--sp-2) 0 0;font:400 1.25rem/1.4 var(--display);letter-spacing:0}
 #empty{padding:var(--sp-5) 0;color:var(--cds-text-secondary)}
-#empty p{margin:0}
-#empty .ask{margin:var(--sp-4) 0 var(--sp-2);font:400 1.25rem/1.3 var(--display);letter-spacing:0;color:var(--cds-text-primary)}
-.bowl{display:block;width:7.5rem}
-.bowl .b{fill:light-dark(var(--ink),var(--cream))}
-.bowl .rim{fill:var(--rim)}
-.bowl .spoon{fill:var(--spoon);stroke:var(--spoon)}
+#empty p{margin:0 0 var(--sp-3)}
+#empty .ask{margin:0 0 var(--sp-3);font:400 1.25rem/1.3 var(--display);letter-spacing:0;color:var(--cds-text-primary)}
 .return{appearance:none;display:block;margin:0;padding:0;border:0;background:none;font:400 .875rem/1.42857 'IBM Plex Sans',system-ui,sans-serif;color:var(--cds-link-primary);cursor:pointer}
 .return:hover{color:var(--cds-link-primary-hover)}
 .return:focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
