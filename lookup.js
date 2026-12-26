@@ -44,7 +44,9 @@ const src=(name,url)=>url?{name,url}:{name};
 const MONAHAN=src('P.A. Monahan, Soil Hazard Map of Greater Victoria','https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf');
 const CITYMAP=src('City of Victoria, Citywide Seismic Vulnerability Assessment, Fig. 11b (2016)','https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment');
 const GM=src('Monahan et al. 2000, GM2000-01 Relative Earthquake Hazard Map, BC Geological Survey','https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf');
-const CRD=src('CRD Coastal Flood Inundation Mapping, via City of Victoria and Saanich open data','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
+const CRD=src('CRD Coastal Flood Inundation Mapping, via City of Victoria and Saanich open data, and the Capital Region tsunami map for Oak Bay and Esquimalt','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
+const CRDLEVELS=src('CRD Coastal Flood Inundation Mapping, Task 2 report (2021): water levels only','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
+const HRDEM=src('Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada)','https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b');
 const VIC=src('City of Victoria open data','https://opendata.victoria.ca');
 const OAKZ=src('District of Oak Bay Zoning Bylaw 3531, consolidated to 14 December 2026, and zoning map, 27 April 2026','https://www.oakbay.ca/council-administration/bylaws-policies/oak-bay-municipal-bylaws/');
 const ESQZ=src('Township of Esquimalt zoning map and Zoning Bylaw 2050, consolidated to 24 June 2024','https://www.esquimalt.ca/municipal-services/maps');
@@ -53,13 +55,13 @@ const OSM=src('OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org
 const OVERTURE=src('Overture Maps','https://overturemaps.org');
 const PARCEL=src('ParcelMap BC (Open Government Licence - British Columbia)','https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric');
 const MUNI=src('Municipal application pages, permits and data (Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal, Langford); each item carries its own link');
-const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],slope:[GM],tsunami:[CRD],flood:[SAAN],
+const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],landslide:[GM],tsunami:[CRD],flood:[SAAN],sea:[HRDEM,CRDLEVELS],
  traffic:[VIC,SAAN,OSM],homes:[VIC,src('Statistics Canada address counts'),PARCEL,OVERTURE],props:[MUNI],builds:[MUNI],
  allowed:[src('City of Victoria Zoning Bylaw 2018','https://www.victoria.ca/media/file/zoning-bylaw-2018'),SAAN,OAKZ,ESQZ],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),VIC,
   src('Capital Regional District Bike Map','https://www.crd.ca/government-administration/data-documents/maps-geospatial-data')],schools:[src('Greater Victoria School District (SD61) catchment boundaries, in effect since September 2020','https://www.sd61.bc.ca/schools/school-catchment-boundaries'),src('DataBC (schools)')],
  sirens:[src('DataBC (hospitals, first responders)'),VIC],
- size:[PARCEL],zone:[VIC,SAAN,OAKZ,ESQZ],permits:[VIC]};
+ size:[PARCEL],steep:[HRDEM,PARCEL],zone:[VIC,SAAN,OAKZ,ESQZ],permits:[VIC]};
 const out=[];
 function row(id,label,value,tone,body){
  const notes=[],details=[],items=[];
@@ -91,7 +93,7 @@ function row(id,label,value,tone,body){
 const NOT_CHECKED=['price, listing history and assessed value','building age, condition, foundation and seismic retrofit',
  'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
  'backyard direction, floor plan and parking','permit history older than one year, or outside the City of Victoria',
- 'coastal storm flooding and sea level rise'];
+ 'waves, seawalls and drains in coastal flooding'];
 // the hazard maps, streets and lots cover this box
 const AREA={south:48.3,north:48.75,west:-123.7,east:-123.25};
 
@@ -127,7 +129,8 @@ async function main(args){
  const sections={};
  const take=(name)=>{sections[name]=out.splice(0)};
  await Hazards.quake(json('data/layers.json'),pixels,lat,lon,radius,row);take('earthquake');
- Hazards.water(json('data/zones.json'),muni,lat,lon,radius,row);take('water');
+ Hazards.water(json('data/zones.json'),muni,lat,lon,radius,row);
+ await Hazards.sea(json('data/layers.json'),pixels,muni,lat,lon,radius,row);take('water');
  await Area.rows(lat,lon,row,about,unsure);take('neighbourhood');
  await Lots.rows({removeLayer(){}},lat,lon,row,()=>false,unsure);take('property');
 

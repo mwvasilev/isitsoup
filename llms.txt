@@ -1,6 +1,7 @@
 # Is it soup? Victoria house lookup
 
-> Screening facts about an address in Greater Victoria, BC: earthquake soil, slope, tsunami and flood zones,
+> Screening facts about an address in Greater Victoria, BC: earthquake soil, landslide areas, tsunami and flood
+> zones, sea level rise, lot steepness,
 > roads, nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
 
 **Do not scrape or click through the web page.** It is a static site with no API: the results are computed in the
@@ -33,7 +34,9 @@ Input can also be `latitude,longitude` or a Google Maps link containing coordina
 - `no_data` means unknown. It never means safe, none or zero. Say that it is unknown.
 - `low_concern` and "None mapped" mean nothing shows in this data, not that there is no hazard.
 - Coverage differs by municipality. Zoning covers Victoria, Saanich, Oak Bay and Esquimalt, permits only Victoria, flood plain only
-  Saanich, tsunami zones only Victoria and Saanich, school catchments only School District 61. Other checks say so in their own text.
+  Saanich, tsunami zones only Victoria, Saanich, Oak Bay and Esquimalt, school catchments only School District 61. Other checks say so in their own text.
+- `landslide` is earthquake landslide hazard. `steep` is how much the lot slopes. Neither implies the other.
+- `sea` is this tool's own estimate of storm tides with sea level rise, without waves. It is not an official flood map.
 - Read the `caveats`. Levels are this tool's own screening judgement, not an official rating.
 - This is not a site assessment. Tell the person to confirm anything that matters with an engineer, insurer or
   the municipality, and cite the `sources` for what you repeat.

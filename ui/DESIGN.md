@@ -36,6 +36,9 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 13. **One phone screen, and the page never scrolls.** From the top: search, one sideways strip of layers, the map, its legend and strength,
    then the results in a sheet. The sheet has three stops: closed (address and a count of what needs attention), half (shared with the map)
    and full. "Show on map" closes it. A new control must not take height from the map.
+14. **Show things when they become useful.** Nothing about past searches appears until there are some, and then only on tapping the address box.
+15. **One button per question.** When two maps answer the same question, they share a layer button and a small switch at the start of the legend picks
+   between them, as with the regional and Victoria soil maps.
 
 ## Voice
 Soup jokes belong in the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once, in the header.

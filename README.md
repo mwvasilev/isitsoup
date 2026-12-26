@@ -5,7 +5,7 @@
 Live at [mwvasilev.github.io/isitsoup](https://mwvasilev.github.io/isitsoup/).
 
 A static web page for Greater Victoria, BC. Type a street address to see mapped earthquake soil class,
-slope hazard, tsunami and flood zones, busy roads, nearby development, sirens,
+landslide hazard, tsunami and flood zones, sea level rise, lot steepness, busy roads, nearby development, sirens,
 lot size, zoning and recent permits.
 
 **This is a screening aid from public regional maps, not a site assessment.** Maps are traced or simplified
@@ -32,10 +32,12 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Layer | Source |
 |---|---|
 | Soil class | P.A. Monahan, Soil Hazard Map of Greater Victoria (published via CAEE, 9CCEE) |
-| Shaking, liquefaction, slope | Monahan et al. 2000, GM2000-01 Relative Earthquake Hazard Map, BC Geological Survey |
+| Shaking, liquefaction, landslide | Monahan et al. 2000, GM2000-01 Relative Earthquake Hazard Map, BC Geological Survey |
 | City soil class | City of Victoria, Citywide Seismic Vulnerability Assessment, Fig. 11b (VC Structural Dynamics, 2016). The report is City property |
-| Tsunami zones | City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21) |
+| Tsunami zones | City of Victoria and District of Saanich open data; Oak Bay and Esquimalt from the [Capital Region tsunami map](https://tsunami.prepareyourself.ca) by the Capital Regional District (CRD) and the Province of British Columbia. All from the CRD Coastal Flood Inundation Mapping, 2020-21. **The Oak Bay and Esquimalt zones are not open data, and neither body has been asked for permission.** Their terms do not permit users to distribute the data, so do not reuse those zones in `data/zones.json` without asking them |
 | Flood plain | District of Saanich open data |
+| Sea level rise | This project's estimate. Ground heights: Natural Resources Canada, [High Resolution Digital Elevation Model Mosaic](https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b). Water levels: CRD Coastal Flood Inundation Mapping, Task 2 report (2021), 1-in-200-year tide and surge without waves. No CRD map shapes are copied |
+| Steepness | Natural Resources Canada, High Resolution Digital Elevation Model Mosaic. Contains information licensed under the Open Government Licence – Canada |
 | Lot boundaries | ParcelMap BC. Contains information licensed under the Open Government Licence - British Columbia |
 | Zoning, permits | City of Victoria and District of Saanich open data |
 | Oak Bay zoning and height limits | District of Oak Bay [Zoning Bylaw 3531](https://www.oakbay.ca/council-administration/bylaws-policies/oak-bay-municipal-bylaws/), consolidated to 14 December 2026, and its zoning map of 27 April 2026 |
