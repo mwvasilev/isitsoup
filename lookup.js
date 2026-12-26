@@ -46,6 +46,8 @@ const CITYMAP=src('City of Victoria, Citywide Seismic Vulnerability Assessment, 
 const GM=src('Monahan et al. 2000, GM2000-01 Relative Earthquake Hazard Map, BC Geological Survey','https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf');
 const CRD=src('CRD Coastal Flood Inundation Mapping, via City of Victoria and Saanich open data','https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping');
 const VIC=src('City of Victoria open data','https://opendata.victoria.ca');
+const OAKZ=src('District of Oak Bay Zoning Bylaw 3531, consolidated to 14 December 2026, and zoning map, 27 April 2026','https://www.oakbay.ca/council-administration/bylaws-policies/oak-bay-municipal-bylaws/');
+const ESQZ=src('Township of Esquimalt zoning map and Zoning Bylaw 2050, consolidated to 24 June 2024','https://www.esquimalt.ca/municipal-services/maps');
 const SAAN=src('District of Saanich open data','https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html');
 const OSM=src('OpenStreetMap contributors (ODbL)','https://www.openstreetmap.org/copyright');
 const OVERTURE=src('Overture Maps','https://overturemaps.org');
@@ -53,11 +55,11 @@ const PARCEL=src('ParcelMap BC (Open Government Licence - British Columbia)','ht
 const MUNI=src('Municipal application pages, permits and data (Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal, Langford); each item carries its own link');
 const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],slope:[GM],tsunami:[CRD],flood:[SAAN],
  traffic:[VIC,SAAN,OSM],homes:[VIC,src('Statistics Canada address counts'),PARCEL,OVERTURE],props:[MUNI],builds:[MUNI],
- allowed:[src('City of Victoria Zoning Bylaw 2018','https://www.victoria.ca/media/file/zoning-bylaw-2018'),SAAN],
+ allowed:[src('City of Victoria Zoning Bylaw 2018','https://www.victoria.ca/media/file/zoning-bylaw-2018'),SAAN,OAKZ,ESQZ],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),VIC,
   src('Capital Regional District Bike Map','https://www.crd.ca/government-administration/data-documents/maps-geospatial-data')],schools:[src('Greater Victoria School District (SD61) catchment boundaries, in effect since September 2020','https://www.sd61.bc.ca/schools/school-catchment-boundaries'),src('DataBC (schools)')],
  sirens:[src('DataBC (hospitals, first responders)'),VIC],
- size:[PARCEL],zone:[VIC,SAAN],permits:[VIC]};
+ size:[PARCEL],zone:[VIC,SAAN,OAKZ,ESQZ],permits:[VIC]};
 const out=[];
 function row(id,label,value,tone,body){
  const notes=[],details=[],items=[];

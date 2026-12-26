@@ -118,12 +118,18 @@ async function rows(lat,lon,row,lot){
   note(covered||part?`New houses, garden suites, small multiplexes, lot splits, demolitions and major additions, as of December 2026. ${part?'Esquimalt does not publish house building permits, so most will be missing.':muni==='Saanich'?'Saanich does not say whether a permit is issued, so an older one may be under way or finished.':'A file can stay open after the work ends.'}`:`Not included for ${esc(muni||'this area')}. Ask the municipality.`)],'dev');
  // what zoning or growth plans allow around the lot
  const g=near(d.grow.filter(g=>g[2][0].length>3),g=>inPoly(lat,lon,g[2])?0:Math.min(...g[2].map(r=>lineDist(r,lat,lon)))).filter(g=>g[0]<=60),k=['t','v','s'].find(k=>g.some(x=>x[1][0]===k)),gx=k&&g.find(x=>x[1][0]===k),on=gx&&gx[0]===0;
- const txt=k==='v'?'Up to 6 storeys':k==='t'?'Transit area, up to 10 storeys':k==='s'?'Growth area':vic?/^GRD-1/.test(zone)?'Up to 4 storeys':'See zoning':saan?'Outside growth areas':'No data here';
- h+=row('allowed','Allowed nearby',txt,k?'warn':cov?vic&&!/^GRD-1/.test(zone)?'none':'ok':'none',[
+ // Oak Bay and Esquimalt: the tallest building each zone allows, on this lot and those within 60 m. Parks, schools and marinas don't set the headline.
+ const zoned=['Oak Bay','Esquimalt'].includes(muni),zs=zoned?await Lots.zonesNear(lat,lon,60):[],mine=zs.filter(z=>!z[0]),tallest=zs.find(([,z])=>z[3][1]&&!/^(P|M|CS)/.test(z[0])),limit=z=>z[3][0]?`${z[3][0]} storeys`:`${Math.round(z[3][1])} m`;
+ const shownZ=[...mine,...zs.filter(z=>z[0])].slice(0,4);
+ const txt=k==='v'?'Up to 6 storeys':k==='t'?'Transit area, up to 10 storeys':k==='s'?'Growth area':vic?/^GRD-1/.test(zone)?'Up to 4 storeys':'See zoning':saan?'Outside growth areas':tallest?`Up to ${limit(tallest[1])}`:zs.length?'See zoning':'No data here';
+ h+=row('allowed','Allowed nearby',txt,k?'warn':cov?vic&&!/^GRD-1/.test(zone)?'none':'ok':tallest?tallest[1][3][1]>11?'warn':'ok':'none',[
   k==='v'?`${on?'This lot is':'Lots within 60 m are'} in a City priority growth area. The zoning bylaw allows apartments up to 6 storeys there on large enough lots, and up to 4 storeys on other general residential lots.`:
   k==='t'?`${on?'This lot is':'Lots within 60 m are'} within 400 m of ${esc(gx[1][1])}. Provincial rules let taller buildings go closest to the exchange, so check the exact tier.`:
   k==='s'?`${on?'This lot is':'Lots within 60 m are'} in Saanich's ${esc(gx[1][1]||'primary')} growth area, where more height and density are planned.`:
-  vic&&/^GRD-1/.test(zone)?'General residential zoning allows buildings of 3 or more homes up to 4 storeys.':vic?`This lot is zoned ${esc(zone||'unknown')}, so read the bylaw for its height limit.`:saan?'Small multi-unit housing may still be allowed. Check with Saanich.':`No height data was found for ${esc(muni||'this area')}. Ask the municipality what can be built next door.`,
+  vic&&/^GRD-1/.test(zone)?'General residential zoning allows buildings of 3 or more homes up to 4 storeys.':vic?`This lot is zoned ${esc(zone||'unknown')}, so read the bylaw for its height limit.`:saan?'Small multi-unit housing may still be allowed. Check with Saanich.':zs.length?'':`No height data was found for ${esc(muni||'this area')}. Ask the municipality what can be built next door.`,
+  shownZ.length?list(shownZ.map(([m,z])=>[esc(z[0]),m?far(m):'this lot',esc(z[4])])):'',
+  zs.length>shownZ.length?`${zs.length-shownZ.length} more zones within 60 m.`:'',
+  muni==='Esquimalt'&&zs.length?note('Esquimalt measures a sloped roof to its midpoint, so the peak can be higher. Council asked in July 2026 for changes to the 3 and 4 home rules.'):'',
   note('What is allowed is not what will be built. Confirm with the municipality.')],'dev');
  // amenities: the closest of each kind
  const spot={};for(const k of ['groc','cafe','rest','pub','school','rec','pool','lib','beach'])spot[k]=near(am.pts.filter(a=>a[2]===k),a=>flat(lat,lon,a[0],a[1]));
