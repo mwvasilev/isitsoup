@@ -30,6 +30,23 @@ const load=()=>data||(data=fetch('data/area.json').then(r=>{if(!r.ok)throw r.sta
 const pooled=(am,a)=>am.pts.some(b=>b[2]==='pool'&&flat(a[0],a[1],b[0],b[1])<150);
 let amen;
 const loadAmen=()=>amen||(amen=fetch('data/amenities.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(a=>{for(const p of a.parks)p[2]=p[2].map(dec);return a}).catch(e=>{amen=null;throw e}));
+// school catchments, by level: [school, lat, lon, boundary]. sd: outlines of the districts whose catchments are not included.
+const SCHOOL={el:['#8a3ffc','Elementary','Kindergarten to grade 5.'],mi:['#007d79','Middle','Grades 6 to 8.'],se:['#d02670','Secondary','Grades 9 to 12.']};
+const DISTRICT={61:['Greater Victoria','https://www.sd61.bc.ca/schools/school-locator/'],62:['Sooke','https://www.sd62.bc.ca/node/65'],63:['Saanich','https://saanichschools.ca/node/370']};
+let schools;
+const loadSchools=()=>schools||(schools=fetch('data/schools.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(s=>{for(const k in SCHOOL)for(const c of s[k])c[3]=dec(c[3]);for(const d of s.sd)d[1]=dec(d[1]);return s}).catch(e=>{schools=null;throw e}));
+const locator=(n,t)=>`<a href="${DISTRICT[n][1]}" target="_blank" rel="noopener">${t}</a>`;
+function schoolRow(sc,lat,lon,row){
+ const at=Object.keys(SCHOOL).map(k=>near(sc[k],c=>inRing(lat,lon,c[3])?0:lineDist(c[3],lat,lon)));
+ // lots on a street edge can sit just outside the drawn line
+ if(at.every(a=>a[0][0]<=30)&&!sc.sd.some(d=>inRing(lat,lon,d[1])))return row('schools','Schools',esc(at[0][0][1][0]),'',[
+  list(at.map((a,i)=>[esc(a[0][1][0]),far(flat(lat,lon,a[0][1][1],a[0][1][2])),`${Object.values(SCHOOL)[i][1]} catchment`])),
+  ...at.map((a,i)=>{const b=a.find(x=>x[1][0]!==a[0][1][0]);return b[0]<=50?`The ${Object.values(SCHOOL)[i][1].toLowerCase()} boundary with ${esc(b[1][0])} is within 50 m, so confirm this one.`:''}),
+  `Confirm with the district's ${locator(61,'school locator')} before you count on a school.`,
+  note('English program catchments, from the Greater Victoria School District map in effect since September 2020. Living in a catchment gives priority, not a guaranteed place. French immersion has its own catchments. Distances are straight lines.')],'school');
+ const d=sc.sd.find(d=>inRing(lat,lon,d[1]));
+ return row('schools','Schools',d?`See district ${d[0]}`:'No data here','none',[d?`This address is in the ${DISTRICT[d[0]][0]} School District (SD${d[0]}). Its catchments are not included here. Use its ${locator(d[0],'school locator')}.`:'No school catchment covers this point.',note('Only Greater Victoria School District (SD61) catchments are included.')],'school');
+}
 let builds;
 const loadBuilds=()=>builds||(builds=fetch('data/builds.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{builds=null;throw e}));
 let bike;
@@ -60,7 +77,7 @@ let homes;
 const loadHomes=()=>homes||(homes=fetch('data/homes.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h}).catch(e=>{homes=null;throw e}));
 
 async function rows(lat,lon,row,lot){
- const [d,hm,around,am,bk,bs]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),loadAmen(),loadBike(),loadBuilds()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
+ const [d,hm,around,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
  // traffic: the nearest road of each class, worst effect first
  const rd=near(d.roads,r=>lineDist(r[2],lat,lon)),big=rd.find(r=>r[1][0]>=2),any=rd[0];
  const name=r=>esc(r[1][1]||ROAD[r[1][0]]);
@@ -115,7 +132,8 @@ async function rows(lat,lon,row,lot){
  const safe=near(bk.lines.filter(l=>l[0]<2),l=>lineDist(l[2],lat,lon))[0];
  h+=row('amen','Amenities',`Supermarket, ${far(superm[0])}`,superm[0]<=1000?'ok':'',[
   list([...[superm,small].filter(Boolean).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Groceries')]),...spot.cafe.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Coffee']),...spot.rest.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Restaurant')]),...spot.pub.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Pub')]),...spot.school.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),`School: ${esc(a[4].toLowerCase())}`]),[esc(pk[0][1][0]||'Unnamed park'),far(pk[0][0]),`Park, ${pk[0][1][1]} ha`],...spot.rec.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),pooled(am,a)?'Rec centre with indoor pool':'Rec centre']),...spot.pool.slice(0,pooled(am,spot.rec[0][1])?0:1).map(([m,a])=>[esc(a[3]),far(m),'Indoor pool']),...spot.lib.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Library']),...spot.beach.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Beach']),[esc(bk.names[safe[1][1]]||(safe[1][0]?'Separated bike lane':'Bike trail or path')),far(safe[0]),`Bike route: ${BIKE[safe[1][0]][1].toLowerCase()}`]]),
-  note('Straight-line distances. Shops, restaurants and pubs come from business listings and may be out of date. The closest school is not always the catchment school.')],'amen');
+  note('Straight-line distances. Shops, restaurants and pubs come from business listings and may be out of date.')],'amen');
+ h+=schoolRow(sc,lat,lon,row);
  // sirens
  const si=near(d.fac,f=>flat(lat,lon,f[0],f[1])),er=near(d.em,e=>lineDist(e[1],lat,lon))[0];
  const onRoute=vic&&er&&er[0]<=60;
@@ -151,9 +169,17 @@ function parts(kinds){
  group.strength=v=>{for(const g of Object.values(all))g.eachLayer(x=>{const o=x.options;if(!o.fixed)x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})};
  return group;
 }
+// Catchment outlines with each school named. Starts with elementary, since the three levels overlap.
+function catchments(sc,dot,opacity){
+ const g=parts(Object.fromEntries(Object.entries(SCHOOL).map(([k,[c,t]])=>[k,sc[k].flatMap(([n,lat,lon,ring],i,all)=>[
+  L.polygon(ring,{pane:'overlines',color:c,weight:3,opacity,stroked:true,fill:false,interactive:false}),
+  ...(all.findIndex(x=>x[0]===n)===i?[dot(lat,lon,c,`<b>${esc(n)}</b><br>${t} catchment school`).bindTooltip(esc(n),{permanent:true,direction:'right',offset:[6,0],className:'school'})]:[])])])));
+ g.toggle('mi');g.toggle('se');
+ return g;
+}
 // Leaflet layers. Lines take the colour slider; dots carry the details in a popup.
 async function layers(opacity){
- const [d,hm,am,bk,bs]=await Promise.all([load(),loadHomes(),loadAmen(),loadBike(),loadBuilds()]),dot=(lat,lon,c,html,r=6)=>L.circleMarker([lat,lon],{pane:'dots',radius:r,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,fixed:true,bubblingMouseEvents:false}).bindPopup(html,{maxWidth:260});
+ const [d,hm,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),dot=(lat,lon,c,html,r=6)=>L.circleMarker([lat,lon],{pane:'dots',radius:r,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,fixed:true,bubblingMouseEvents:false}).bindPopup(html,{maxWidth:260});
  const line=(p,c,w)=>L.polyline(p,{pane:'overlines',color:c,weight:w,opacity,stroked:true,interactive:false});
  const roads=c=>d.roads.filter(r=>r[0]===c).map(r=>line(r[2],COL[c],{1:3,2:5,3:6}[c]));
  const project=p=>dot(p[0],p[1],STAGE[p[6]][0],`<b>${esc(p[2]||'Address not given')}</b><br>${size(p)}<br>${status(p)}<br>${esc(p[3])}<br>${source(p)}`,p[4]>=10?9:p[4]<0&&!p[5]?5:7);
@@ -167,6 +193,7 @@ async function layers(opacity){
   amen:parts({park:am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
    ...Object.fromEntries(['rest','cafe','pub','beach','rec','lib','pool','school','groc'].map(k=>[k,k==='pool'?[...place(k),...shut]:place(k)]))}),
   bike:parts(Object.fromEntries([3,2,1,0].map(c=>['b'+c,bk.lines.filter(l=>l[0]===c).map(l=>L.polyline(l[2],{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false}))]))),
+  school:catchments(sc,dot,opacity),
   svc:parts({route:d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...Object.fromEntries(Object.keys(SVC).map(k=>[k,d.fac.filter(f=>f[2]===k).map(f=>dot(f[0],f[1],SVC[k][0],`<b>${esc(f[3])}</b><br>${SVC[k][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))]))})
  };
 }
@@ -176,6 +203,7 @@ const LEGEND={
  homes:[...HOME.filter(Boolean).map(t=>key(t[0],t[1],0,t[2])),key(TALL,'Tall building outline',0,'Any building of 5 or more storeys, including offices and hotels. The data has gaps.')],
  amen:Object.entries(AMEN).map(([k,a])=>key(a[0],a[1],k!=='park',a[2],k)),
  bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria, only trails and separated paths are shown.</span>'],
+ school:[...Object.entries(SCHOOL).map(([k,[c,t,tip]])=>key(c,t,0,tip,k)),'<span>Greater Victoria School District only.</span>'],
  svc:[...Object.entries(SVC).map(([k,[c,t]])=>key(c,t,1,'',k)),key(SVC.p[0],'City emergency route',0,'','route')]
 };
 window.Area={rows,layers,LEGEND,key};

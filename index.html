@@ -30,7 +30,7 @@
 <div class="app">
 <section class="find">
 <h1><img src="brand/logo.svg" alt="Is it soup?" width="129" height="36"><span>Victoria house lookup</span></h1>
-<div class="search"><div class="cds--search cds--search--md"><svg class="cds--search-magnifier-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-search"/></svg><input type="text" class="cds--search-input" id="q" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off"></div><button id="go" class="cds--btn cds--btn--primary cds--btn--md cds--layout--size-md">Look up</button></div>
+<div class="search"><div class="cds--search cds--search--md"><svg class="cds--search-magnifier-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-search"/></svg><input type="text" class="cds--search-input" id="q" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button id="go" class="cds--btn cds--btn--primary cds--btn--md cds--layout--size-md">Look up</button><ul id="suggest" role="listbox" aria-label="Matching addresses" hidden></ul></div>
 <div class="cds--select"><div class="cds--select-input__wrapper"><select class="cds--select-input cds--select-input--md" id="preset" aria-label="Houses you looked up" disabled><option value="">No houses looked up yet</option></select><svg class="cds--select__arrow" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></div></div>
 <p id="err" role="status" hidden></p>
 <div id="matches"></div>
@@ -52,6 +52,7 @@
 <label title="What kind of homes are nearby"><input type="radio" name="layer" value="homes">Homes</label>
 <label title="Proposals, permits, new houses, lot splits and growth areas"><input type="radio" name="layer" value="dev">Development</label>
 <label title="Groceries, coffee, restaurants, pubs, schools, parks, rec centres, pools, libraries and beaches"><input type="radio" name="layer" value="amen">Amenities</label>
+<label title="Public school catchments"><input type="radio" name="layer" value="school">Schools</label>
 <label title="Bike lanes, paths and trails"><input type="radio" name="layer" value="bike">Bike</label>
 <label title="Hospitals, fire halls, police, ambulance stations and emergency routes"><input type="radio" name="layer" value="svc">Sirens</label>
 </div></fieldset>
@@ -76,7 +77,7 @@
 <p><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, slope to about 20 m, and the City 2016 map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the municipalities' own shapes, slightly simplified.</p>
 <p><b>Privacy.</b> The list of houses you looked up is saved only in this browser. It is not sent to anyone, and does not follow you to another device.</p>
 <p><b>AI agents and scripts.</b> Don't read this page by clicking through it. <a href="llms.txt">llms.txt</a> explains how to get the same results as JSON.</p>
-<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. Schools: DataBC. Bike lane types: City of Victoria open data. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
+<p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. School locations: DataBC. School catchments: <a href="https://www.sd61.bc.ca/schools/school-catchment-boundaries">Greater Victoria School District</a>, boundaries in effect since September 2020. Bike lane types: City of Victoria open data. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
 </details>
 </section>
 </div>
@@ -184,7 +185,7 @@ const STATUS={ok:'Low concern',warn:'Caution',bad:'High concern',none:'No data'}
 const status=t=>STATUS[t]?icon(t,'icon st-'+t,STATUS[t]):'<span></span>';
 const row=(id,label,value,tone,body,layer)=>`<details class="row t-${tone||'fact'}" data-id="${id}"${opened.has(id)?' open':''}><summary>${status(tone)}<span class="l">${label}</span><span class="v">${value}</span>${icon('down','icon chev')}</summary><div class="body">${body.filter(Boolean).map(t=>/^<(ul|p)/.test(t)?t:`<p>${t}</p>`).join('')}${layer?`<button data-layer="${layer}">Show on map</button>`:''}</div></details>`;
 document.querySelector('.results').addEventListener('toggle',e=>{const id=e.target.dataset?.id;if(id)opened[e.target.open?'add':'delete'](id)},true);
-document.querySelector('.results').addEventListener('click',e=>{const k=e.target.dataset?.layer;if(k)pickLayer(k)});
+document.querySelector('.results').addEventListener('click',e=>{const k=e.target.dataset?.layer;if(!k)return;pickLayer(k);if(k==='school'&&spot&&map.getZoom()>14)map.setView([spot[0],spot[1]],14)}); // catchments are wider than a street view
 const houseIcon=c=>L.divIcon({className:`house ${c}`,iconSize:[26,28],html:'<svg viewBox="72 42 96 102" aria-hidden="true"><g transform="rotate(-12 120 110)"><path d="M92 136V90H82L120 54L158 90H148V136Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><path d="M92 84H148V136H92Z" fill="#FFC94A"/><path d="M82 90L120 54L158 90Z" fill="#14203A"/><path d="M113 108H127V136H113Z" fill="#14203A"/></g></svg>'});
 const nameOf=h=>h[2]?h[2].split(',')[0]:'the last place';
 function goHouse(){if(house){$('matches').innerHTML='';say('');look(...house)}}
@@ -219,19 +220,46 @@ function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');if(h.label)saveSeen([[h.label,h.lat,h.lon],...seen.filter(x=>x[0]!==h.label)]);look(h.lat,h.lon,h.label)}
 function choices(list){$('matches').innerHTML='';for(const h of list){const b=document.createElement('button');b.className='cds--btn cds--btn--tertiary cds--btn--sm cds--layout--size-sm';b.textContent=h.label;b.addEventListener('click',()=>pick(h));$('matches').append(b)}}
 async function go(){
- const q=$('q').value; $('matches').innerHTML=''; say(''); clearResult(); $('preset').value='';
+ shut(); const q=$('q').value; $('matches').innerHTML=''; say(''); clearResult(); $('preset').value='';
  const p=Addr.point(q); if(p){look(p[0],p[1]);return}
  if(!Addr.parse(q)){say('Type a house number and street, like 675 Belleville St, or paste coordinates or a Google Maps link.');return}
  let idx; try{idx=await loadAddresses()}catch{say('The address list did not load. Try again, or tap the map.');return}
- const r=Addr.find(idx,q);
+ const r=Addr.find(idx,q);let hs;
  if(r.exact.length===1)pick(r.exact[0]);
  else if(r.exact.length){say('More than one match. Choose one:');choices(r.exact)}
  else if(r.near.length){say('That number is not in the address list. Closest numbers on that street:');choices(r.near)}
+ else if((hs=Addr.suggest(idx,q)).length===1)pick(hs[0]);
+ else if(hs.length){say('Choose an address:');choices(hs)}
  else say('No match in the mapped area. Check the spelling, or tap the map.');
 }
 $('q').addEventListener('focus',()=>loadAddresses().catch(()=>{}));
 $('go').addEventListener('click',go);
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+// address suggestions under the search box
+let hints=[],at=-1,typing=0;
+function shut(){typing++;hints=[];at=-1;$('suggest').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant')}
+function mark(i){at=i;[...$('suggest').children].forEach((li,n)=>li.setAttribute('aria-selected',n===i));i<0?$('q').removeAttribute('aria-activedescendant'):$('q').setAttribute('aria-activedescendant','hint-'+i)}
+function take(h){$('q').value=h.label;shut();$('preset').value='';pick(h)}
+async function hint(){
+ const me=++typing,q=$('q').value;let idx;
+ if(!/^\D*\d+\w*[\s,]+\S/.test(q)||Addr.point(q)){shut();return}
+ try{idx=await loadAddresses()}catch{return}
+ if(me!==typing)return;
+ const l=Addr.suggest(idx,q);if(!l.length){shut();return}
+ hints=l;$('suggest').innerHTML=l.map((h,i)=>`<li role="option" id="hint-${i}">${esc(h.label)}</li>`).join('');
+ $('suggest').hidden=false;$('q').setAttribute('aria-expanded','true');mark(-1);
+}
+$('q').addEventListener('input',hint);
+$('q').addEventListener('blur',shut);
+// keep focus in the box so blur does not close the list before the click lands
+$('suggest').addEventListener('mousedown',e=>e.preventDefault());
+$('suggest').addEventListener('click',e=>{const li=e.target.closest('li');if(li)take(hints[[...$('suggest').children].indexOf(li)])});
+$('q').addEventListener('keydown',e=>{
+ if(e.isComposing)return;
+ const n=hints.length;
+ if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();mark(e.key==='ArrowDown'?(at+1)%n:(at<=0?n:at)-1)}
+ else if(n&&e.key==='Escape'){e.preventDefault();shut()}
+ else if(e.key==='Enter'){if(n&&at>=0)take(hints[at]);else go()}
+});
 $('preset').addEventListener('change',e=>{if(e.target.value==='clear'){saveSeen([]);return}const h=seen.find(h=>h[0]===e.target.value);if(h){$('q').value='';pick({lat:h[1],lon:h[2],label:h[0]})}});
 $('rad').addEventListener('change',()=>{if(spot)look(...spot)});
 map.on('click',e=>{$('preset').value='';$('matches').innerHTML='';say('');look(e.latlng.lat,e.latlng.lng,'',true)});

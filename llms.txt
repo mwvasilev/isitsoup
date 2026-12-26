@@ -31,7 +31,7 @@ Input can also be `latitude,longitude` or a Google Maps link containing coordina
 - `no_data` means unknown. It never means safe, none or zero. Say that it is unknown.
 - `low_concern` and "None mapped" mean nothing shows in this data, not that there is no hazard.
 - Coverage differs by municipality. Zoning covers Victoria and Saanich, permits only Victoria, flood plain only
-  Saanich, tsunami zones only Victoria and Saanich. Other checks say so in their own text.
+  Saanich, tsunami zones only Victoria and Saanich, school catchments only School District 61. Other checks say so in their own text.
 - Read the `caveats`. Levels are this tool's own screening judgement, not an official rating.
 - This is not a site assessment. Tell the person to confirm anything that matters with an engineer, insurer or
   the municipality, and cite the `sources` for what you repeat.

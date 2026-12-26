@@ -54,7 +54,8 @@ const MUNI=src('Municipal application pages, permits and data (Victoria, Saanich
 const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],slope:[GM],tsunami:[CRD],flood:[SAAN],
  traffic:[VIC,SAAN,OSM],homes:[VIC,src('Statistics Canada address counts'),PARCEL,OVERTURE],props:[MUNI],builds:[MUNI],
  allowed:[src('City of Victoria Zoning Bylaw 2018','https://www.victoria.ca/media/file/zoning-bylaw-2018'),SAAN],
- amen:[OSM,OVERTURE,src('DataBC (schools)'),VIC],sirens:[src('DataBC (hospitals, first responders)'),VIC],
+ amen:[OSM,OVERTURE,src('DataBC (schools)'),VIC],schools:[src('Greater Victoria School District (SD61) catchment boundaries, in effect since September 2020','https://www.sd61.bc.ca/schools/school-catchment-boundaries'),src('DataBC (schools)')],
+ sirens:[src('DataBC (hospitals, first responders)'),VIC],
  size:[PARCEL],zone:[VIC,SAAN],permits:[VIC]};
 const out=[];
 function row(id,label,value,tone,body){
