@@ -16,6 +16,10 @@ const inRing=(lat,lon,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++
 // 0 if the point is inside any polygon, else metres to the closest edge
 function zoneDist(polys,lat,lon){const ky=111320,kx=ky*Math.cos(lat*Math.PI/180);let best=Infinity;for(const p of polys){if(inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h)))return 0;for(const r of p)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1)));best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}}return best}
 
+// sea level codes in data/sea_*.png: the least rise at which a 1-in-200-year storm tide reaches the spot. 5 is the sea itself.
+const RISE={1:'today',2:'at 0.5 m of rise',3:'at 1 m of rise',4:'at 2 m of rise'};
+// the elevation data stops short of parts of these, so nothing on the map there means nothing known
+const NOLIDAR=['','Metchosin','Sooke','Rural area (CRD)'];
 const SLOPE={1:'moderate',2:'high',3:'low to high (little data)'};
 const CRD='<a href="https://www.crd.ca/government-administration/data-documents/coastal-flood-inundation-mapping" target="_blank" rel="noopener">CRD coastal flood maps</a>';
 
@@ -43,8 +47,19 @@ async function quake(layers,pixels,lat,lon,R,row){
    'Relative rating from the 2000 provincial map.'],'gm')+
   row('liq','Liquefaction',a||lW?l?cap(LIQ[l]):lW?`${cap(LIQ[lW])} ${near}`:'None mapped':NA,a||lW?Math.max(l,lW)===2?'bad':lW?'warn':'ok':'none',[
    l&&lW>l?`${cap(LIQ[lW])} ${near}.`:'','Liquefaction is when wet, loose soil acts like a liquid in strong shaking. From the 2000 provincial map.'],'gm')+
-  row('slope','Slope',s?cap(SLOPE[s]):sW?`${cap(SLOPE[sW])} ${near}`:a?'None mapped':NA,s||sW?(s||sW)===1?'warn':'bad':a?'ok':'none',[
-   s&&sW&&sW!==s?`${cap(SLOPE[sW])} ${near}.`:'','Slope failure hazard in an earthquake, from the 2000 provincial map. It misses slopes changed by later construction.'],'slope');
+  row('landslide','Landslide',s?cap(SLOPE[s]):sW?`${cap(SLOPE[sW])} ${near}`:a?'None mapped':NA,s||sW?(s||sW)===1?'warn':'bad':a?'ok':'none',[
+   s&&sW&&sW!==s?`${cap(SLOPE[sW])} ${near}.`:'','Where the ground could slide in an earthquake, from the 2000 provincial map. It misses slopes changed by later construction. For how steep the lot is, see Steepness under Property.'],'slope');
+}
+async function sea(layers,pixels,muni,lat,lon,R,row){
+ const m=layers.sea,here=await codeAt(m,lat,lon,pixels),inBox=lon>=m.lon0&&lat<=m.lat1&&lon<m.lon0+m.w*m.dlon&&lat>m.lat1-m.h*m.dlat;
+ const near=Math.min(9,...(await around(m,lat,lon,R,pixels)).filter(v=>v).map(v=>v===5?1:v)),s=here===5?1:here;
+ const known=s||near<9||inBox&&!NOLIDAR.includes(muni);
+ return row('sea','Sea level',here===5?'On the water':s?`Storm flood ${RISE[s]}`:near<9?`Within ${R} m ${RISE[near]}`:known?'Dry at 2 m of rise':'No data here',
+  s?s===4?'warn':'bad':near<9?'warn':known?'ok':'none',[
+  s&&near<s?`Within ${R} m, it reaches ${RISE[near].replace(/^at/,'with')}.`:'',
+  known?'Where a 1-in-200-year storm tide would reach, now and as the sea rises. The regional study roughly expects 0.5 m of rise by 2055, 1 m by 2115 and 2 m by 2225.':'The elevation data used here does not cover all of this area.',
+  known?'<b>This page\'s own estimate,</b> from lidar ground heights and the regional study\'s water levels. It leaves out waves, which reach higher on open shores and up the Gorge, and it does not know about seawalls or drains.':'',
+  `The official maps are PDFs: ${CRD}.`],'sea');
 }
 // z is data/zones.json; muni is the municipality at the point, or ''
 function water(z,muni,lat,lon,R,row){
@@ -53,8 +68,8 @@ function water(z,muni,lat,lon,R,row){
  const tone=(d,cov)=>d===0?'bad':d<=R?'warn':cov?'ok':'none';
  return '<h2>Water</h2>'+
   row('tsunami','Tsunami',val(t,vic||saan),tone(t,vic||saan),[vic||saan?`${vic?'City of Victoria':'Saanich'} planning zone, from 2020-21 modelling.`:`Open zone data was found only for Victoria and Saanich. Check the ${CRD}.`,'After strong shaking near the water, go to high ground whatever the map says.'],'tsunami')+
-  row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.',`Coastal flooding and sea level rise are not included. See the ${CRD}.`],'flood');
+  row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.','For flooding from the sea, see Sea level.'],'flood');
 }
 
-root.Hazards={MON,SOFT,quake,water};
+root.Hazards={MON,SOFT,quake,water,sea};
 })(typeof module!=='undefined'?module.exports:window);

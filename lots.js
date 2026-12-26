@@ -1,5 +1,6 @@
 // Lot size (ParcelMap BC), zoning (Victoria, Saanich, Oak Bay, Esquimalt) and permits (Victoria, past year), from lots/*.json.
-// Lot record: [area m2, municipality, zone index, strata lots on parcel, is strata, permits, parts[rings[delta coords x1e6]]]
+// Lot record: [area m2, municipality, zone index, strata lots on parcel, is strata, permits, parts[rings[delta coords x1e6]], steepness]
+// Steepness: [fall in decimetres, average grade %, downhill compass point 0-7 from north, grade of the steepest parts %], or 0 where unknown.
 // Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Only Oak Bay and Esquimalt have the last two.
 (function(){
 let index,lines=null,outline=null;const cache={};
@@ -26,6 +27,17 @@ async function find(lat,lon){
  return{I,lot:near,near:d};
 }
 const day=s=>new Date(s+'T12:00').toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric'});
+const POINTS=['north','northeast','east','southeast','south','southwest','west','northwest'];
+// how much the ground drops across the lot, from lidar
+function steep(lot,row){
+ const s=lot[7];
+ if(!s)return row('steep','Steepness','No data here','none',['The elevation data does not cover this lot.']);
+ const[fall,grade,to,most]=s,m=fall/10,word=grade<3?'Nearly flat':grade<8?'Gentle':grade<15?'Moderate':grade<25?'Steep':'Very steep';
+ return row('steep','Steepness',`${word}${grade<3?'':`, ${grade}% down to ${['N','NE','E','SE','S','SW','W','NW'][to]}`}`,grade>=15?'warn':'',[
+  `The ground drops about ${m.toFixed(1)} m (${Math.round(m*3.281)} ft) across most of the lot.${grade<3?'':` It falls toward the ${POINTS[to]}.`}`,
+  most>=Math.max(20,grade*1.5)?`The steepest parts are about ${most}%, which can mean a bank, terrace or retaining wall.`:'',
+  'Measured from federal lidar, which sees the ground and not the house. The words are this page\'s own. This is the incline only; landslide risk is under Earthquake.']);
+}
 function rows({I,lot,near},row){
  if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',['Tap inside the property on the map.']);
  const[area,muni,zi,n,strata,permits]=lot,ft=Math.round(area*10.7639).toLocaleString('en-CA'),sd=sides(lot),z=I.zones[zi],vic=muni==='Victoria',k=permits.length;
@@ -35,6 +47,7 @@ function rows({I,lot,near},row){
   strata?`Strata property: this is the whole parcel, shared by ${n} strata ${n===1?'lot':'lots'}.`:'',
   near!==undefined?`The pin is just outside any lot, so this is the nearest one (${Math.round(near)} m).`:'',
   'From the provincial parcel map; a survey governs.'])+
+ steep(lot,row)+
  row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'','Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
  row('permits','Permits',vic?k?`${k} in the past year`:'None in the past year':'No data here',vic?'':'none',vic?[
   k?`<ul class="items">${permits.map(p=>`<li><b>${esc(p[2])}</b><span>${day(p[1])}</span><div>${esc(p[3])}<br>${esc(p[0])}${p[4]>0?`, $${p[4].toLocaleString('en-CA')}`:''}</div></li>`).join('')}</ul>`:'',
@@ -68,7 +81,7 @@ window.Lots={
  // result rows for the lot at a point, or a request to pick the lot when unsure (an address no municipal record ties to a lot); draws its outline if this lookup is still current
  async rows(map,lat,lon,row,current,unsure){
   this.clearOutline(map);
-  if(unsure)return '<h2>Property</h2>'+[['size','Lot size'],['zone','Zoning'],['permits','Permits']].map(([id,label])=>row(id,label,'Lot not confirmed','none',['No municipal record here confirms which lot this address is on, and the map pin may be on a neighbour\'s.','Tap the right lot on the map to see its details.'])).join('');
+  if(unsure)return '<h2>Property</h2>'+[['size','Lot size'],['steep','Steepness'],['zone','Zoning'],['permits','Permits']].map(([id,label])=>row(id,label,'Lot not confirmed','none',['No municipal record here confirms which lot this address is on, and the map pin may be on a neighbour\'s.','Tap the right lot on the map to see its details.'])).join('');
   const r=await find(lat,lon);
   if(r.lot&&current()){this.clearOutline(map);outline=L.polygon(r.lot.ll,{pane:'lot',color:'#161616',weight:3,fill:false,interactive:false}).addTo(map)}
   return rows(r,row);
