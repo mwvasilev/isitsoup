@@ -27,7 +27,7 @@
 <symbol id="i-home" viewBox="0 0 32 32"><path d="M16.6123,2.2138a1.01,1.01,0,0,0-1.2427,0L1,13.4194l1.2427,1.5717L4,13.6209V26a2.0041,2.0041,0,0,0,2,2H26a2.0037,2.0037,0,0,0,2-2V13.63L29.7573,15,31,13.4282ZM18,26H14V18h4Zm2,0V18a2.0023,2.0023,0,0,0-2-2H14a2.002,2.002,0,0,0-2,2v8H6V12.0615l10-7.79,10,7.8005V26Z"/></symbol>
 <symbol id="i-down" viewBox="0 0 32 32"><path d="M16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12z"/></symbol>
 </svg>
-<div class="app">
+<div class="app" data-sheet="peek">
 <section class="find">
 <h1><img src="brand/logo.svg" alt="Is it soup?" width="129" height="36"><span>Victoria house lookup</span></h1>
 <div class="search"><div class="cds--search cds--search--md"><svg class="cds--search-magnifier-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-search"/></svg><input type="text" class="cds--search-input" id="q" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button id="go" class="cds--btn cds--btn--primary cds--btn--md cds--layout--size-md">Look up</button><ul id="suggest" role="listbox" aria-label="Matching addresses" hidden></ul></div>
@@ -65,7 +65,8 @@
 </div>
 </section>
 <section class="results" aria-live="polite">
-<div id="place"></div>
+<div class="head"><div id="place"></div><p id="tally">Look up an address or tap the map</p><button type="button" id="pull" aria-expanded="false" aria-controls="detail" aria-label="Show results"><svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+<div id="detail">
 <div id="empty"><p class="ask">What's this house stewing in?</p>
 <p>Ground that turns to broth in an earthquake. A tsunami that gives you a good rinsing. Traffic on the boil, or a 12&#8209;storey tower simmering next door.</p>
 <p>Look up an address or tap the map to see what's in the pot, before you wish you were stewing someplace else.</p>
@@ -80,6 +81,7 @@
 <p><b>AI agents and scripts.</b> Don't read this page by clicking through it. <a href="llms.txt">llms.txt</a> explains how to get the same results as JSON.</p>
 <p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City's Zoning Bylaw 2018. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. School locations: DataBC. School catchments: <a href="https://www.sd61.bc.ca/schools/school-catchment-boundaries">Greater Victoria School District</a>, boundaries in effect since September 2020. Bike lane types: City of Victoria open data; elsewhere the <a href="https://www.crd.ca/government-administration/data-documents/maps-geospatial-data">Capital Regional District</a> Bike Map. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data (CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product.</p>
 </details>
+</div>
 </section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -146,8 +148,34 @@ function pressed(){
  bs.forEach((b,i)=>b.setAttribute('aria-pressed',on[i]));
  for(const b of $('legend').querySelectorAll('[data-all]'))b.setAttribute('aria-disabled',on.every(x=>x===!!b.dataset.all));
 }
-function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();if(innerWidth<=832)$('map').scrollIntoView({block:'start',behavior:'smooth'})}
-$('layers').addEventListener('change',()=>{$('orig').checked=false;show()});
+function pickLayer(k){document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();reveal();sheet('peek')}
+$('layers').addEventListener('change',()=>{$('orig').checked=false;show();reveal()});
+// on a phone the layer switches are one sideways strip, so bring the chosen one into it
+function reveal(){const s=$('layers'),b=document.querySelector('[name=layer]:checked').parentNode.getBoundingClientRect(),o=s.getBoundingClientRect();s.scrollBy({left:b.left+b.width/2-o.left-o.width/2,behavior:'smooth'})}
+// Phone only: results sit in a sheet under the map. peek shows its heading, half shares the screen with the map, full covers the map.
+const app=document.querySelector('.app'),head=document.querySelector('.head');
+function sheet(to){
+ app.dataset.sheet=to;app.style.removeProperty('--sheet');
+ $('pull').setAttribute('aria-expanded',to!=='peek');$('pull').setAttribute('aria-label',to==='peek'?'Show results':'Hide results');
+}
+new ResizeObserver(()=>app.style.setProperty('--peek',head.offsetHeight+'px')).observe(head);
+let drag=null,dragged=false;
+head.addEventListener('pointerdown',e=>{dragged=false;if(e.button||e.target.closest('.return'))return;head.setPointerCapture(e.pointerId);const h=head.parentNode.offsetHeight;drag={y:e.clientY,h,now:h,last:e.clientY,t:e.timeStamp,v:0}});
+head.addEventListener('pointermove',e=>{
+ if(!drag||!dragged&&Math.abs(e.clientY-drag.y)<6)return;
+ if(!dragged){dragged=true;app.classList.add('dragging')}
+ const max=app.clientHeight-document.querySelector('.find').offsetHeight;
+ drag.v=(drag.last-e.clientY)/Math.max(1,e.timeStamp-drag.t);drag.last=e.clientY;drag.t=e.timeStamp;
+ drag.now=Math.max(head.offsetHeight,Math.min(max,drag.h+drag.y-e.clientY));app.style.setProperty('--sheet',drag.now+'px');
+});
+function drop(e){
+ if(!drag)return;const d=drag;if(e.timeStamp-d.t>60)d.v=0;drag=null;if(!dragged)return;app.classList.remove('dragging');
+ // a flick carries on in its direction; otherwise settle at the nearest stop
+ const max=app.clientHeight-document.querySelector('.find').offsetHeight,aim=d.now+d.v*200,stops=[['peek',head.offsetHeight],['half',max*.55],['full',max]];
+ sheet(stops.sort((a,b)=>Math.abs(a[1]-aim)-Math.abs(b[1]-aim))[0][0]);
+}
+head.addEventListener('pointerup',drop);head.addEventListener('pointercancel',drop);
+head.addEventListener('click',e=>{if(e.target.closest('.return')||e.detail&&dragged)return;sheet(app.dataset.sheet==='peek'?'half':'peek')});
 $('orig').addEventListener('change',show);
 $('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind],[data-all]'),g=overlays[layer()];if(!b||!g?.toggle)return;
  for(const x of b.dataset.kind?[b]:$('legend').querySelectorAll('[data-kind]'))if(b.dataset.kind||g.shows(x.dataset.kind)!==!!b.dataset.all)g.toggle(x.dataset.kind);
@@ -208,7 +236,8 @@ async function look(lat,lon,label,tapped){
  if(tapped&&house){const b=document.createElement('button');b.type='button';b.className='return';b.textContent=`Back to ${nameOf(house)}`;b.addEventListener('click',goHouse);$('place').append(b)}
  back.update();letters();
  $('empty').hidden=true;
- const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{if(me===run)$(id).innerHTML=`<p class="helper">${what} did not load. Look the address up again.</p>`});
+ let left=4,failed=false;$('tally').textContent='Looking up…';
+ const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{failed=true;if(me===run)$(id).innerHTML=`<p class="helper">${what} did not load. Look the address up again.</p>`}).then(()=>{if(me===run&&!--left)tally(failed)});
  for(const id of ['quake','water','area','lot'])$(id).innerHTML='';
  $('quake').innerHTML='<p class="helper">Looking up…</p>';
  fill('quake',Hazards.quake(L1,tileData,lat,lon,R,row),'Earthquake results');
@@ -216,8 +245,13 @@ async function look(lat,lon,label,tapped){
  fill('area',Lots.about(lat,lon).then(a=>Area.rows(lat,lon,row,a)),'Neighbourhood results');
  fill('lot',Lots.rows(map,lat,lon,row,()=>me===run),'Property details');
 }
+// how many results need attention, for the closed sheet on a phone
+function tally(failed){
+ const n=t=>document.querySelectorAll('#detail .row.t-'+t).length;
+ $('tally').innerHTML=[['bad','high concern'],['warn','caution'],['none','no data']].filter(([t])=>n(t)).map(([t,w])=>`<span>${icon(t,'icon st-'+t)}${n(t)} ${w}</span>`).join('')+(failed?'<span>Some results did not load</span>':'')||'Nothing flagged';
+}
 let addrIndex;
-function clearResult(){run++;spot=house=null;if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;Lots.clearOutline(map);back.update()}
+function clearResult(){run++;spot=house=null;if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;$('tally').textContent='Look up an address or tap the map';Lots.clearOutline(map);back.update()}
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');if(h.label)saveSeen([[h.label,h.lat,h.lon],...seen.filter(x=>x[0]!==h.label)]);look(h.lat,h.lon,h.label)}
