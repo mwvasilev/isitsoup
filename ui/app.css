@@ -40,6 +40,8 @@ h1 img{display:block;flex:none}
 #err{margin-top:var(--sp-3);color:var(--cds-text-primary);border-inline-start:3px solid var(--cds-support-warning);padding:var(--sp-2) var(--sp-3);background:var(--cds-layer)}
 #matches{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 #matches:not(:empty){margin-top:var(--sp-3)}
+/* the sheet's handle and summary are for phones */
+#tally,#pull{display:none}
 #place{margin:var(--sp-2) 0 0;font:400 1.25rem/1.4 var(--display);letter-spacing:0}
 #empty{padding:var(--sp-5) 0;color:var(--cds-text-secondary)}
 #empty p{margin:0 0 var(--sp-3)}
@@ -150,18 +152,69 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 .leaflet-container .leaflet-popup-content a{color:var(--cds-link-primary)}
 .leaflet-container a.leaflet-popup-close-button{color:var(--cds-icon-primary)}
 
-/* phone: search, then the map with its controls, then results */
-@media(max-width:52rem){
-  /* explanations span the legend, so none runs off a phone screen */
-  #legend{position:relative}#legend .tip{position:static}
- .app{grid-template:"find" "map" "results"/minmax(0,1fr);height:auto}
- .mapcol{border:0;border-block:1px solid var(--cds-border-subtle)}
- #map{flex:none;height:44vh;min-height:16rem}
- .results{overflow:visible;padding-top:var(--sp-4)}
- .row>summary,.about>summary{min-height:2.75rem}
- .switch{flex-wrap:wrap}
- .switch label{flex:1 0 auto;justify-content:center;min-height:2.75rem;padding:0 var(--sp-3)}
- .layers{gap:var(--sp-3)}
+/* Phone, or any very short window: one screen that never scrolls. Search, a sideways strip of layers, the map, its legend,
+   then the results in a sheet that pulls up. data-sheet is peek, half or full. index.html uses the same .55. */
+@media(max-width:52rem),(max-height:30rem){
+ html,body{overflow:hidden;overscroll-behavior:none}
+ .app{--sheet:var(--dock);--dock:var(--peek,4rem);grid-template:auto minmax(0,1fr)/minmax(0,1fr);position:relative}
+ .app[data-sheet=half]{--dock:55%}
+ .app[data-sheet=full]{--dock:55%;--sheet:100%}
+ .find{grid-area:1/1;position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3) var(--sp-4);padding:var(--sp-3) var(--sp-4)}
  .find input,.find select{font-size:1rem}
+ h1{margin:0}
+ h1 span{display:none}
+ .find .cds--select{grid-area:1/2;margin:0}
+ .find .cds--select-input{padding-inline:var(--sp-4) 2rem;text-overflow:ellipsis}
+ .search,#err,#matches{grid-column:1/-1;margin:0!important}
+ #matches:empty{display:none}
+
+ /* the map gives up its lower part to the sheet, once the sheet has covered it */
+ .mapcol{grid-area:2/1;border:0;height:calc(100% - var(--dock))}
+ .app:not([data-sheet=peek]) .mapcol{transition:height 0s .2s}
+ .app:not([data-sheet=peek]) .bar{display:none}
+ .layers,#legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;white-space:nowrap}
+ :is(.layers,#legend)::-webkit-scrollbar{display:none}
+ .layers{mask-image:linear-gradient(to right,#000 calc(100% - 2rem),transparent);flex:none;gap:var(--sp-5);padding:.375rem 2rem .375rem var(--sp-4)}
+ .layers fieldset{flex:none}
+ .layers legend{float:left;padding:0 var(--sp-3) 0 0;line-height:2.75rem}
+ .switch{display:inline-flex;border-radius:1.375rem}
+ .switch label{min-height:2.625rem;padding:0 var(--sp-4)}
+ .bar{position:relative;flex:none;gap:0 var(--sp-5);padding:0 var(--sp-4);min-height:0}
+ #legend{flex:1 0 calc(100% + var(--sp-4));margin-inline-end:calc(-1*var(--sp-4));gap:var(--sp-5);align-items:center;min-height:2.5rem;padding-inline-end:2rem}
+ #legend>*{flex:none}
+ /* a fade, not a mask, because a mask would hide the explanations too */
+ .bar::after{content:"";position:absolute;inset:0 0 auto auto;width:2rem;height:2.5rem;background:linear-gradient(to right,transparent,var(--cds-background));pointer-events:none}
+ /* explanations hang off the bar, not the strip, which would clip them */
+ #legend .tip{position:static;border:0;padding-block:var(--sp-4);text-decoration:underline dotted;text-underline-offset:.3em}
+ #legend .tip::after{inset-inline-start:var(--sp-4);white-space:normal}
+ .every button{padding-block:var(--sp-4)}
+ #opwrap,#origwrap{min-height:2.5rem}
+ #origwrap{flex:1;display:flex;align-items:center}
+ #op{height:2.5rem}
+
+ .results{grid-area:2/1;position:absolute;z-index:2;inset:auto 0 0;height:var(--sheet);display:flex;flex-direction:column;overflow:hidden;padding:0;background:var(--cds-background);border-block-start:1px solid var(--cds-border-subtle);transition:height .2s cubic-bezier(.2,0,.38,.9)}
+ .dragging .results{transition:none}
+ .head{flex:none;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--sp-3);padding:var(--sp-4) var(--sp-4) var(--sp-3);cursor:pointer;touch-action:none;user-select:none}
+ .head::before{content:"";position:absolute;inset:.375rem calc(50% - 1rem) auto;height:.25rem;border-radius:.125rem;background:var(--cds-border-strong)}
+ #place{grid-column:1;margin:0}
+ #place:empty{display:none}
+ #place:empty+#tally{grid-row:1/span 2}
+ #tally{grid-column:1;display:flex;flex-wrap:wrap;gap:0 var(--sp-4);margin:0;color:var(--cds-text-secondary)}
+ #tally span{display:inline-flex;align-items:center;gap:var(--sp-2)}
+ #pull{grid-area:1/2/span 2;display:grid;place-items:center;width:2.75rem;height:2.75rem;margin-inline-end:calc(-1*var(--sp-3));padding:0;border:0;border-radius:var(--round);background:none;color:var(--cds-icon-primary);cursor:pointer}
+ #pull:focus-visible{outline:2px solid var(--cds-focus);outline-offset:-2px}
+ #pull[aria-expanded=false] .chev{transform:rotate(180deg)}
+ #detail{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--sp-4) var(--sp-5)}
+ /* the map's home button already leads back, so a closed sheet stays short */
+ [data-sheet=peek] .return{display:none}
+ [data-sheet=peek]:not(.dragging) #detail{visibility:hidden;transition:visibility 0s .2s}
+ .row>summary,.about>summary{min-height:2.75rem}
+}
+/* phone on its side: search on one line, and the slider gives its row to the map */
+@media(max-height:30rem){
+ .find{grid-template-columns:auto minmax(0,3fr) minmax(0,2fr)}
+ .find .search{grid-column:2}
+ .find .cds--select{grid-area:1/3}
+ #opwrap,#origwrap{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
