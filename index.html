@@ -66,9 +66,10 @@
 </section>
 <section class="results" aria-live="polite">
 <div id="place"></div>
-<div id="empty"><svg class="bowl" viewBox="17 28 216 216" aria-hidden="true"><path class="b" d="M28 130C28 188 68 222 120 222C172 222 212 188 212 130Z"/><rect class="b" x="90" y="216" width="60" height="14" rx="7"/><ellipse class="rim" cx="120" cy="130" rx="92" ry="22"/><ellipse cx="120" cy="130" rx="84" ry="17" fill="#FF5A36"/><g transform="rotate(-12 120 110)"><rect x="92" y="84" width="56" height="52" fill="#FFC94A"/><polygon class="b" points="82,90 120,54 158,90"/><rect x="113" y="108" width="14" height="28" fill="#14203A"/></g><path class="spoon" d="M170 136L212 60" stroke-width="9" stroke-linecap="round" fill="none"/><ellipse class="spoon" cx="214" cy="56" rx="8" ry="13" transform="rotate(29 214 56)" stroke="none"/><path d="M36 130A84 17 0 0 0 204 130Z" fill="#FF5A36"/><path d="M58 137q12 6 28 6" stroke="#FF9477" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
-<p class="ask">What is your house sitting on?</p>
-<p>Soft ground shakes harder, and wet, loose ground can turn soupy in an earthquake. Look up an address or tap the map to see what is under it and around it.</p></div>
+<div id="empty"><p class="ask">What's this house stewing in?</p>
+<p>Ground that turns to broth in an earthquake. A tsunami that gives you a good rinsing. Traffic on the boil, or a 12&#8209;storey tower simmering next door.</p>
+<p>Look up an address or tap the map to see what's in the pot, before you wish you were stewing someplace else.</p>
+<p><a href="https://www.tasteatlas.com/best-rated-soups-in-the-world" target="_blank" rel="noopener">Anyone else hungry?</a></p></div>
 <div id="quake"></div><div id="water"></div><div id="area"></div><div id="lot"></div>
 <details class="about"><summary>Settings, limits and sources<svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></summary>
 <label>Check for worse ground within <select id="rad" class="cds--select-input"><option value="25">25 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select></label>
@@ -196,8 +197,9 @@ async function look(lat,lon,label,tapped){
  if(tapped&&house)houseMark=L.marker([house[0],house[1]],{icon:houseIcon('away'),alt:`Back to ${nameOf(house)}`}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
  circle=L.circle([lat,lon],{radius:R,color:'#14203a',weight:2,fill:false,dashArray:'4 4'});
- // the ring carries an S at its south point, so the sunny side is easy to read
- circle=L.layerGroup([circle,L.marker([lat-R/111320,lon],{icon:L.divIcon({className:'south',html:'S',iconSize:[16,16]}),interactive:false,keyboard:false,alt:'South'})]).addTo(map);
+ // the ring carries an S and a W at its south and west points, so the sunny sides are easy to read
+ const point=(a,o,t)=>L.marker([a,o],{icon:L.divIcon({className:'bearing',html:t[0],iconSize:[16,16]}),interactive:false,keyboard:false,alt:t});
+ circle=L.layerGroup([circle,point(lat-R/111320,lon,'South'),point(lat,lon-R/(111320*Math.cos(lat*Math.PI/180)),'West')]).addTo(map);
  // the logo's house marks a house; a tapped spot is a plain dot
  marker=(tapped?L.circleMarker([lat,lon],{pane:'dots',radius:7,color:'#14203a',weight:3,fillColor:'#ffc94a',fillOpacity:1,interactive:false}):L.marker([lat,lon],{icon:houseIcon(''),interactive:false,keyboard:false,alt:'The house'})).addTo(map);
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
