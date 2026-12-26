@@ -39,8 +39,8 @@ async function quake(layers,pixels,lat,lon,R,row){
    `Expect ${SOFT[plan]} amplification of shaking. That wording is this page's reading of the class.`,
    plan>here?`<b>A worse class is ${near}, so plan for ${MON[plan][0]}.</b>`:'',
    `<b>Monahan map:</b> ${m>=1&&m<=5?MON[m][0]:'not mapped'} here${mW>m?`, ${MON[mW][0]} ${near}`:''}.`,
-   c||cW?`<b>City 2016 map:</b> ${c?CITY[c][0]:'not mapped'} here${cW>c?`, ${CITY[cW][0]} ${near}`:''}. Good to about 50 m.`:'The City 2016 map only covers the City of Victoria.']
-   :['Outside the mapped area, or on water.'],'monahan')+
+   c||cW?`<b>Vic 2016 map:</b> ${c?CITY[c][0]:'not mapped'} here${cW>c?`, ${CITY[cW][0]} ${near}`:''}. Good to about 50 m.`:'The Vic 2016 map only covers the City of Victoria.']
+   :['Outside the mapped area, or on water.'],cW&&CITY2MON[cW]>mW?'city':'monahan')+
   row('shake','Shaking',a?cap(AMP[a].replace(/ \(.*/,'')):NA,a?AMPRANK[a]>=5?'bad':AMPRANK[a]>=3?'warn':'ok':'none',[
    a===3?'There was little data here, so treat it as moderate.':'',
    a&&AMPRANK[aW]>AMPRANK[a]?`Up to ${AMP[aW].replace(/ \(.*/,'').toLowerCase()} ${near}.`:'',
