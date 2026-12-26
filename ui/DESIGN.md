@@ -42,6 +42,9 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 15. **One button per question.** When two maps answer the same question, they share a layer button and a small switch at the start of the legend picks
    between them, as with the two soil maps. Name each by what it covers, say what it is in one line, and hide the switch where only one applies.
 
+16. **A place can be shared.** The Share button beside the address makes a link that opens the same address or pin on the same layer.
+   The address bar never fills in by itself, so sending someone the plain site address does not reveal the house being looked at.
+
 ## Voice
 Soup jokes belong in the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once, in the header.
 The maker's name and links are one quiet line at the end of the results, with no picture or card.

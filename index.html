@@ -26,6 +26,7 @@
 <symbol id="i-search" viewBox="0 0 32 32"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></symbol>
 <symbol id="i-home" viewBox="0 0 32 32"><path d="M16.6123,2.2138a1.01,1.01,0,0,0-1.2427,0L1,13.4194l1.2427,1.5717L4,13.6209V26a2.0041,2.0041,0,0,0,2,2H26a2.0037,2.0037,0,0,0,2-2V13.63L29.7573,15,31,13.4282ZM18,26H14V18h4Zm2,0V18a2.0023,2.0023,0,0,0-2-2H14a2.002,2.002,0,0,0-2,2v8H6V12.0615l10-7.79,10,7.8005V26Z"/></symbol>
 <symbol id="i-down" viewBox="0 0 32 32"><path d="M16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12z"/></symbol>
+<symbol id="i-share" viewBox="0 0 32 32"><path d="M23,20a5,5,0,0,0-3.89,1.89L11.8,17.32a4.46,4.46,0,0,0,0-2.64l7.31-4.57A5,5,0,1,0,18,7a4.79,4.79,0,0,0,.2,1.32l-7.31,4.57a5,5,0,1,0,0,6.22l7.31,4.57A4.79,4.79,0,0,0,18,25a5,5,0,1,0,5-5ZM23,4a3,3,0,1,1-3,3A3,3,0,0,1,23,4ZM7,19a3,3,0,1,1,3-3A3,3,0,0,1,7,19Zm16,9a3,3,0,1,1,3-3A3,3,0,0,1,23,28Z"/></symbol>
 <symbol id="i-linkedin" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4 H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3 H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></symbol>
 <symbol id="i-github" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M16,2a14,14,0,0,0-4.43,27.28c.7.13,1-.3,1-.67s0-1.21,0-2.38c-3.89.84-4.71-1.88-4.71-1.88A3.71,3.71,0,0,0,6.24,22.3c-1.27-.86.1-.85.1-.85A2.94,2.94,0,0,1,8.48,22.9a3,3,0,0,0,4.08,1.16,2.93,2.93,0,0,1,.88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4,5.4,0,0,1,1.44-3.76,5,5,0,0,1,.14-3.7s1.17-.38,3.85,1.43a13.3,13.3,0,0,1,7,0c2.67-1.81,3.84-1.43,3.84-1.43a5,5,0,0,1,.14,3.7,5.4,5.4,0,0,1,1.44,3.76c0,5.38-3.27,6.56-6.39,6.91a3.33,3.33,0,0,1,.95,2.59c0,1.87,0,3.38,0,3.84s.25.81,1,.67A14,14,0,0,0,16,2Z"/></symbol>
 </svg>
@@ -66,7 +67,7 @@
 </div>
 </section>
 <section class="results" aria-live="polite">
-<div class="head"><div id="place"></div><p id="tally">Look up an address or tap the map</p><button type="button" id="pull" aria-expanded="false" aria-controls="detail" aria-label="Show results"><svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></button></div>
+<div class="head"><div id="place"></div><p id="tally">Look up an address or tap the map</p><button type="button" id="share" class="share" title="Share a link to this place" hidden><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-share"/></svg><span role="status">Share</span></button><button type="button" id="pull" aria-expanded="false" aria-controls="detail" aria-label="Show results"><svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></button></div>
 <div id="detail">
 <div id="empty"><p class="ask">What's this house stewing in?</p>
 <p>Ground that turns to broth in an earthquake. A tsunami that gives you a good rinsing. Traffic on the boil, or a 12&#8209;storey tower simmering next door.</p>
@@ -78,7 +79,7 @@
 <p>If a worse class lies within that distance, the page tells you to plan for it. The 50 m default is an assumption, not from the maps.</p>
 <p><b>Not a site assessment.</b> This is a screening aid from public regional maps. Have an engineer, insurer or the municipality confirm anything that matters.</p>
 <p><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, landslide areas to about 20 m, and the Victoria 2016 soil map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the official shapes, slightly simplified. Sea level areas are this page's own estimate, not an official flood map. Steepness is measured from 1 m lidar.</p>
-<p><b>Privacy.</b> Your past searches are saved only in this browser. They are not sent to anyone, and do not follow you to another device. To see or clear them, tap the address box while it is empty.</p>
+<p><b>Privacy.</b> Your past searches are saved only in this browser. They are not sent to anyone, and do not follow you to another device. To see or clear them, tap the address box while it is empty. A link you share contains the address or coordinates, so anyone who gets the link can see them.</p>
 <p><b>AI agents and scripts.</b> Don't read this page by clicking through it. <a href="llms.txt">llms.txt</a> explains how to get the same results as JSON.</p>
 <p>Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Ground heights, for sea level and steepness: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada; storm tide levels from the CRD Coastal Flood Inundation Mapping, Task 2 report (2021). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Zoning in Oak Bay: the District's <a href="https://www.oakbay.ca/council-administration/bylaws-policies/oak-bay-municipal-bylaws/">Zoning Bylaw 3531</a> (to December 2026) and its April 2026 zoning map. Zoning in Esquimalt: the Township's <a href="https://www.esquimalt.ca/municipal-services/maps">zoning map</a> and Zoning Bylaw 2050 (to June 2024). Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City of Victoria's Zoning Bylaw 2018 and the Oak Bay and Esquimalt zoning bylaws. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. School locations: DataBC. School catchments: <a href="https://www.sd61.bc.ca/schools/school-catchment-boundaries">Greater Victoria School District</a>, boundaries in effect since September 2020. Bike lane types: City of Victoria open data; elsewhere the <a href="https://www.crd.ca/government-administration/data-documents/maps-geospatial-data">Capital Regional District</a> Bike Map. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data; in Oak Bay and Esquimalt, the <a href="https://tsunami.prepareyourself.ca">Capital Region tsunami map</a> by the Capital Regional District and the Province of British Columbia (all from the CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Addresses are placed on lots using address points from the City of Victoria, the District of Saanich and the Township of Esquimalt, and house numbers on Oak Bay's zoning map. Contains information licenced under the <a href="https://www.saanich.ca/assets/Local~Government/Documents/SaanichDataCatalogueLicence.pdf">Open Government Licence – District of Saanich</a>. Elsewhere, and where those have no match, the lot is not confirmed and the results say so.</p>
 </details>
@@ -167,7 +168,7 @@ function sheet(to){
 }
 new ResizeObserver(()=>app.style.setProperty('--peek',head.offsetHeight+'px')).observe(head);
 let drag=null,dragged=false;
-head.addEventListener('pointerdown',e=>{dragged=false;if(e.button||e.target.closest('.return'))return;head.setPointerCapture(e.pointerId);const h=head.parentNode.offsetHeight;drag={y:e.clientY,h,now:h,last:e.clientY,t:e.timeStamp,v:0}});
+head.addEventListener('pointerdown',e=>{dragged=false;if(e.button||e.target.closest('.return,.share'))return;head.setPointerCapture(e.pointerId);const h=head.parentNode.offsetHeight;drag={y:e.clientY,h,now:h,last:e.clientY,t:e.timeStamp,v:0}});
 head.addEventListener('pointermove',e=>{
  if(!drag||!dragged&&Math.abs(e.clientY-drag.y)<6)return;
  if(!dragged){dragged=true;app.classList.add('dragging')}
@@ -182,7 +183,7 @@ function drop(e){
  sheet(stops.sort((a,b)=>Math.abs(a[1]-aim)-Math.abs(b[1]-aim))[0][0]);
 }
 head.addEventListener('pointerup',drop);head.addEventListener('pointercancel',drop);
-head.addEventListener('click',e=>{if(e.target.closest('.return')||e.detail&&dragged)return;sheet(app.dataset.sheet==='peek'?'half':'peek')});
+head.addEventListener('click',e=>{if(e.target.closest('.return,.share')||e.detail&&dragged)return;sheet(app.dataset.sheet==='peek'?'half':'peek')});
 $('orig').addEventListener('change',show);
 $('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind],[data-all]'),g=overlays[layer()];if(!b||!g?.toggle)return;
  for(const x of b.dataset.kind?[b]:$('legend').querySelectorAll('[data-kind]'))if(b.dataset.kind||g.shows(x.dataset.kind)!==!!b.dataset.all)g.toggle(x.dataset.kind);
@@ -252,7 +253,7 @@ async function look(lat,lon,label,tapped,unsure){
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
  $('place').textContent=label||`Pin at ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
  if(tapped&&house){const b=document.createElement('button');b.type='button';b.className='return';b.textContent=`Back to ${nameOf(house)}`;b.addEventListener('click',goHouse);$('place').append(b)}
- back.update();letters();
+ back.update();letters();shared();
  $('empty').hidden=true;
  let left=4,failed=false;$('tally').textContent='Looking up…';
  const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{failed=true;if(me===run)$(id).innerHTML=`<p class="helper">${what} did not load. Look the address up again.</p>`}).then(()=>{if(me===run&&!--left)tally(failed)});
@@ -269,7 +270,7 @@ function tally(failed){
  $('tally').innerHTML=[['bad','high concern'],['warn','caution'],['none','no data']].filter(([t])=>n(t)).map(([t,w])=>`<span>${icon(t,'icon st-'+t)}${n(t)} ${w}</span>`).join('')+(failed?'<span>Some results did not load</span>':'')||'Nothing flagged';
 }
 let addrIndex;
-function clearResult(){run++;spot=house=null;if(links){map.removeLayer(links);links=null}if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;$('tally').textContent='Look up an address or tap the map';Lots.clearOutline(map);back.update()}
+function clearResult(){run++;spot=house=null;shared();if(links){map.removeLayer(links);links=null}if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;$('tally').textContent='Look up an address or tap the map';Lots.clearOutline(map);back.update()}
 function loadAddresses(){return addrIndex||(addrIndex=fetch('data/addresses.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(Addr.index).catch(e=>{addrIndex=null;throw e}))}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');if(h.label){$('q').value=h.label;saveSeen([[h.label,h.lat,h.lon],...seen.filter(x=>x[0]!==h.label)])}look(h.lat,h.lon,h.label,false,h.unsure)}
@@ -329,8 +330,45 @@ $('q').addEventListener('keydown',e=>{
  else if(n&&e.key==='Escape'){e.preventDefault();shut()}
  else if(e.key==='Enter'){if(n&&at>=0)take(hints[at]);else go()}
 });
+// Links to a place: #at=<address, or lat,lon>&layer=<map layer>. After a # so browsers don't send the address to the web server.
+// Always the public site, since other copies of this page may be private. Links people have sent must keep working, so don't rename the layer values.
+const SITE='https://mwvasilev.github.io/isitsoup/';
+const where=s=>s[2]||`${s[0].toFixed(6)},${s[1].toFixed(6)}`;
+const enc=s=>encodeURIComponent(s).replace(/%20/g,'+').replace(/%2C/g,',').replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
+const linkTo=s=>`${SITE}#at=${enc(where(s))}${layer()==='monahan'?'':'&layer='+layer()}`;
+const linked=()=>new URLSearchParams(location.hash.slice(1)).get('at');
+// show the button when there is a place, and drop an opened link from the address bar once another place replaces it
+let copied;
+function shared(){
+ clearTimeout(copied);$('share').hidden=!spot;$('share').classList.remove('done');$('share').lastChild.textContent='Share';
+ const at=spot&&linked(),p=at&&Addr.point(at);
+ if(at&&where(p||[0,0,at])!==where(spot))history.replaceState(null,'',location.pathname+location.search);
+}
+$('share').addEventListener('click',async()=>{
+ const url=linkTo(spot),name=where(spot);
+ // phones and tablets get their own share sheet; elsewhere, or if it is blocked, copy the link
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:name,url});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url)}catch{say(`Copy this link: ${url}`);return}
+ $('share').classList.add('done');$('share').lastChild.textContent='Link copied';
+ clearTimeout(copied);copied=setTimeout(()=>{$('share').classList.remove('done');$('share').lastChild.textContent='Share'},2500);
+});
+async function openLink(){
+ const at=linked();if(!at)return;
+ const k=new URLSearchParams(location.hash.slice(1)).get('layer');
+ pickLayer(k&&Object.hasOwn(LEGEND,k)?k:'monahan');
+ $('q').value=at;
+ if(!Addr.point(at)){
+  clearResult();$('empty').hidden=true;$('tally').textContent='Looking up…';$('quake').innerHTML='<p class="helper">Looking up…</p>';
+  const me=run,x=await loadAddresses().then(i=>Addr.find(i,at)?.exact.find(a=>a.label===at)).catch(()=>null);
+  if(me!==run)return;
+  if(x){pick(x);return}
+ }
+ go();
+}
+addEventListener('hashchange',openLink);
 $('rad').addEventListener('change',()=>{if(spot)look(...spot)});
 map.on('click',e=>{$('matches').innerHTML='';say('');look(e.latlng.lat,e.latlng.lng,'',true)});
+openLink();
 }
 </script>
 </body>

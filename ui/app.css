@@ -42,6 +42,13 @@ h1 img{display:block;flex:none}
 /* the sheet's handle and summary are for phones */
 #tally,#pull{display:none}
 #place{margin:var(--sp-2) 0 0;font:400 1.25rem/1.4 var(--display);letter-spacing:0}
+/* the place and its share button; the button's text gives way to the icon on phones */
+.head:has(#share:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 var(--sp-3)}
+.share{appearance:none;display:inline-flex;align-items:center;gap:var(--sp-2);min-height:1.75rem;margin:var(--sp-2) 0 0;padding:0;border:0;border-radius:var(--round);background:none;font:inherit;letter-spacing:inherit;color:var(--cds-link-primary);cursor:pointer}
+.share span{text-decoration:underline;text-decoration-color:var(--tomato);text-underline-offset:.2em}
+.share.done span{text-decoration:none}
+.share:hover{color:var(--cds-link-primary-hover)}
+.share:focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
 #empty{padding:var(--sp-5) 0;color:var(--cds-text-secondary)}
 #empty p{margin:0 0 var(--sp-3)}
 #empty .ask{margin:0 0 var(--sp-3);font:400 1.25rem/1.3 var(--display);letter-spacing:0;color:var(--cds-text-primary)}
@@ -202,14 +209,19 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 
  .results{grid-area:2/1;position:absolute;z-index:2;inset:auto 0 0;height:var(--sheet);display:flex;flex-direction:column;overflow:hidden;padding:0;background:var(--cds-background);border-block-start:1px solid var(--cds-border-subtle);transition:height .2s cubic-bezier(.2,0,.38,.9)}
  .dragging .results{transition:none}
- .head{flex:none;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--sp-3);padding:var(--sp-4) var(--sp-4) var(--sp-3);cursor:pointer;touch-action:none;user-select:none}
+ .head,.head:has(#share:not([hidden])){flex:none;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 var(--sp-3);padding:var(--sp-4) var(--sp-4) var(--sp-3);cursor:pointer;touch-action:none;user-select:none}
  .head::before{content:"";position:absolute;inset:.375rem calc(50% - 1rem) auto;height:.25rem;border-radius:.125rem;background:var(--cds-border-strong)}
  #place{grid-column:1;margin:0}
  #place:empty{display:none}
  #place:empty+#tally{grid-row:1/span 2}
  #tally{grid-column:1;display:flex;flex-wrap:wrap;gap:0 var(--sp-4);margin:0;color:var(--cds-text-secondary)}
  #tally span{display:inline-flex;align-items:center;gap:var(--sp-2)}
- #pull{grid-area:1/2/span 2;display:grid;place-items:center;width:2.75rem;height:2.75rem;margin-inline-end:calc(-1*var(--sp-3));padding:0;border:0;border-radius:var(--round);background:none;color:var(--cds-icon-primary);cursor:pointer}
+ .share{grid-area:1/2/span 2;justify-content:center;min-width:2.75rem;min-height:2.75rem;margin:0;color:var(--cds-icon-primary)}
+ .share{position:relative}
+ .share:not(.done) span{display:none}
+ /* a tip beside the icon, so the sheet keeps its height */
+ .share span{position:absolute;inset-inline-end:100%;padding:var(--sp-3) var(--sp-4);white-space:nowrap;background:var(--cds-background-inverse);color:var(--cds-text-inverse);border-radius:var(--round);font-size:.75rem}
+ #pull{grid-area:1/3/span 2;display:grid;place-items:center;width:2.75rem;height:2.75rem;margin-inline-end:calc(-1*var(--sp-3));padding:0;border:0;border-radius:var(--round);background:none;color:var(--cds-icon-primary);cursor:pointer}
  #pull:focus-visible{outline:2px solid var(--cds-focus);outline-offset:-2px}
  #pull[aria-expanded=false] .chev{transform:rotate(180deg)}
  #detail{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--sp-4) var(--sp-5)}
