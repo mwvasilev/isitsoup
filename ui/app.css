@@ -136,8 +136,8 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 .labels{position:absolute;pointer-events:none}
 .compass{line-height:0;pointer-events:none}.compass svg{width:3.5rem;height:3.5rem}
 
-/* south point of the ring */
-.south{color:var(--ink);font:600 .6875rem/16px 'IBM Plex Sans',system-ui,sans-serif;text-align:center;background:#fff;border-radius:50%}
+/* south and west points of the ring */
+.bearing{color:var(--ink);font:600 .6875rem/16px 'IBM Plex Sans',system-ui,sans-serif;text-align:center;background:#fff;border-radius:50%}
 .back a{display:grid;place-items:center}
 
 /* facts behind a dot on the map */

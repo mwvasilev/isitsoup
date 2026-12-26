@@ -197,8 +197,9 @@ async function look(lat,lon,label,tapped){
  if(tapped&&house)houseMark=L.marker([house[0],house[1]],{icon:houseIcon('away'),alt:`Back to ${nameOf(house)}`}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
  circle=L.circle([lat,lon],{radius:R,color:'#14203a',weight:2,fill:false,dashArray:'4 4'});
- // the ring carries an S at its south point, so the sunny side is easy to read
- circle=L.layerGroup([circle,L.marker([lat-R/111320,lon],{icon:L.divIcon({className:'south',html:'S',iconSize:[16,16]}),interactive:false,keyboard:false,alt:'South'})]).addTo(map);
+ // the ring carries an S and a W at its south and west points, so the sunny sides are easy to read
+ const point=(a,o,t)=>L.marker([a,o],{icon:L.divIcon({className:'bearing',html:t[0],iconSize:[16,16]}),interactive:false,keyboard:false,alt:t});
+ circle=L.layerGroup([circle,point(lat-R/111320,lon,'South'),point(lat,lon-R/(111320*Math.cos(lat*Math.PI/180)),'West')]).addTo(map);
  // the logo's house marks a house; a tapped spot is a plain dot
  marker=(tapped?L.circleMarker([lat,lon],{pane:'dots',radius:7,color:'#14203a',weight:3,fillColor:'#ffc94a',fillOpacity:1,interactive:false}):L.marker([lat,lon],{icon:houseIcon(''),interactive:false,keyboard:false,alt:'The house'})).addTo(map);
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
