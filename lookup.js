@@ -110,7 +110,7 @@ async function main(args){
  if(!query)fail(2,'No address or coordinates given.',{usage:USAGE});
  if(![25,50,100].includes(radius))fail(2,'--radius must be 25, 50 or 100.');
 
- let lat,lon,matched=null;
+ let lat,lon,matched=null,unsure=false;
  const p=Addr.point(query);
  if(p)[lat,lon]=p;
  else{
@@ -119,7 +119,7 @@ async function main(args){
   const list=h=>h.map(x=>({address:x.label,lat:+x.lat.toFixed(6),lon:+x.lon.toFixed(6)}));
   if(r.exact.length>1)fail(2,'More than one address matches. Run again with one of the candidates, including its municipality or coordinates.',{query,candidates:list(r.exact)});
   if(!r.exact.length)fail(2,r.near.length?'That house number is not in the address list. The candidates are the closest numbers on that street; they are different properties.':'No match in the mapped area. Check the spelling, or give coordinates.',{query,candidates:list(r.near)});
-  ({lat,lon,label:matched}=r.exact[0]);
+  ({lat,lon,label:matched,unsure}=r.exact[0]);
  }
  if(lat<AREA.south||lat>AREA.north||lon<AREA.west||lon>AREA.east)fail(2,'That point is outside Greater Victoria, which is all this lookup covers.',{query,lat,lon});
 
@@ -128,14 +128,14 @@ async function main(args){
  const take=(name)=>{sections[name]=out.splice(0)};
  await Hazards.quake(json('data/layers.json'),pixels,lat,lon,radius,row);take('earthquake');
  Hazards.water(json('data/zones.json'),muni,lat,lon,radius,row);take('water');
- await Area.rows(lat,lon,row,about);take('neighbourhood');
- await Lots.rows({removeLayer(){}},lat,lon,row,()=>false);take('property');
+ await Area.rows(lat,lon,row,about,unsure);take('neighbourhood');
+ await Lots.rows({removeLayer(){}},lat,lon,row,()=>false,unsure);take('property');
 
  const all=Object.values(sections).flat();
  process.stdout.write(JSON.stringify({
   ok:true,
   query,
-  location:{matched_address:matched,lat:+lat.toFixed(6),lon:+lon.toFixed(6),municipality:muni||null},
+  location:{matched_address:matched,lat:+lat.toFixed(6),lon:+lon.toFixed(6),municipality:muni||null,lot_confirmed:matched?!unsure:null},
   radius_m:radius,
   data_snapshot:json('lots/index.json').date,
   disclaimer:'Screening aid from public regional maps, not a site assessment. Maps are traced or simplified and can be wrong or out of date. Confirm anything that matters with an engineer, insurer or the municipality.',

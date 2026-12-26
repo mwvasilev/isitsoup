@@ -49,7 +49,7 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Growth areas, height limits | City of Victoria Zoning Bylaw 2018 and zoning map; District of Saanich growth and transit-oriented areas |
 | Hospitals, fire, police, ambulance | DataBC (First Responders, Hospitals in BC) and municipal data |
 | Streets | (c) OpenStreetMap contributors (ODbL), via Overture Maps |
-| Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product. Points that fell on the wrong lot in Oak Bay and Esquimalt were moved using the house numbers on Oak Bay's zoning map and Esquimalt's address layer |
+| Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product. Placed on lots using City of Victoria, District of Saanich and Township of Esquimalt address points and the house numbers on Oak Bay's zoning map. Contains information licenced under the Open Government Licence – District of Saanich. Addresses without a match are marked as not confirmed |
 
 Data snapshot: December 2026. Lots, permits and addresses do not update on their own.
 

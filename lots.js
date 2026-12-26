@@ -65,9 +65,11 @@ window.Lots={
   return l.filter(l=>!inside(l,lat,lon)&&dist(l,lat,lon)<=R);
  },
  async muni(lat,lon){const r=await find(lat,lon);return r.lot?r.lot[1]:''},
- // result rows for the lot at a point; draws its outline if this lookup is still current
- async rows(map,lat,lon,row,current){
-  this.clearOutline(map);const r=await find(lat,lon);
+ // result rows for the lot at a point, or a request to pick the lot when unsure (an address no municipal record ties to a lot); draws its outline if this lookup is still current
+ async rows(map,lat,lon,row,current,unsure){
+  this.clearOutline(map);
+  if(unsure)return '<h2>Property</h2>'+[['size','Lot size'],['zone','Zoning'],['permits','Permits']].map(([id,label])=>row(id,label,'Lot not confirmed','none',['No municipal record here confirms which lot this address is on, and the map pin may be on a neighbour\'s.','Tap the right lot on the map to see its details.'])).join('');
+  const r=await find(lat,lon);
   if(r.lot&&current()){this.clearOutline(map);outline=L.polygon(r.lot.ll,{pane:'lot',color:'#161616',weight:3,fill:false,interactive:false}).addTo(map)}
   return rows(r,row);
  },

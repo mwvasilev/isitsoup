@@ -76,7 +76,7 @@ const status=p=>`<span class="stage"><i style="background:${STAGE[p[6]][0]}"></i
 let homes;
 const loadHomes=()=>homes||(homes=fetch('data/homes.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h}).catch(e=>{homes=null;throw e}));
 
-async function rows(lat,lon,row,lot){
+async function rows(lat,lon,row,lot,unsure){
  const [d,hm,around,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
  // traffic: the nearest road of each class, worst effect first
  const rd=near(d.roads,r=>lineDist(r[2],lat,lon)),big=rd.find(r=>r[1][0]>=2),any=rd[0];
@@ -123,11 +123,12 @@ async function rows(lat,lon,row,lot){
  const shownZ=[...mine,...zs.filter(z=>z[0])].slice(0,4);
  const txt=k==='v'?'Up to 6 storeys':k==='t'?'Transit area, up to 10 storeys':k==='s'?'Growth area':vic?/^GRD-1/.test(zone)?'Up to 4 storeys':'See zoning':saan?'Outside growth areas':tallest?`Up to ${limit(tallest[1])}`:zs.length?'See zoning':'No data here';
  h+=row('allowed','Allowed nearby',txt,k?'warn':cov?vic&&!/^GRD-1/.test(zone)?'none':'ok':tallest?tallest[1][3][1]>11?'warn':'ok':'none',[
+  unsure&&txt!=='No data here'?'The lot for this address is not confirmed. This is for the lot under the pin, which may be a neighbour\'s.':'',
   k==='v'?`${on?'This lot is':'Lots within 60 m are'} in a City priority growth area. The zoning bylaw allows apartments up to 6 storeys there on large enough lots, and up to 4 storeys on other general residential lots.`:
   k==='t'?`${on?'This lot is':'Lots within 60 m are'} within 400 m of ${esc(gx[1][1])}. Provincial rules let taller buildings go closest to the exchange, so check the exact tier.`:
   k==='s'?`${on?'This lot is':'Lots within 60 m are'} in Saanich's ${esc(gx[1][1]||'primary')} growth area, where more height and density are planned.`:
   vic&&/^GRD-1/.test(zone)?'General residential zoning allows buildings of 3 or more homes up to 4 storeys.':vic?`This lot is zoned ${esc(zone||'unknown')}, so read the bylaw for its height limit.`:saan?'Small multi-unit housing may still be allowed. Check with Saanich.':zs.length?'':`No height data was found for ${esc(muni||'this area')}. Ask the municipality what can be built next door.`,
-  shownZ.length?list(shownZ.map(([m,z])=>[esc(z[0]),m?far(m):'this lot',esc(z[4])])):'',
+  shownZ.length?list(shownZ.map(([m,z])=>[esc(z[0]),m?far(m):unsure?'at the pin':'this lot',esc(z[4])])):'',
   zs.length>shownZ.length?`${zs.length-shownZ.length} more zones within 60 m.`:'',
   muni==='Esquimalt'&&zs.length?note('Esquimalt measures a sloped roof to its midpoint, so the peak can be higher. Council asked in July 2026 for changes to the 3 and 4 home rules.'):'',
   note('What is allowed is not what will be built. Confirm with the municipality.')],'dev');
