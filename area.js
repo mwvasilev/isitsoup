@@ -20,7 +20,7 @@ const HOME=[null,
  ['#3e1a00','Apartments, 5+ storeys','Taller apartment or condo buildings.']];
 const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3800','Coffee','Coffee shops, from business listings, so some may have closed.'],rest:['#d02670','Restaurant','Restaurants, bakeries, delis and fast food, from business listings, so some may have closed.'],pub:['#007d79','Pub or bar','Pubs and bars, from business listings, so some may have closed.'],school:['#8a3ffc','School','Kindergarten to grade 12, public and independent. The closest school is not always the catchment school.'],rec:['#6f6f6f','Rec centre','Recreation and community centres, pools and arenas.'],pool:['#33b1ff','Pool','Public indoor pools, most of them inside rec centres. A hollow dot is closed or not open yet.'],lib:['#ff832b','Library','Public library branches.'],beach:['#b28600','Beach','Named and unnamed beaches with a public map listing.'],park:['#198038','Park','Parks and playing fields.']};
 // index: class in data/bike.json
-const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane','A painted line only. Known only for the City of Victoria.'],['#b28600','Shared street','A quieter street signed for bikes and cars together. Known only for the City of Victoria.']];
+const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane or shoulder','A painted line only. Outside the City of Victoria this can be just a road shoulder.'],['#b28600','Shared street','A quieter street signed for bikes and cars together.']];
 const TALL='#161616';
 const SVC={h:['#c62828','Hospital emergency'],f:['#e8590c','Fire hall'],p:['#1c5fb8','Police station'],a:['#c2255c','Ambulance station']};
 let data;
@@ -192,7 +192,7 @@ async function layers(opacity){
   homes:homesLayer(hm,d,opacity),
   amen:parts({park:am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
    ...Object.fromEntries(['rest','cafe','pub','beach','rec','lib','pool','school','groc'].map(k=>[k,k==='pool'?[...place(k),...shut]:place(k)]))}),
-  bike:parts(Object.fromEntries([3,2,1,0].map(c=>['b'+c,bk.lines.filter(l=>l[0]===c).map(l=>L.polyline(l[2],{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false}))]))),
+  bike:parts(Object.fromEntries([3,2,1,0].map(c=>['b'+c,[L.polyline(bk.lines.filter(l=>l[0]===c).map(l=>l[2]),{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false})]]))),
   school:catchments(sc,dot,opacity),
   svc:parts({route:d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...Object.fromEntries(Object.keys(SVC).map(k=>[k,d.fac.filter(f=>f[2]===k).map(f=>dot(f[0],f[1],SVC[k][0],`<b>${esc(f[3])}</b><br>${SVC[k][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))]))})
  };
@@ -202,7 +202,7 @@ const LEGEND={
  dev:[...[1,2,3,0].map(i=>key(STAGE[i][0],STAGE[i][1],1,STAGE[i][2],'s'+i)),key(BUILD,'Small build',1,'A new house, garden suite, small multiplex, lot split, demolition or major addition. Victoria, Saanich, Oak Bay and part of Esquimalt only.','small'),key(GROW,'Growth area',0,'Municipal plans or provincial rules allow taller buildings here. Nothing may be proposed yet.','grow')],
  homes:[...HOME.filter(Boolean).map(t=>key(t[0],t[1],0,t[2])),key(TALL,'Tall building outline',0,'Any building of 5 or more storeys, including offices and hotels. The data has gaps.')],
  amen:Object.entries(AMEN).map(([k,a])=>key(a[0],a[1],k!=='park',a[2],k)),
- bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria, only trails and separated paths are shown.</span>'],
+ bike:[...BIKE.map((b,i)=>key(b[0],b[1],0,b[2],'b'+i)),'<span>Outside the City of Victoria: Used with permission from the Capital Regional District.</span>'],
  school:[...Object.entries(SCHOOL).map(([k,[c,t,tip]])=>key(c,t,0,tip,k)),'<span>Greater Victoria School District only.</span>'],
  svc:[...Object.entries(SVC).map(([k,[c,t]])=>key(c,t,1,'',k)),key(SVC.p[0],'City emergency route',0,'','route')]
 };
