@@ -55,7 +55,6 @@ const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],slope:[GM],tsunami:[CR
  traffic:[VIC,SAAN,OSM],homes:[VIC,src('Statistics Canada address counts'),PARCEL,OVERTURE],props:[MUNI],builds:[MUNI],
  allowed:[src('City of Victoria Zoning Bylaw 2018','https://www.victoria.ca/media/file/zoning-bylaw-2018'),SAAN],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),VIC],sirens:[src('DataBC (hospitals, first responders)'),VIC],
- support:[src('Island Health, BC Housing, 211 BC, news reports and operators\' pages')],
  size:[PARCEL],zone:[VIC,SAAN],permits:[VIC]};
 const out=[];
 function row(id,label,value,tone,body){
