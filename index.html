@@ -165,15 +165,15 @@ const loadZones=()=>zones||(zones=fetch('data/zones.json').then(r=>{if(!r.ok)thr
 loadZones().then(z=>{for(const k in ZCOL)overlays[k]=L.layerGroup(z[k].map(p=>L.polygon(p,{pane:'hazard',color:ZCOL[k],weight:1,fillOpacity:+$('op').value,interactive:false})));show()}).catch(()=>{});
 Area.layers(+$('op').value).then(a=>{Object.assign(overlays,a);show()}).catch(()=>say('The neighbourhood layers did not load. Reload to try again.'));
 Lots.attach(map);
-const Compass=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','compass');d.setAttribute('role','img');d.setAttribute('aria-label','Compass: north is up, south is down, east is right, west is left');
- d.innerHTML='<svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="#fff" fill-opacity=".92" stroke="#14203a"/><path d="M40 16 L47 40 L33 40 Z" fill="#ff5a36"/><path d="M40 64 L33 40 L47 40 Z" fill="#8a9097"/><g font-family="IBM Plex Sans,system-ui,sans-serif" font-size="13" font-weight="700" fill="#14203a" text-anchor="middle"><text x="40" y="14">N</text><text x="40" y="75">S</text><text x="70" y="45">E</text><text x="10" y="45">W</text></g></svg>';return d}});
-new Compass({position:'topright'}).addTo(map);
 // a way back to the house, shown once it is out of the middle of the view or a tap has replaced it
 const Back=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar back');d.hidden=true;d.innerHTML='<a href="#" role="button" title="Back to the house" aria-label="Back to the house"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-home"/></svg></a>';
  L.DomEvent.disableClickPropagation(d);L.DomEvent.on(d.firstChild,'click',e=>{L.DomEvent.preventDefault(e);if(spot?.[3]&&house)goHouse();else if(spot)map.setView([spot[0],spot[1]],Math.max(map.getZoom(),16))});
  return this.box=d},update(){this.box.hidden=!spot||!(spot[3]&&house)&&map.getBounds().pad(-.25).contains([spot[0],spot[1]])}});
 const back=new Back({position:'topleft'}).addTo(map);
 map.on('move',()=>back.update());
+// zoomed out, the ring is too small for its compass letters, which would cover the house
+function letters(){if(!spot)return;const px=+$('rad').value/(156543*Math.cos(spot[0]*Math.PI/180)/2**map.getZoom());$('map').classList.toggle('far',px<24)}
+map.on('zoomend',letters);
 Basemap.load(map,'base/streets.json').then(x=>{base=x;x.ground.addTo(map);show()}).catch(()=>say('The street map did not load. Reload to try again.'));
 $('op').addEventListener('input',e=>{for(const g of Object.values(overlays))g.strength?g.strength(+e.target.value):g.eachLayer(x=>{const v=+e.target.value,o=x.options;if(o.fixed)return;x.setOpacity?x.setOpacity(v):x.setStyle(o.stroked?{opacity:v}:{fillOpacity:o.half?v/2:v})})});
 // pixel access
@@ -197,15 +197,16 @@ async function look(lat,lon,label,tapped){
  if(tapped&&house)houseMark=L.marker([house[0],house[1]],{icon:houseIcon('away'),alt:`Back to ${nameOf(house)}`}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
  if(marker)map.removeLayer(marker),map.removeLayer(circle);
  circle=L.circle([lat,lon],{radius:R,color:'#14203a',weight:2,fill:false,dashArray:'4 4'});
- // the ring carries an S and a W at its south and west points, so the sunny sides are easy to read
+ // the ring doubles as a compass
  const point=(a,o,t)=>L.marker([a,o],{icon:L.divIcon({className:'bearing',html:t[0],iconSize:[16,16]}),interactive:false,keyboard:false,alt:t});
- circle=L.layerGroup([circle,point(lat-R/111320,lon,'South'),point(lat,lon-R/(111320*Math.cos(lat*Math.PI/180)),'West')]).addTo(map);
+ const up=R/111320,over=up/Math.cos(lat*Math.PI/180);
+ circle=L.layerGroup([circle,point(lat+up,lon,'North'),point(lat,lon+over,'East'),point(lat-up,lon,'South'),point(lat,lon-over,'West')]).addTo(map);
  // the logo's house marks a house; a tapped spot is a plain dot
  marker=(tapped?L.circleMarker([lat,lon],{pane:'dots',radius:7,color:'#14203a',weight:3,fillColor:'#ffc94a',fillOpacity:1,interactive:false}):L.marker([lat,lon],{icon:houseIcon(''),interactive:false,keyboard:false,alt:'The house'})).addTo(map);
  if(map.getZoom()<15)map.setView([lat,lon],16);else map.panTo([lat,lon]);
  $('place').textContent=label||`Pin at ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
  if(tapped&&house){const b=document.createElement('button');b.type='button';b.className='return';b.textContent=`Back to ${nameOf(house)}`;b.addEventListener('click',goHouse);$('place').append(b)}
- back.update();
+ back.update();letters();
  $('empty').hidden=true;
  const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{if(me===run)$(id).innerHTML=`<p class="helper">${what} did not load. Look the address up again.</p>`});
  for(const id of ['quake','water','area','lot'])$(id).innerHTML='';
