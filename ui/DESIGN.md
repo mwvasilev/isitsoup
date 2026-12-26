@@ -33,6 +33,9 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 10. **Order shows in the colour.** Where categories have an order, such as how close a project is to being built, go from light to dark.
 11. **Map controls stay beside the map:** the layer switch above it, legend and strength below it.
 12. **One laptop screen.** At 1440 × 860 only the results column may scroll. Rows are 30px, or 44px on phones.
+13. **One phone screen, and the page never scrolls.** From the top: search, one sideways strip of layers, the map, its legend and strength,
+   then the results in a sheet. The sheet has three stops: closed (address and a count of what needs attention), half (shared with the map)
+   and full. "Show on map" closes it. A new control must not take height from the map.
 
 ## Voice
 Soup jokes belong in the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once, in the header.
@@ -41,4 +44,4 @@ Soup jokes belong in the welcome panel only. Results stay plain, because people 
 Add a radio to the `.switch` in the matching `.layers` group, a legend entry, and result lines through `row()`. No new CSS should be needed.
 
 ## Check before publishing
-Light and dark, 1440 × 860, 1000 × 860 and 390 wide: no sideways scroll, visible keyboard focus, no console errors.
+Light and dark, 1440 × 860, 1000 × 860, 390 × 670 and 375 × 550 (a phone with its browser bars showing), and 740 × 360 on its side: no sideways scroll, visible keyboard focus, no console errors.
