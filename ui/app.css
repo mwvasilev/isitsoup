@@ -219,8 +219,8 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  .share{grid-area:1/2/span 2;justify-content:center;min-width:2.75rem;min-height:2.75rem;margin:0;color:var(--cds-icon-primary)}
  .share{position:relative}
  .share:not(.done) span{display:none}
- /* over the end of the address, so the sheet keeps its height */
- .share span{position:absolute;inset:-.25rem 100% -.25rem auto;display:flex;align-items:center;padding:0 var(--sp-3);white-space:nowrap;background:var(--cds-background)}
+ /* a tip beside the icon, so the sheet keeps its height */
+ .share span{position:absolute;inset-inline-end:100%;padding:var(--sp-3) var(--sp-4);white-space:nowrap;background:var(--cds-background-inverse);color:var(--cds-text-inverse);border-radius:var(--round);font-size:.75rem}
  #pull{grid-area:1/3/span 2;display:grid;place-items:center;width:2.75rem;height:2.75rem;margin-inline-end:calc(-1*var(--sp-3));padding:0;border:0;border-radius:var(--round);background:none;color:var(--cds-icon-primary);cursor:pointer}
  #pull:focus-visible{outline:2px solid var(--cds-focus);outline-offset:-2px}
  #pull[aria-expanded=false] .chev{transform:rotate(180deg)}
