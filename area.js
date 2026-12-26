@@ -22,7 +22,7 @@ const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3
 // index: class in data/bike.json
 const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane','A painted line only. Known only for the City of Victoria.'],['#b28600','Shared street','A quieter street signed for bikes and cars together. Known only for the City of Victoria.']];
 const TALL='#161616';
-const SVC={h:['#c62828','Hospital emergency'],f:['#e8590c','Fire hall'],p:['#1c5fb8','Police station'],a:['#c2255c','Ambulance station'],s:['#6a4c93','Shelter or supportive housing'],c:['#2b7a78','Harm reduction service']};
+const SVC={h:['#c62828','Hospital emergency'],f:['#e8590c','Fire hall'],p:['#1c5fb8','Police station'],a:['#c2255c','Ambulance station']};
 let data;
 const load=()=>data||(data=fetch('data/area.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
  for(const r of d.roads)r[2]=dec(r[2]);for(const e of d.em)e[1]=dec(e[1]);for(const t of d.tall)t[1]=dec(t[1]);for(const g of d.grow)g[2]=g[2].map(dec);return d}).catch(e=>{data=null;throw e}));
@@ -116,17 +116,13 @@ async function rows(lat,lon,row,lot){
  h+=row('amen','Amenities',`Supermarket, ${far(superm[0])}`,superm[0]<=1000?'ok':'',[
   list([...[superm,small].filter(Boolean).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Groceries')]),...spot.cafe.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Coffee']),...spot.rest.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Restaurant')]),...spot.pub.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Pub')]),...spot.school.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),`School: ${esc(a[4].toLowerCase())}`]),[esc(pk[0][1][0]||'Unnamed park'),far(pk[0][0]),`Park, ${pk[0][1][1]} ha`],...spot.rec.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),pooled(am,a)?'Rec centre with indoor pool':'Rec centre']),...spot.pool.slice(0,pooled(am,spot.rec[0][1])?0:1).map(([m,a])=>[esc(a[3]),far(m),'Indoor pool']),...spot.lib.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Library']),...spot.beach.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Beach']),[esc(bk.names[safe[1][1]]||(safe[1][0]?'Separated bike lane':'Bike trail or path')),far(safe[0]),`Bike route: ${BIKE[safe[1][0]][1].toLowerCase()}`]]),
   note('Straight-line distances. Shops, restaurants and pubs come from business listings and may be out of date. The closest school is not always the catchment school.')],'amen');
- // sirens and support services
- const fc=near(d.fac,f=>flat(lat,lon,f[0],f[1])),si=fc.filter(f=>'hfpa'.includes(f[1][2])),su=fc.filter(f=>'sc'.includes(f[1][2])),er=near(d.em,e=>lineDist(e[1],lat,lon))[0];
+ // sirens
+ const si=near(d.fac,f=>flat(lat,lon,f[0],f[1])),er=near(d.em,e=>lineDist(e[1],lat,lon))[0];
  const onRoute=vic&&er&&er[0]<=60;
  h+=row('sirens','Sirens',`${esc(si[0][1][3].replace(/^(Ambulance station),.*/,'$1'))}, ${far(si[0][0])}`,si[0][0]<=250||onRoute&&er[1][0]===1?'warn':'ok',[
   list(si.slice(0,3).map(f=>[esc(f[1][3]),far(f[0])])),
   onRoute?`A City ${er[1][0]===1?'primary':'secondary'} emergency response route runs ${far(er[0])} away.`:vic?'No City emergency response route within 60 m.':'Emergency routes are only included for the City of Victoria.',
   note('Hospital emergency departments, fire halls, police and ambulance stations.')],'svc');
- const s300=su.filter(s=>s[0]<=300);
- h+=row('support','Support',s300.length?`${s300.length} within 300 m`:`Nearest ${far(su[0][0])}`,s300.length?'warn':'ok',[
-  list(su.slice(0,Math.min(6,Math.max(1,s300.length))).map(f=>[esc(f[1][3]),far(f[0]),SVC[f[1][2]][1]])),
-  note('Shelters, supportive housing and harm reduction services with a published address. The list is not complete.')],'svc');
  return h;
 }
 // Multi-home lots at every zoom; houses are added from the lot files once the map is close enough to read them.
