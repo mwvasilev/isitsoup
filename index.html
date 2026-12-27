@@ -66,7 +66,8 @@
 <span id="origwrap" class="cds--checkbox-wrapper"><input type="checkbox" class="cds--checkbox" id="orig"><label class="cds--checkbox-label" for="orig"><span class="cds--checkbox-label-text" id="origname"></span></label></span>
 </div>
 </section>
-<section class="results" aria-live="polite">
+<section class="results" aria-label="Results">
+<p id="heard" class="cds--visually-hidden" role="status"></p>
 <div class="head"><div id="place"></div><p id="tally">Look up an address or tap the map</p><button type="button" id="share" class="share" title="Share a link to this place" hidden><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-share"/></svg><span role="status">Share</span></button><button type="button" id="pull" aria-expanded="false" aria-controls="detail" aria-label="Show results"><svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></button></div>
 <div id="detail">
 <div id="empty"><p class="ask">What's this house stewing in?</p>
@@ -96,7 +97,6 @@
 <script>
 {
 const {MON,SOFT}=Hazards;
-const SWM={1:'rgb(38,114,0)',2:'rgb(150,205,120)',3:'rgb(245,235,120)',4:'rgb(255,170,60)',5:'rgb(230,60,60)'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // spot: what the results are about, [lat,lon,label,tapped on the map,lot not confirmed]. house: the last place looked up by name, to return to after a tap.
@@ -111,15 +111,23 @@ function saveSeen(a){
  try{seen.length?localStorage.setItem(SEEN,JSON.stringify(seen)):localStorage.removeItem(SEEN)}catch{}
 }
 const key=(c,t,tip)=>Area.key(c,t,0,tip);
+// Colours of the traced maps match data/layers.json. They run from teal to dark red so they also read with red-green colour blindness.
+// The published maps have their own colours, so they get their own legend.
+const soilKey=cols=>Object.entries(MON).map(([k,v],i)=>key('rgb('+cols[i]+')',v[0]+' '+v[1],`Expect ${SOFT[k]} amplification of shaking.`));
+const shakeKey=cols=>['Low','Low to moderate','Low to high','Moderate','Moderate to high','High'].map((t,i)=>key('rgb('+cols[i]+')',t)).concat(key('rgb(104,79,139)','Purple tint: liquefaction','Wet, loose soil that can act like a liquid in strong shaking.'));
 const LEGEND={
- monahan:Object.entries(MON).map(([k,v])=>key(SWM[k],v[0]+' '+v[1],`Expect ${SOFT[k]} amplification of shaking.`)),
- city:[['38,114,0','B rock'],['95,160,60','B-C'],['150,205,120','C very dense soil'],['245,235,120','C-D'],['255,170,60','D-E'],['230,60,60','E soft soil']].map(([c,t])=>key('rgb('+c+')',t)),
+ monahan:soilKey(['40,140,135','135,198,168','250,226,110','236,128,45','140,12,45']),
+ city:[['40,140,135','B rock'],['88,170,152','B-C'],['135,198,168','C very dense soil'],['250,226,110','C-D'],['236,128,45','D-E'],['140,12,45','E soft soil']].map(([c,t])=>key('rgb('+c+')',t)),
  slope:[['235,190,0','Moderate'],['196,20,40','High'],['230,120,40','Low to high (little data)']].map(([c,t])=>key('rgb('+c+')',t)),
  tsunami:[key('rgb(123,31,162)','Tsunami planning zone')],
  sea:[['44,30,110','Floods today'],['136,60,150','At 0.5 m of rise'],['221,90,140','At 1 m'],['250,170,140','At 2 m']].map(([c,t],i)=>key('rgb('+c+')',t,['A 1-in-200-year storm tide would reach here now.','The regional study roughly expects this by 2055.','The regional study roughly expects this by 2115.','The regional study roughly expects this by 2225.'][i]+' Waves not included.')),
  flood:[key('rgb(21,101,192)','Mapped flood plain')],
  ...Area.LEGEND,
- gm:[['180,180,180','Low'],['215,245,165','Low to moderate'],['255,190,120','Low to high'],['250,240,40','Moderate'],['255,120,120','Moderate to high'],['225,20,20','High'],['104,79,139','Purple tint: liquefaction','Wet, loose soil that can act like a liquid in strong shaking.']].map(([c,t,tip])=>key('rgb('+c+')',t,tip)),
+ gm:shakeKey(['104,186,172','200,228,190','250,226,110','240,150,50','205,60,45','95,8,50']),
+};
+const ORIGKEY={
+ monahan:soilKey(['38,114,0','150,205,120','245,235,120','255,170,60','230,60,60']),
+ gm:shakeKey(['180,180,180','215,245,165','255,190,120','250,240,40','255,120,120','225,20,20']),
 };
 // the published map each traced layer came from
 const ORIG={monahan:['monahan','Show the published map'],gm:['gm','Show the published 2000 map'],slope:['gm','Show the published 2000 map (landslide hazard is dotted)']};
@@ -142,7 +150,7 @@ function show(){
  measure();
  $('origwrap').hidden=!o;if(o)$('origname').textContent=o[1];
  $('opwrap').hidden=orig;
- $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':LEGEND[k].join('');
+ $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':(orig&&ORIGKEY[k]||LEGEND[k]).join('');
  const about=SOILS.find(s=>s[0]===k);
  if(about&&!orig)$('legend').insertAdjacentHTML('beforeend',`<span>${about[2]}</span>`);
  if(about&&vicSeen)$('legend').insertAdjacentHTML('afterbegin',`<span class="switch" role="radiogroup" aria-label="Soil map">${SOILS.map(([v,t])=>`<label><input type="radio" name="soil" value="${v}"${v===k?' checked':''}>${t}</label>`).join('')}</span>`);
@@ -161,31 +169,40 @@ $('layers').addEventListener('change',()=>{$('orig').checked=false;show();reveal
 // on a phone the layer switches are one sideways strip, so bring the chosen one into it
 function reveal(){const s=$('layers'),b=document.querySelector('[name=layer]:checked').parentNode.getBoundingClientRect(),o=s.getBoundingClientRect();s.scrollBy({left:b.left+b.width/2-o.left-o.width/2,behavior:'smooth'})}
 // Phone only: results sit in a sheet under the map. peek shows its heading, half shares the screen with the map, full covers the map.
+const touch=()=>matchMedia('(pointer:coarse)').matches;
 const app=document.querySelector('.app'),head=document.querySelector('.head');
 function sheet(to){
  app.dataset.sheet=to;app.style.removeProperty('--sheet');
  $('pull').setAttribute('aria-expanded',to!=='peek');$('pull').setAttribute('aria-label',to==='peek'?'Show results':'Hide results');
 }
-new ResizeObserver(()=>app.style.setProperty('--peek',head.offsetHeight+'px')).observe(head);
+const room=()=>app.clientHeight-document.querySelector('.find').offsetHeight;
+// with very large text or a short screen, half would leave no room for results, so the button opens the sheet fully
+const opens=()=>room()*.55-head.offsetHeight<120?'full':'half';
+const fit=new ResizeObserver(()=>{app.style.setProperty('--peek',head.offsetHeight+'px');app.classList.toggle('tight',head.offsetHeight>room()*.3)});fit.observe(head);fit.observe(app);
 let drag=null,dragged=false;
 head.addEventListener('pointerdown',e=>{dragged=false;if(e.button||e.target.closest('.return,.share'))return;head.setPointerCapture(e.pointerId);const h=head.parentNode.offsetHeight;drag={y:e.clientY,h,now:h,last:e.clientY,t:e.timeStamp,v:0}});
 head.addEventListener('pointermove',e=>{
  if(!drag||!dragged&&Math.abs(e.clientY-drag.y)<6)return;
  if(!dragged){dragged=true;app.classList.add('dragging')}
- const max=app.clientHeight-document.querySelector('.find').offsetHeight;
+ const max=room();
  drag.v=(drag.last-e.clientY)/Math.max(1,e.timeStamp-drag.t);drag.last=e.clientY;drag.t=e.timeStamp;
  drag.now=Math.max(head.offsetHeight,Math.min(max,drag.h+drag.y-e.clientY));app.style.setProperty('--sheet',drag.now+'px');
 });
 function drop(e){
  if(!drag)return;const d=drag;if(e.timeStamp-d.t>60)d.v=0;drag=null;if(!dragged)return;app.classList.remove('dragging');
  // a flick carries on in its direction; otherwise settle at the nearest stop
- const max=app.clientHeight-document.querySelector('.find').offsetHeight,aim=d.now+d.v*200,stops=[['peek',head.offsetHeight],['half',max*.55],['full',max]];
+ const max=room(),aim=d.now+d.v*200,stops=[['peek',head.offsetHeight],['half',max*.55],['full',max]];
  sheet(stops.sort((a,b)=>Math.abs(a[1]-aim)-Math.abs(b[1]-aim))[0][0]);
 }
 head.addEventListener('pointerup',drop);head.addEventListener('pointercancel',drop);
-head.addEventListener('click',e=>{if(e.target.closest('.return,.share')||e.detail&&dragged)return;sheet(app.dataset.sheet==='peek'?'half':'peek')});
+head.addEventListener('click',e=>{if(e.target.closest('.return,.share')||e.detail&&dragged)return;sheet(app.dataset.sheet==='peek'?opens():'peek')});
+function told(){$('legend').querySelector('.told')?.classList.remove('told')}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.told'))told()});
 $('orig').addEventListener('change',show);
 $('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind],[data-all]'),g=overlays[layer()];if(!b||!g?.toggle)return;
+ // by touch, the first tap on a name explains it and the next one hides or shows it (e.detail is 0 for a key press)
+ if(b.dataset.kind&&e.detail&&touch()&&!b.classList.contains('told')){
+  told();b.classList.add('told');b.dataset.tip=b.dataset.tip.replace('Click to','Tap again to');$('heard').textContent=b.dataset.tip;return}
  for(const x of b.dataset.kind?[b]:$('legend').querySelectorAll('[data-kind]'))if(b.dataset.kind||g.shows(x.dataset.kind)!==!!b.dataset.all)g.toggle(x.dataset.kind);
  pressed()});
 const ready=Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('base/base.json').then(r=>r.json())]).then(([l,b])=>{
@@ -237,6 +254,7 @@ const nameOf=h=>h[2]?h[2].split(',')[0]:'the last place';
 function goHouse(){if(house){$('matches').innerHTML='';say('');look(...house)}}
 async function look(lat,lon,label,tapped,unsure){
  try{await ready}catch{return}
+ if(!tapped&&touch())$('q').blur(); // puts the phone's keyboard away
  const me=++run,R=+$('rad').value;spot=[lat,lon,label,tapped,unsure];if(!tapped)house=spot;
  if(houseMark){map.removeLayer(houseMark);houseMark=null}
  if(tapped&&house)houseMark=L.marker([house[0],house[1]],{icon:houseIcon('away'),alt:`Back to ${nameOf(house)}`}).bindTooltip(esc(`Back to ${nameOf(house)}`)).on('click',goHouse).addTo(map);
@@ -268,6 +286,8 @@ async function look(lat,lon,label,tapped,unsure){
 function tally(failed){
  const n=t=>document.querySelectorAll('#detail .row.t-'+t).length;
  $('tally').innerHTML=[['bad','high concern'],['warn','caution'],['none','no data']].filter(([t])=>n(t)).map(([t,w])=>`<span>${icon(t,'icon st-'+t)}${n(t)} ${w}</span>`).join('')+(failed?'<span>Some results did not load</span>':'')||'Nothing flagged';
+ // screen readers hear the place and the count, not every line
+ $('heard').textContent=`${$('place').firstChild.textContent}: ${[...$('tally').children].map(e=>e.textContent).join(', ')||'Nothing flagged'}`;
 }
 let addrIndex;
 function clearResult(){run++;spot=house=null;shared();if(links){map.removeLayer(links);links=null}if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;$('tally').textContent='Look up an address or tap the map';Lots.clearOutline(map);back.update()}
@@ -367,7 +387,14 @@ async function openLink(){
 }
 addEventListener('hashchange',openLink);
 $('rad').addEventListener('change',()=>{if(spot)look(...spot)});
-map.on('click',e=>{$('matches').innerHTML='';say('');look(e.latlng.lat,e.latlng.lng,'',true)});
+// a fingertip that just misses a dot still opens it, instead of moving the results to a new pin
+const REACH=20;
+function nearDot(e){
+ let best=null,d=REACH;
+ map.eachLayer(l=>{if(!(l instanceof L.CircleMarker)||!l.getPopup())return;const x=map.latLngToContainerPoint(l.getLatLng()).distanceTo(e.containerPoint);if(x<=d){d=x;best=l}});
+ return best;
+}
+map.on('click',e=>{const dot=touch()&&nearDot(e);if(dot){dot.openPopup();return}$('matches').innerHTML='';say('');look(e.latlng.lat,e.latlng.lng,'',true)});
 openLink();
 }
 </script>
