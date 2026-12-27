@@ -123,7 +123,9 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 #legend .switch label{min-height:1.5rem;padding:0 var(--sp-3)}
 .tip{position:relative;cursor:help;border-block-end:1px dotted var(--cds-border-strong)}
 .tip:focus-visible{outline:2px solid var(--cds-focus);outline-offset:2px}
-.tip:is(:hover,:focus)::after{content:attr(data-tip);position:absolute;z-index:5;inset-block-end:calc(100% + var(--sp-3));inset-inline-start:0;width:max-content;max-width:16rem;padding:var(--sp-3) var(--sp-4);background:var(--cds-background-inverse);color:var(--cds-text-inverse);border-radius:var(--round);font-size:.75rem;line-height:1.33333;text-align:start;pointer-events:none}
+.tip:is(:hover,:focus,.told)::after{content:attr(data-tip);position:absolute;z-index:5;inset-block-end:calc(100% + var(--sp-3));inset-inline-start:0;width:max-content;max-width:16rem;padding:var(--sp-3) var(--sp-4);background:var(--cds-background-inverse);color:var(--cds-text-inverse);border-radius:var(--round);font-size:.75rem;line-height:1.33333;text-align:start;pointer-events:none}
+/* by touch, the page adds .told on the first tap, so the explanation comes before the switch */
+@media(pointer:coarse){.tip.tog:not(.told,:focus-visible)::after{content:none!important}}
 .tog{appearance:none;margin:0;padding:0;border:0;border-block-end:1px dotted var(--cds-border-strong);background:none;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
 .tog:hover{color:var(--cds-text-primary)}
 .tog[aria-pressed=false]{color:var(--cds-text-placeholder)}
@@ -133,7 +135,7 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 .every button[aria-disabled=true]{color:var(--cds-text-disabled);cursor:default;text-decoration:none}
 .every button:focus-visible{outline:2px solid var(--cds-focus);outline-offset:2px}
 .tog[aria-pressed=false] .sw{background:none}
-.tip.tog:focus:not(:hover,:focus-visible)::after{content:none}
+.tip.tog:focus:not(:hover,:focus-visible,.told)::after{content:none}
 .items .tip{border:0;cursor:inherit}
 .sw{display:inline-block;width:.75rem;height:.75rem;margin-inline-end:var(--sp-2);vertical-align:-1px;background:var(--c);border:1px solid var(--cds-border-strong)}
 input[type=range]{appearance:none;width:6rem;height:1rem;margin:0;background:linear-gradient(var(--cds-border-subtle),var(--cds-border-subtle)) center/100% 2px no-repeat;cursor:pointer}
@@ -211,7 +213,10 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  .dragging .results{transition:none}
  .head,.head:has(#share:not([hidden])){flex:none;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 var(--sp-3);padding:var(--sp-4) var(--sp-4) var(--sp-3);cursor:pointer;touch-action:none;user-select:none}
  .head::before{content:"";position:absolute;inset:.375rem calc(50% - 1rem) auto;height:.25rem;border-radius:.125rem;background:var(--cds-border-strong)}
- #place{grid-column:1;margin:0}
+ #place{grid-column:1;margin:0;font-size:min(1.25rem,8vw)}
+ #tally span{white-space:nowrap}
+ /* a tall heading, from very large text or a short screen: the slider gives its row to the map */
+ .tight :is(#opwrap,#origwrap){display:none}
  #place:empty{display:none}
  #place:empty+#tally{grid-row:1/span 2}
  #tally{grid-column:1;display:flex;flex-wrap:wrap;gap:0 var(--sp-4);margin:0;color:var(--cds-text-secondary)}
@@ -229,6 +234,9 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  [data-sheet=peek] .return{display:none}
  [data-sheet=peek]:not(.dragging) #detail{visibility:hidden;transition:visibility 0s .2s}
  .row>summary,.about>summary,.by a{min-height:2.75rem}
+ /* very large text: the value goes under its label */
+ #detail{container-type:inline-size}
+ @container (max-width:15em){.row>summary{grid-template-columns:1rem minmax(0,1fr) 1rem;gap:0 var(--sp-3)}.row .v{grid-area:2/2}}
 }
 /* phone on its side: search on one line, and the slider gives its row to the map */
 @media(max-height:30rem){

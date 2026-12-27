@@ -30,14 +30,19 @@ Rebuild: `cd ui/build && npm install && npm run build`.
    In the body use `list()` for facts (name left, distance right, one quiet line below) and `note()` for caveats. No dense paragraphs.
 9. **Every legend entry explains itself.** Pass a tip to `key()` to show it on hover, focus or tap.
    Pass a kind too, and build the layer with `parts()`, so a click on the entry hides or shows that part. All and None are added for you.
+   By touch, the first tap explains and the second one hides or shows, so nobody hides part of the map by asking what it means.
 10. **Order shows in the colour.** Where categories have an order, such as how close a project is to being built, go from light to dark.
    When only part of the order matters to a buyer, change hue there: on Density, houses to townhouses are quiet sands and apartments are pink and violet.
    Draw areas solid enough at the default strength that the map matches its legend.
+   Soil and shaking run teal, yellow, orange, dark red, so good and bad ground stay apart with red-green colour blindness. Check new map colours
+   with a colour blindness simulator, at the default strength. The published maps keep their own colours and legend.
 11. **Map controls stay beside the map:** the layer switch above it, legend and strength below it.
 12. **One laptop screen.** At 1440 × 860 only the results column may scroll. Rows are 30px, or 44px on phones.
 13. **One phone screen, and the page never scrolls.** From the top: search, one sideways strip of layers, the map, its legend and strength,
    then the results in a sheet. The sheet has three stops: closed (address and a count of what needs attention), half (shared with the map)
    and full. "Show on map" closes it. A new control must not take height from the map.
+   The button opens it to half, or to full when text is so large or the screen so short that half would show no results.
+   By touch, a tap within 20px of a dot opens that dot.
 14. **Show things when they become useful.** Nothing about past searches appears until there are some, and then only on tapping the address box.
 15. **One button per question.** When two maps answer the same question, they share a layer button and a small switch at the start of the legend picks
    between them, as with the two soil maps. Name each by what it covers, say what it is in one line, and hide the switch where only one applies.
@@ -54,3 +59,4 @@ Add a radio to the `.switch` in the matching `.layers` group, a legend entry, an
 
 ## Check before publishing
 Light and dark, 1440 × 860, 1000 × 860, 390 × 670 and 375 × 550 (a phone with its browser bars showing), and 740 × 360 on its side: no sideways scroll, visible keyboard focus, no console errors.
+Also 390 × 670 with text at 200%: results can be opened without dragging. Screen readers hear only the place and the count (`#heard`).
