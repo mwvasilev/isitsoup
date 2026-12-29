@@ -14,4 +14,6 @@ Prints JSON. [llms.txt](llms.txt) describes the output and the rules for reporti
 - A new result line needs an entry in `SOURCES` in `lookup.js`. A new kind of thing the data does not cover, or
   now covers, goes in `NOT_CHECKED` there and in `llms.txt`.
 - Read [ui/DESIGN.md](ui/DESIGN.md) before changing the page.
+- Visits are counted with GoatCounter, which records the page path, `?query` and title. Never put an address in any of them;
+  shared places go after the `#`, which it does not record.
 - This repository is public. Do not use anyone's shortlist or home address in examples or tests.

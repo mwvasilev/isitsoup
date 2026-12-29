@@ -31,6 +31,7 @@ b{font-weight:600}
 #cover h3{margin:var(--sp-5) 0 var(--sp-2);font-size:.875rem;font-weight:600;line-height:1.42857}
 #cover p{margin:0;color:var(--cds-text-secondary)}
 #cover .cds--btn{margin-top:calc(1.5*var(--sp-5));padding-inline-end:var(--sp-5);border-radius:var(--round);font-weight:600}
+#cover .by{margin-top:var(--sp-5);padding:0}
 @media(min-width:52rem) and (min-height:44rem){
  #cover form{max-width:34rem}
  #cover :is(h3,p){font-size:1rem;line-height:1.5}
@@ -41,6 +42,7 @@ b{font-weight:600}
  #cover h2{margin-top:var(--sp-5);font-size:min(1.5rem,10vw)}
  #cover h3{margin-top:var(--sp-4)}
  #cover .cds--btn{margin-top:var(--sp-5)}
+ #cover .by{margin-top:var(--sp-2)}
 }
 
 /* search: Carbon search and button joined as one control */

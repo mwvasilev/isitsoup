@@ -56,7 +56,7 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 
 ## Voice
 Soup jokes belong in the cover page and the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once on screen: in the header, or on the cover page that hides it.
-The maker's name and links are one quiet line at the end of the results, with no picture or card.
+The maker's name and links are one quiet line at the end of the results and of the cover page, with no picture or card.
 
 ## Adding a map layer
 Add a radio to the `.switch` in the matching `.layers` group, a legend entry, and result lines through `row()`. No new CSS should be needed.
