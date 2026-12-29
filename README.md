@@ -2,7 +2,7 @@
 
 **Victoria house lookup.** Is the ground under that house solid, or soup?
 
-Live at [mwvasilev.github.io/isitsoup](https://mwvasilev.github.io/isitsoup/).
+Live at [isitsoup.com](https://isitsoup.com/).
 
 A static web page for Greater Victoria, BC. Type a street address to see mapped earthquake soil class,
 landslide hazard, tsunami and flood zones, sea level rise, lot steepness, busy roads, nearby development, sirens,
@@ -19,8 +19,8 @@ No build step. Serve this folder with any static host, or locally with `python3 
 ## Links to a place
 **Share** beside the address makes a link that opens that address, or a tapped spot's coordinates, on the map layer in view:
 
-    https://mwvasilev.github.io/isitsoup/#at=675+Belleville+St,+Victoria&layer=tsunami
-    https://mwvasilev.github.io/isitsoup/#at=48.419700,-123.370200
+    https://isitsoup.com/#at=675+Belleville+St,+Victoria&layer=tsunami
+    https://isitsoup.com/#at=48.419700,-123.370200
 
 `layer` is optional: `monahan` or `city` (soil), `gm` (shaking), `slope` (landslide), `tsunami`, `flood`, `sea`, `traffic`, `homes` (density),
 `dev`, `amen`, `school`, `bike` or `svc` (sirens).
