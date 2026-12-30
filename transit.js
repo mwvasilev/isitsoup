@@ -1,4 +1,4 @@
-// Transit for Vancouver, Burnaby and North Vancouver: how well served a spot is, the heat map of the same score, and the routes. Data: data/transit.json,
+// Transit for Vancouver, Burnaby, Richmond and North Vancouver: how well served a spot is, the heat map of the same score, and the routes. Data: data/transit.json,
 // made from TransLink's schedule. The result line and the heat map share score(), so they always agree.
 (function(){
 const KY=111320,LINE={'Expo Line':'#0033a0','Millennium Line':'#e6b800','Canada Line':'#007c9f'},RAPID='#00843d',FREQ='#4d5358',SOON='#161616',SEABUS='#746661';

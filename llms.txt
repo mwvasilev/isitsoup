@@ -1,6 +1,6 @@
-# Is it soup? House lookup for Greater Victoria, Vancouver, Burnaby and North Vancouver
+# Is it soup? House lookup for Greater Victoria, Vancouver, Burnaby, Richmond and North Vancouver
 
-> Screening facts about an address in Greater Victoria, Vancouver, Burnaby or North Vancouver (City and District), BC: earthquake soil, landslide areas, tsunami and flood
+> Screening facts about an address in Greater Victoria, Vancouver, Burnaby, Richmond or North Vancouver (City and District), BC: earthquake soil, landslide areas, tsunami and flood
 > zones, sea level rise, wildfire areas and mapped steep slopes (North Vancouver), lot steepness,
 > roads, transit (not Victoria), nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
 
@@ -15,9 +15,10 @@ Needs git and Node 18 or newer. Nothing to install. The clone needs network acce
     node lookup.js "675 Belleville St, Victoria"
     node lookup.js "453 W 12th Ave, Vancouver"
     node lookup.js "4949 Canada Way, Burnaby"
+    node lookup.js "6911 No 3 Rd, Richmond"
     node lookup.js "141 W 14th St, North Vancouver"
 
-Include the city: an address that exists in more than one comes back as candidates. West Vancouver, UBC, New Westminster and Richmond are not covered.
+Include the city: an address that exists in more than one comes back as candidates. West Vancouver, UBC, New Westminster and Delta are not covered.
 
 Input can also be `latitude,longitude` or a Google Maps link containing coordinates.
 `--radius 25|50|100` sets how far to look for worse ground (default 50).
@@ -50,6 +51,9 @@ To give the person a link that opens the same place on the map, use
 - In Burnaby there are no tsunami, sea level, school catchment or traffic count checks. `flood` covers the Fraser River only, so say
   that creeks such as Still Creek and the Brunette River are not mapped. `permits` goes back one year. `allowed` quotes the community plan, which is
   what the City supports for the future, not what today's zoning permits. `ground` is as in Vancouver.
+- In Richmond there are no tsunami, school catchment, traffic count or aircraft noise checks. All of Richmond is flood plain, so `flood` is never `low_concern`: it gives which side of
+  the dike the spot is on, this tool's own estimate of the ground height, and the City's minimum floor level for new homes. It does not predict how deep a flood would be.
+  `permits` goes back two years. `zone` is read from the City's zoning map and leaves out the sub-zone, and for site-specific zones it cannot say which one.
 - North Vancouver is two municipalities, the City and the District; `municipality` says which. There are no tsunami, sea level, school catchment, traffic count
   or building permit checks. `wildfire` and `slopes` exist only here. In the District, `flood`, `wildfire` and `slopes` are the areas where it requires a development
   permit. In the City, `wildfire` is distance to forest rated in a 2020 plan, and creek flooding is not mapped. `builds` lists only City projects that needed approval.

@@ -16,7 +16,9 @@ async function around(m,lat,lon,R,pixels){const out=[],ml=111320,mo=111320*Math.
 const maxBy=(a,f)=>a.reduce((b,x)=>b==null||f(x)>f(b)?x:b,null);
 const inRing=(lat,lon,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((a>lat)!==(d>lat)&&lon<(e-b)*(lat-a)/(d-a)+b)c=!c}return c};
 // 0 if the point is inside any polygon, else metres to the closest edge
-function zoneDist(polys,lat,lon){const ky=111320,kx=ky*Math.cos(lat*Math.PI/180);let best=Infinity;for(const p of polys){if(inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h)))return 0;for(const r of p)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1)));best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}}return best}
+function zoneDist(polys,lat,lon){return polys.some(p=>inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h)))?0:edgeDist(polys,lat,lon)}
+// metres to the closest line
+function edgeDist(polys,lat,lon){const ky=111320,kx=ky*Math.cos(lat*Math.PI/180);let best=Infinity;for(const p of polys)for(const r of p)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1)));best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}return best}
 
 // sea level codes in data/sea_*.png: the least rise at which a 1-in-200-year storm tide reaches the spot. 5 is the sea itself.
 const RISE={1:'today',2:'at 0.5 m of rise',3:'at 1 m of rise',4:'at 2 m of rise'};
@@ -77,7 +79,7 @@ function water(z,muni,lat,lon,R,row){
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.','For flooding from the sea, see Sea level.'],'flood');
 }
 
-// --- Vancouver, Burnaby and North Vancouver. Grids made from the Metro Vancouver Seismic Microzonation maps (Western University and ICLR, 2024).
+// --- Vancouver, Burnaby, Richmond and North Vancouver. Grids made from the Metro Vancouver Seismic Microzonation maps (Western University and ICLR, 2024).
 const GROUND={1:'glacial till',2:'sandstone rock',3:'raised beach sand and gravel',4:'raised marine silt and clay',5:'beach and stream deposits',6:'Fraser delta sand and silt',7:'fill',8:'peat',9:'granite rock',10:'old landslide and slope debris',11:'glacial sand and gravel'};
 // the ground types that make trouble, worst first
 const WORST=[8,7,6,10,5];
@@ -172,13 +174,30 @@ function wetNorth(z,muni,lat,lon,R,row){
    city?'From the City\'s hazard lands permit area.':`From the District's ${DNV('slope-hazard-development-permit-area-dpa','slope hazard areas')}.`,
    'For earthquakes, see Landslide. For the lot itself, see Steepness.'],'slopes');
 }
-// zone shapes as [lat, lon] rings. North Vancouver's are stored delta-coded, in 1e-5 degrees from (-123.7, 48.3)
+// Richmond is all flood plain, so its row is about the dike and the height of the ground. dike and isle are the land inside the City's dike and the airport's,
+// lines the dikes themselves, and the rest the City's minimum floor levels for new buildings. layers.land holds ground heights in bands.
+const GROUNDM={1:'under 0.5\u00a0m',2:'0.5 to 1\u00a0m',3:'1 to 1.5\u00a0m',4:'1.5 to 2\u00a0m',5:'2 to 3\u00a0m',6:'3 to 4.5\u00a0m',7:'over 4.5\u00a0m'};
+// [metres, or else]
+const ROAD3=', or 0.3 m above the road beside the lot',FLOOR={a29:[2.9,ROAD3],stev:[2.9,', or level with the sidewalk in front'],terra:[2.6,''],o29:[2.9,''],y30:['3.0',''],g31:[3.1,''],b35:[3.5,''],burke:[4.35,ROAD3]};
+async function wetRich(layers,z,pixels,muni,lat,lon,R,row){
+ const cov=muni==='Richmond',lulu=zoneDist(z.dike,lat,lon)===0,isle=zoneDist(z.isle,lat,lon)===0,to=edgeDist(z.lines,lat,lon),in5=x=>x<1000?`${Math.max(10,Math.round(x/10)*10)} m`:`${(x/1000).toFixed(1)} km`;
+ const h=await codeAt(layers.land,lat,lon,pixels),floor=Object.keys(FLOOR).find(k=>zoneDist(z[k],lat,lon)===0),[min,or]=FLOOR[floor]||[4.35,''];
+ const DIKES='<a href="https://www.richmond.ca/services/water-sewer-flood/dikes.htm" target="_blank" rel="noopener">flood protection page</a>',BYLAW='<a href="https://www.richmond.ca/__shared/assets/Bylaw_8204_0410201225280.pdf" target="_blank" rel="noopener">flood plain bylaw</a>';
+ return '<h2>Water</h2>'+
+  row('flood','Flood',!cov?'No data here':lulu||isle?`Flood plain${h?`, ground at ${GROUNDM[h]}`:', behind a dike'}`:'Outside the main dike',!cov?'none':(lulu||isle)&&h>=6?'warn':'bad',!cov?['Flood data is only included for the City of Richmond.']:[
+   lulu||isle?`<b>All of Richmond is flood plain,</b> and dikes keep the river and the sea out. The danger is a dike that fails or is overtopped. The closest part of ${isle?'the airport\'s dike':'the main dike'} is ${in5(to)} away.`:'<b>All of Richmond is flood plain,</b> and this spot is on the river side of the main dike, so high water can reach it first. Ask the City what protects it.',
+   h?`The ground here is ${GROUNDM[h]} above average sea level, by this page's own estimate from federal lidar. Lower ground floods deeper and drains slower. The City puts its average at 1 m.`:'',
+   `A new home here must have its lowest living floor at least ${min} m above sea level${or}, under the City's ${BYLAW}. Older houses can sit lower, so ask how high the floor is.`,
+   `The City says its system is built for a 1-in-500-year flood, and it is raising its dikes from 3.5 m to 4.7 m for 1 m of sea rise. See its ${DIKES}.`,
+   'Flooding from heavy rain, drains and backed-up sewers is not included. Ask the seller about water in the past, and your insurer about flood cover.'],'flood');
+}
+// zone shapes as [lat, lon] rings, or lines. North Vancouver's and Richmond's are stored delta-coded, in 1e-5 degrees from (-123.7, 48.3)
 function unpack(z){
- if(z.steepside)for(const k in z)z[k]=z[k].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e5,-123.7+x/1e5])}o.push(o[0]);return o}));
+ if(z.steepside||z.isle)for(const k in z)z[k]=z[k].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e5,-123.7+x/1e5])}if(k!=='lines')o.push(o[0]);return o}));
  return z;
 }
 // all the water lines for the city whose files are given
-async function wet(layers,z,pixels,muni,lat,lon,R,row){return z.steepside?wetNorth(z,muni,lat,lon,R,row):z.today?wetVan(z,muni,lat,lon,R,row):z.fraser?wetBur(z,muni,lat,lon,R,row):water(z,muni,lat,lon,R,row)+await sea(layers,pixels,muni,lat,lon,R,row)}
+async function wet(layers,z,pixels,muni,lat,lon,R,row){return z.isle?wetRich(layers,z,pixels,muni,lat,lon,R,row):z.steepside?wetNorth(z,muni,lat,lon,R,row):z.today?wetVan(z,muni,lat,lon,R,row):z.fraser?wetBur(z,muni,lat,lon,R,row):water(z,muni,lat,lon,R,row)+await sea(layers,pixels,muni,lat,lon,R,row)}
 
 root.Hazards={codeAt,MON,SOFT,GROUND,quake,wet,unpack};
 })(typeof module!=='undefined'?module.exports:window);
