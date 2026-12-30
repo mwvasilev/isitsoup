@@ -6,7 +6,7 @@
 const regions={
  vic:{id:'vic',name:'Victoria',full:'Greater Victoria',view:[[48.44,-123.38],12]},
  // fit is what the map opens on: the edges of all its cities
- van:{id:'van',name:'Vancouver',full:'Vancouver and Burnaby',fit:[[49.2,-123.225],[49.313,-122.893]]}
+ van:{id:'van',name:'Vancouver',full:'Vancouver, Burnaby and North Vancouver',fit:[[49.2,-123.225],[49.375,-122.893]]}
 };
 const all={
  vic:{id:'vic',name:'Victoria',area:'Greater Victoria',dir:'',region:'vic',example:'675 Belleville St',
@@ -19,10 +19,18 @@ const all={
  // Boundary Rd, at -123.0235, divides this box from Vancouver's
  bur:{id:'bur',name:'Burnaby',area:'the City of Burnaby',dir:'bur/',region:'van',example:'4949 Canada Way',
   box:{south:49.18,north:49.3,west:-123.0235,east:-122.888},ground:[[49.172,-123.036],[49.307,-122.874]],
-  towns:['burnaby']}
+  towns:['burnaby']},
+ // the City and the District, which people shop as one place. edge is its limit down the middle of Burrard Inlet, west to east:
+ // its box overlaps Vancouver's and Burnaby's, so a point north of that line is here
+ nvan:{id:'nvan',name:'North Vancouver',area:'the City and District of North Vancouver',dir:'nvan/',region:'van',example:'141 W 14th St',
+  box:{south:49.2947,north:49.395,west:-123.1278,east:-122.92},ground:[[49.29,-123.142],[49.395,-122.905]],
+  edge:[[-123.1278,49.3109],[-123.103,49.3014],[-123.039,49.2961],[-123.023,49.2947],[-122.983,49.2985],[-122.959,49.295],[-122.943,49.3002],[-122.92,49.34]],
+  towns:['north vancouver','city of north vancouver','district of north vancouver','deep cove']}
 };
 // neighbours people may type that no city's data covers
-const OUTSIDE=['north vancouver','west vancouver','richmond','surrey','new westminster','delta','coquitlam','port coquitlam','port moody','langley','white rock','ubc'];
+const OUTSIDE=['west vancouver','richmond','surrey','new westminster','delta','coquitlam','port coquitlam','port moody','langley','white rock','ubc'];
+// whether a point is north of a line of [lon, lat] running west to east
+const north=(line,lat,lon)=>{const i=line.findIndex(p=>p[0]>=lon),[b,a]=[line[i],line[Math.max(0,i-1)]];return lat>=a[1]+(b[1]-a[1])*(lon-a[0])/((b[0]-a[0])||1)};
 const files={};
 const City=root.City={
  all,regions,OUTSIDE,now:all.vic,
@@ -32,7 +40,7 @@ const City=root.City={
  is:id=>City.now.id===id,
  set(id){City.now=all[id]},
  // the city whose map covers a point, or undefined
- at:(lat,lon)=>Object.values(all).find(({box:b})=>lat>=b.south&&lat<=b.north&&lon>=b.west&&lon<=b.east),
+ at:(lat,lon)=>Object.values(all).filter(({box:b,edge})=>lat>=b.south&&lat<=b.north&&lon>=b.west&&lon<=b.east&&(!edge||north(edge,lat,lon))).sort((a,b)=>!a.edge-!b.edge)[0],
  // the city a place name belongs to, or undefined
  named:t=>Object.values(all).find(c=>c.towns.includes(t)),
  // a JSON file of one city, read once; prep runs on it once

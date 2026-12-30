@@ -1,7 +1,7 @@
-// Transit for Vancouver and Burnaby: how well served a spot is, the heat map of the same score, and the routes. Data: data/transit.json,
+// Transit for Vancouver, Burnaby and North Vancouver: how well served a spot is, the heat map of the same score, and the routes. Data: data/transit.json,
 // made from TransLink's schedule. The result line and the heat map share score(), so they always agree.
 (function(){
-const KY=111320,LINE={'Expo Line':'#0033a0','Millennium Line':'#e6b800','Canada Line':'#007c9f'},RAPID='#00843d',FREQ='#4d5358',SOON='#161616';
+const KY=111320,LINE={'Expo Line':'#0033a0','Millennium Line':'#e6b800','Canada Line':'#007c9f'},RAPID='#00843d',FREQ='#4d5358',SOON='#161616',SEABUS='#746661';
 // Index: band() of a score. Violet, because on this site green to red means safe to dangerous, and little transit is not a danger.
 const BANDS=[['#ece6f5','Little','No bus within a walk, or one that comes only now and then.',0],['#cdb9e8','Some','Usually one regular bus route within a walk.',2.5],['#a684d6','Good','A few regular bus routes, or a longer walk to SkyTrain.',5],['#7a49b8','Very good','Many buses close by, or SkyTrain a short walk away.',10],['#451a80','Excellent','SkyTrain at the doorstep, usually with frequent buses too.',20]];
 const band=s=>BANDS.findLastIndex(b=>s>=b[3]);
@@ -56,11 +56,11 @@ const OPENING='<a href="https://news.gov.bc.ca/releases/2026TT0101-001113" targe
 async function rows(lat,lon,row,covered,{list,note,far,flat,esc}){
  const t=await load();
  if(!covered)return row('transit','Transit','No data here','none',[`Only ${City.now.area} is covered.`],'transit');
- const {s,routes}=score(t,lat,lon),b=band(s),near=t.stops.filter(x=>x.name&&x.runs.some(u=>t.routes[u.r][1]==='sky')).map(x=>[flat(lat,lon,x.lat,x.lon),x]).sort((a,c)=>a[0]-c[0])[0];
- const walk=near[0]<=reach('sky'),buses=routes.filter(u=>t.modes[u.r]==='bus'),top=buses[0],name=top&&title(t,top);
+ const {s,routes}=score(t,lat,lon),b=band(s),fast=u=>t.routes[u.r][1]==='sky'||t.routes[u.r][0]==='SeaBus',near=t.stops.filter(x=>x.name&&x.runs.some(fast)).map(x=>[flat(lat,lon,x.lat,x.lon),x]).sort((a,c)=>a[0]-c[0])[0];
+ const walk=near[0]<=reach('sky'),ferry=!near[1].runs.some(u=>t.routes[u.r][1]==='sky'),buses=routes.filter(u=>t.modes[u.r]==='bus'),top=buses[0],name=top&&title(t,top);
  const soon=t.soon.map(x=>[flat(lat,lon,x[1],x[2]),x]).sort((a,c)=>a[0]-c[0])[0];
- return row('transit','Transit',`${BANDS[b][1]}${walk?`, ${far(near[0])} to SkyTrain`:top?`, ${far(top.d)} to ${name.replace('Bus','bus')}`:''}`,b>=2?'ok':'',[
-  list([[`${esc(near[1].name)} station`,far(near[0]),near[1].runs.filter(u=>t.routes[u.r][1]==='sky').map(u=>`${esc(t.routes[u.r][0])}: ${often(u)}`).join('<br>')+(walk?'':'<br>Too far to count in the score.')],
+ return row('transit','Transit',`${BANDS[b][1]}${walk?`, ${far(near[0])} to ${ferry?'SeaBus':'SkyTrain'}`:top?`, ${far(top.d)} to ${name.replace('Bus','bus')}`:''}`,b>=2?'ok':'',[
+  list([[`${esc(near[1].name)} ${ferry?'SeaBus terminal':'station'}`,far(near[0]),near[1].runs.filter(fast).map(u=>`${esc(t.routes[u.r][0])}: ${often(u)}`).join('<br>')+(walk?'':'<br>Too far to count in the score.')],
    ...buses.slice(0,5).map(u=>[title(t,u),far(u.d),cap(often(u))])]),
   buses.length>5?`${buses.length-5} more bus routes within a walk: ${buses.slice(5).map(u=>t.routes[u.r][0]).join(', ')}.`:'',
   !buses.length?'No bus stop within about 490 m.':'',
@@ -78,7 +78,7 @@ async function layer(opacity,{parts,dot,esc}){
  const lines=f=>t.lines.filter(f).map(l=>l[2]);
  // route numbers every 2 km or so; routes that share a street share a label
  const tags=[];
- for(const [kind,r,p] of t.lines){if(kind==='sky')continue;let run=1000;
+ for(const [kind,r,p] of t.lines){if(kind==='sky'||kind==='other')continue;let run=1000;
   for(let i=1;i<p.length;i++){const d=Math.hypot((p[i][0]-p[i-1][0])*KY,(p[i][1]-p[i-1][1])*KY*.6527);let go=2000-run;
    for(;go<=d;go+=2000){const k=go/d,q=[p[i-1][0]+(p[i][0]-p[i-1][0])*k,p[i-1][1]+(p[i][1]-p[i-1][1])*k],by=tags.find(g=>g.kind===kind&&Math.hypot((g.q[0]-q[0])*KY,(g.q[1]-q[1])*KY*.6527)<250);
     if(by)by.r.add(r);else tags.push({kind,q,r:new Set([r])})}
@@ -87,6 +87,7 @@ async function layer(opacity,{parts,dot,esc}){
  const tag=kind=>tags.filter(g=>g.kind===kind).map(g=>L.circleMarker(g.q,{pane:'dots',radius:0,stroke:false,fixed:true,interactive:false}).bindTooltip(numbers([...g.r]),{permanent:true,direction:'center',className:`routeno ${kind}`}));
  const g=parts({freq:[...wide(lines(l=>l[0]==='freq'),FREQ,2),...tag('freq')],rapid:[...wide(lines(l=>l[0]==='rapid'),RAPID,5),...tag('rapid')],
   ...(t.soon.length?{soon:[L.polyline([[49.26578,-123.07896],...t.soon.map(s=>[s[1],s[2]])],{pane:'overlines',color:SOON,weight:3,dashArray:'6 7',fixed:true,interactive:false}),...t.soon.filter(s=>!skies.some(k=>Math.hypot(k.lat-s[1],k.lon-s[2])<.001)).map(s=>named(s[1],s[2],s[0],`<b>${esc(s[0])} station</b><br>${OPENING}, due to open in fall 2027`,'#fff').setStyle({color:SOON,weight:2.5}))]}:{}),
+  ...(t.lines.some(l=>l[1]==='SeaBus')?{seabus:[...wide(lines(l=>l[1]==='SeaBus'),SEABUS,4),...t.stops.filter(s=>s.name&&!skies.includes(s)&&s.runs.some(u=>t.routes[u.r][0]==='SeaBus')).map(s=>named(s.lat,s.lon,s.name,`<b>${esc(s.name)} SeaBus terminal</b><br>${s.runs.filter(u=>t.routes[u.r][0]==='SeaBus').map(u=>cap(often(u))).join('<br>')}`,SEABUS))]}:{}),
   ...Object.fromEntries(Object.entries(LINE).filter(([n])=>t.lines.some(l=>l[1]===n)).map(([n,c])=>[n.split(' ')[0].toLowerCase(),[...wide(lines(l=>l[1]===n),c,5),...skies.filter(s=>first(s)===n).map(station)]]))});
  // the heat map is painted when first shown, four pixels to a grid step, one picture for each city, cut to its edge
  const heats=[],fs=[];const solid=v=>Math.min(1,v*1.4);let v=opacity;
@@ -111,7 +112,7 @@ async function layer(opacity,{parts,dot,esc}){
 function legend(key){
  return[...BANDS.map((b,i)=>key(b[0],b[1],0,`${b[2]}`,'h'+i)).reverse(),
   key(LINE['Expo Line'],'Expo Line',0,'SkyTrain.','expo'),key(LINE['Millennium Line'],'Millennium Line',0,'SkyTrain.','millennium'),key(LINE['Canada Line'],'Canada Line',0,'SkyTrain.','canada'),key(SOON,'Opening 2027',0,'The Broadway Subway, due in fall 2027. The line is drawn roughly and is not in the score.','soon'),
-  key(RAPID,'RapidBus and 99 B-Line',0,'Express buses with fewer stops.','rapid'),key(FREQ,'Frequent bus',0,'Every 15 minutes or better, all day, every day. Only that stretch of the route is drawn.','freq')];
+  key(SEABUS,'SeaBus',0,'The ferry between Lonsdale Quay and Waterfront station.','seabus'),key(RAPID,'RapidBus and 99 B-Line',0,'Express buses with fewer stops.','rapid'),key(FREQ,'Frequent bus',0,'Every 15 minutes or better, all day, every day. Only that stretch of the route is drawn.','freq')];
 }
 window.Transit={rows,layer,legend,score,field,load,band,BANDS};
 })();

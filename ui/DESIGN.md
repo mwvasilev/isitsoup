@@ -75,8 +75,8 @@ Also 390 × 670 with text at 200%: results can be opened without dragging. Scree
 ## Cities
 The city's name sits in the map's top right corner as a quiet label, and tapping it opens the browser's own list. People rarely change city, so it stays
 12px, never highlighted, and out of the header. The list fills itself from `city.js`; the cover page's buttons are separate.
-People pick a region, not a municipality. Vancouver and Burnaby are one choice and one map, and an address in either is found without choosing between them.
+People pick a region, not a municipality. Vancouver, Burnaby and North Vancouver (City and District) are one choice and one map, and an address in any is found without choosing between them.
 A new neighbour joins them by naming that region in `city.js`; then update the region's `full` name and `fit` there, the small line on its cover button,
 and the shared legends (`LEGENDS.van`, and `VAN` in `area.js`), which must be true of every city on the map. Results still follow the one municipality a place is in.
-Mark anything true of one city only with `data-city="vic"`, `"van"` or `"bur"`, or of several with `data-city="van bur"`; `dress()` hides what fits no city on the map.
+Mark anything true of one city only with `data-city="vic"`, `"van"`, `"bur"` or `"nvan"`, or of several with `data-city="van bur nvan"`; `dress()` hides what fits no city on the map.
 Leave a layer or result out of a city where it does not apply, rather than showing it as missing.
