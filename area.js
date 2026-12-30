@@ -104,6 +104,7 @@ async function rows(lat,lon,row,lot,unsure){
   own&&own!==leadCount?`Closest count, on ${esc(own[1][2]||'the nearest street')}: ${count(own[1])}.`:'',
   !leadCount&&!own?(vic||saan?'No recent count close by.':van||bur?`Traffic counts are not included for ${City.now.name}.`:'Counts are only included for the City of Victoria and Saanich.'):'',
   note('Road class is a proxy for traffic. Distance is to the middle of the road.')],'traffic');
+ h+=van||bur?await Transit.rows(lat,lon,row,inVan||inBur,{list,note,far,flat,esc}):'';
  // density: how close the nearest apartments are, then lots within 100 m by type
  const tally=[0,0,0,0,0,0];for(const l of around)tally[+hm.tiles[l.tile][l.i]]++;
  const lots=tally.slice(1).reduce((a,b)=>a+b,0),apts=tally[4]+tally[5],share=lots?(tally[1]+tally[2])/lots:0;
@@ -240,6 +241,7 @@ async function layers(opacity){
   homes:homesLayer(hm,d,opacity),
   amen:parts({park:am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
    ...Object.fromEntries(['rest','cafe','pub','beach','rec','lib','pool','school','groc'].map(k=>[k,k==='pool'?[...place(k),...shut]:place(k)]))}),
+  ...(City.is('vic')?{}:{transit:await Transit.layer(opacity,{parts,dot,esc})}),
   bike:parts(Object.fromEntries([3,2,1,0].map(c=>['b'+c,[L.polyline(bk.lines.filter(l=>l[0]===c).map(l=>l[2]),{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false})]]))),
   ...(sc?{school:catchments(sc,dot,opacity)}:{}),
   svc:parts({route:d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...Object.fromEntries(Object.keys(SVC).map(k=>[k,d.fac.filter(f=>f[2]===k).map(f=>dot(f[0],f[1],SVC[k][0],`<b>${esc(f[3])}</b><br>${SVC[k][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))]))})
@@ -270,5 +272,6 @@ const BUR={...VAN,
   key(STAGE[3][0],'Approved',1,'The rezoning is approved or a building permit is issued, so construction can be close, under way or done.','s3'),
   key(BUILD,'Small build',1,'A new house, duplex or multiplex, or a demolition, permitted in the past year.','small'),
   key(GROW,'Planned for 4+ storeys',0,'The community plan, Burnaby 2050, supports buildings of 4 or more storeys here. Nothing may be proposed yet.','grow')]};
+VAN.transit=Transit.legend(key,'van');BUR.transit=Transit.legend(key,'bur');
 window.Area={rows,layers,links,get LEGEND(){return{vic:LEGEND,van:VAN,bur:BUR}[City.now.id]},key};
 })();

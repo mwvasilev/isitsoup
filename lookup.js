@@ -20,7 +20,7 @@ global.L={latLngBounds([s,w],[n,e]){return{getSouth:()=>s,getWest:()=>w,getNorth
  intersects:ring=>{const a=ring.map(p=>p[0]),o=ring.map(p=>p[1]);return Math.max(...a)>=s&&Math.min(...a)<=n&&Math.max(...o)>=w&&Math.min(...o)<=e}}}};
 const {City}=require('./city.js');global.City=City;
 const {Addr}=require('./addr.js'),{Hazards}=require('./hazards.js');
-require('./lots.js');require('./area.js');
+require('./lots.js');require('./transit.js');require('./area.js');
 
 // --- hazard grids: 8-bit RGBA PNGs, not interlaced
 const images={};
@@ -68,7 +68,8 @@ const SOURCES={soil:[MONAHAN,CITYMAP],shake:[GM],liq:[GM],landslide:[GM],tsunami
 const VANOPEN=src('City of Vancouver open data (Open Government Licence - Vancouver)','https://opendata.vancouver.ca');
 const MVSMMP=src('Metro Vancouver Seismic Microzonation Mapping Project, Western University and Institute for Catastrophic Loss Reduction (2024), regional maps, not for site-specific use','https://metrovanmicromap.ca/');
 const VANZ=src('City of Vancouver zoning district schedules and transit-oriented areas policy, read December 2026','https://vancouver.ca/home-property-development/zoning-and-land-use-policies-document-library.aspx');
-const VAN={soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[MVSMMP],
+const TRANSLINK=src('TransLink schedule data, in effect from 4 January 2027. Route and arrival data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service','https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data');
+const VAN={transit:[TRANSLINK],soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[MVSMMP],
  flood:[VANOPEN,src('Emergency Info BC, Tsunami Notification Zone E','https://www.emergencyinfobc.gov.bc.ca/app/uploads/sites/5/2021/07/Tsunami_Zone_E.pdf')],
  traffic:[OSM,OVERTURE],homes:[VANOPEN,src('Statistics Canada address counts'),OVERTURE],props:[VANOPEN],builds:[VANOPEN],allowed:[VANZ,VANOPEN],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),VANOPEN],sirens:[VANOPEN,src('DataBC (hospitals, first responders)')],
@@ -77,7 +78,7 @@ const BUROPEN=src('City of Burnaby open data (Open Government Licence - Burnaby)
 const BURZ=src('City of Burnaby Zoning Bylaw 2026, in force 1 July 2026','https://www.burnaby.ca/our-city/bylaws/zoning-bylaw');
 const BURP=src('City of Burnaby building permits issued, December 2025 to December 2026','https://www.burnaby.ca/services-and-payments/permits-and-applications/building-permits-issued-and-tabulation-reports');
 const NAR=src('Statistics Canada address counts');
-const BUR={soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[MVSMMP],
+const BUR={transit:[TRANSLINK],soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[MVSMMP],
  flood:[src('Province of British Columbia, Lower Mainland dikes and flood plain map, Burnaby (2009)','https://www.env.gov.bc.ca/wsd/public_safety/flood/maps/burnaby_4.pdf'),HRDEM],
  traffic:[OSM,OVERTURE],homes:[PARCEL,NAR,OVERTURE],props:[src('City of Burnaby major development projects, 24 November 2026','https://www.burnaby.ca/sites/default/files/acquiadam/2024-08/Major-Development-Projects.pdf'),BURP],builds:[BURP],
  allowed:[src('City of Burnaby Official Community Plan, Burnaby 2050','https://www.burnaby.ca/our-city/official-community-plan'),BURZ,BUROPEN],

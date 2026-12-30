@@ -6,7 +6,7 @@ Live at [isitsoup.com](https://isitsoup.com/).
 
 A static web page for Greater Victoria, Vancouver and Burnaby, BC. Type a street address to see mapped earthquake soil class,
 landslide hazard, tsunami and flood zones, sea level rise, lot steepness, busy roads, nearby development, sirens,
-lot size, zoning and recent permits. Vancouver also has liquefaction as its own map,
+transit in Vancouver and Burnaby, lot size, zoning and recent permits. Vancouver also has liquefaction as its own map,
 and leaves out tsunami zones, sea level, traffic counts and school catchments. Burnaby is the same.
 
 **This is a screening aid from public regional maps, not a site assessment.** Maps are traced or simplified
@@ -23,7 +23,7 @@ No build step. Serve this folder with any static host, or locally with `python3 
     https://isitsoup.com/#at=675+Belleville+St,+Victoria&layer=tsunami
     https://isitsoup.com/#at=48.419700,-123.370200
 
-`layer` is optional: `monahan` or `city` (soil), `gm` (shaking), `liq` (liquefaction, Vancouver and Burnaby only), `slope` (landslide), `tsunami`, `flood`, `sea`, `traffic`, `homes` (density),
+`layer` is optional: `monahan` or `city` (soil), `gm` (shaking), `liq` (liquefaction, Vancouver and Burnaby only), `slope` (landslide), `tsunami`, `flood`, `sea`, `traffic`, `transit` (Vancouver and Burnaby only), `homes` (density),
 `dev`, `amen`, `school`, `bike` or `svc` (sirens).
 
 ## For scripts and AI agents
@@ -75,6 +75,7 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Soil class, ground type, shaking, liquefaction, landslide | [Metro Vancouver Seismic Microzonation Mapping Project](https://metrovanmicromap.ca/), 2024. (c) Western University and the Institute for Catastrophic Loss Reduction (ICLR). **Not open data.** The maps may be reproduced for personal, non-commercial use with their notices kept; nobody has been asked for more than that. They are regional and not for judging a single site. Soil class (from Vs30) and shaking (0.2 s amplification, 475-year) are this project's interpolation between the published contours. Liquefaction levels group the published potential index at 5 and 15; landslide levels are the published 2,475-year ones |
 | Flood plain, lots, addresses, zoning, permits, bikeways, parks, stations, community centres, libraries, fire halls | City of Vancouver [open data](https://opendata.vancouver.ca). Contains information licensed under the [Open Government Licence - Vancouver](https://opendata.vancouver.ca/pages/licence/). Permit text is reduced to categories, because the original can name people |
 | Height limits, transit-oriented areas | Read from the City's zoning district schedules and [transit-oriented areas policy](https://guidelines.vancouver.ca/policy-rezoning-transit-oriented-areas.pdf). Areas are circles drawn around station points. The Broadway Plan area is drawn from its four border streets |
+| Transit, Vancouver and Burnaby | TransLink [schedule data](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data), in effect from 4 January 2027, used under its [terms](https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/terms-of-use), which require this notice wherever the data is shown: "Route and arrival data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service." The score is this project's own: London's PTAL method with SkyTrain counted double. Broadway Subway stations are placed from the Province's [2019 locations](https://news.gov.bc.ca/releases/2019TRAN0162-001801), with rough lines between them |
 | Development | City building permits only. Rezoning applications are not included |
 | Density | Estimated from City strata records, Statistics Canada address counts and Overture building shapes |
 | Steepness | Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada) |

@@ -34,6 +34,8 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 10. **Order shows in the colour.** Where categories have an order, such as how close a project is to being built, go from light to dark.
    When only part of the order matters to a buyer, change hue there: on Density, houses to townhouses are quiet sands and apartments are pink and violet.
    Draw areas solid enough at the default strength that the map matches its legend.
+   Transit is violet from light to dark, because green to red here means safe to dangerous and little transit is not a danger.
+   SkyTrain lines keep the colours people know from the system map.
    Soil and shaking run teal, yellow, orange, dark red, so good and bad ground stay apart with red-green colour blindness. Check new map colours
    with a colour blindness simulator, at the default strength. The published maps keep their own colours and legend.
 11. **Map controls stay beside the map:** the layer switch above it, legend and strength below it.

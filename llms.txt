@@ -2,7 +2,7 @@
 
 > Screening facts about an address in Greater Victoria, the City of Vancouver or the City of Burnaby, BC: earthquake soil, landslide areas, tsunami and flood
 > zones, sea level rise, lot steepness,
-> roads, nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
+> roads, transit (Vancouver and Burnaby), nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
 
 **Do not scrape or click through the web page.** It is a static site with no API: the results are computed in the
 browser. Run the script in the source repository instead. It uses the same rules and data as the page.
@@ -49,6 +49,8 @@ To give the person a link that opens the same place on the map, use
 - In Burnaby there are no tsunami, sea level, school catchment or traffic count checks. `flood` covers the Fraser River only, so say
   that creeks such as Still Creek and the Brunette River are not mapped. `permits` goes back one year. `allowed` quotes the community plan, which is
   what the City supports for the future, not what today's zoning permits. `ground` is as in Vancouver.
+- `transit` (Vancouver and Burnaby) is this tool's own score of the walk to and wait for each SkyTrain line and bus route, from TransLink's schedule. It says nothing
+  about travel time to a destination, crowding, or noise from the tracks. Repeat TransLink's notice from `sources` if you republish it.
 - `landslide` is earthquake landslide hazard. `steep` is how much the lot slopes. Neither implies the other.
 - `sea` is this tool's own estimate of storm tides with sea level rise, without waves. It is not an official flood map.
 - Read the `caveats`. Levels are this tool's own screening judgement, not an official rating.
