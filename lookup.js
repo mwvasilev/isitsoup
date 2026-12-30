@@ -72,7 +72,7 @@ const VAN={soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[
  flood:[VANOPEN,src('Emergency Info BC, Tsunami Notification Zone E','https://www.emergencyinfobc.gov.bc.ca/app/uploads/sites/5/2021/07/Tsunami_Zone_E.pdf')],
  traffic:[OSM,OVERTURE],homes:[VANOPEN,src('Statistics Canada address counts'),OVERTURE],props:[VANOPEN],builds:[VANOPEN],allowed:[VANZ,VANOPEN],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),VANOPEN],sirens:[VANOPEN,src('DataBC (hospitals, first responders)')],
- size:[VANOPEN],steep:[HRDEM,VANOPEN],built:[VANOPEN],value:[VANOPEN],zone:[VANOPEN,VANZ],permits:[VANOPEN]};
+ size:[VANOPEN],steep:[HRDEM,VANOPEN],zone:[VANOPEN,VANZ],permits:[VANOPEN]};
 const BUROPEN=src('City of Burnaby open data (Open Government Licence - Burnaby)','https://data.burnaby.ca/pages/open-government-licence');
 const BURZ=src('City of Burnaby Zoning Bylaw 2026, in force 1 July 2026','https://www.burnaby.ca/our-city/bylaws/zoning-bylaw');
 const BURP=src('City of Burnaby building permits issued, December 2025 to December 2026','https://www.burnaby.ca/services-and-payments/permits-and-applications/building-permits-issued-and-tabulation-reports');
@@ -115,7 +115,7 @@ const NOT_CHECKED=['price, listing history and assessed value','building age, co
  'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
  'backyard direction, floor plan and parking','permit history older than one year, or outside the City of Victoria',
  'waves, seawalls and drains in coastal flooding'];
-const NOT_CHECKED_VAN=['price and listing history','building condition, foundation and seismic retrofit',
+const NOT_CHECKED_VAN=['price, listing history and assessed value','year built, building condition, foundation and seismic retrofit',
  'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
  'backyard direction, floor plan and parking','rezoning applications and projects without a building permit','permits before 2017 and trades permits',
  'tsunami zones, which the province does not map here','dikes, seawalls, sewer backup and street flooding','strata documents, fees and special levies','school catchments and traffic counts'];
