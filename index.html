@@ -64,7 +64,6 @@ cover.addEventListener('close',()=>{try{localStorage.setItem(KEY,'1')}catch{}sha
 <div class="app" data-sheet="peek">
 <section class="find">
 <h1><img src="brand/logo.svg" alt="Is it soup?" width="129" height="36"></h1>
-<fieldset class="switch" id="city"><legend class="cds--visually-hidden">City</legend><label title="Greater Victoria"><input type="radio" name="city" value="vic" checked>Victoria</label><label title="City of Vancouver only"><input type="radio" name="city" value="van">Vancouver</label></fieldset>
 <div class="search"><div class="cds--search cds--search--md"><svg class="cds--search-magnifier-icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-search"/></svg><input type="text" class="cds--search-input" id="q" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" aria-label="Street address, coordinates or Google Maps link" placeholder="Street address" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button id="go" class="cds--btn cds--btn--primary cds--btn--md cds--layout--size-md">Look up</button><ul id="suggest" role="listbox" aria-label="Matching addresses" hidden></ul></div>
 <p id="err" role="status" hidden></p>
 <div id="matches"></div>
@@ -271,10 +270,15 @@ function start(){
  Area.layers(strength()).then(add).catch(()=>{if(mine())say('The neighbourhood layers did not load. Reload to try again.')});
  Basemap.load(map).then(x=>{if(!mine())return;base=x;x.ground.addTo(map);show()}).catch(()=>{if(mine())say('The street map did not load. Reload to try again.')});
 }
+// which city the map shows, on the map's corner. The list is the browser's own picker, laid unseen over the name, and holds every city in city.js
+const Cities=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar city');
+ d.innerHTML=`<span id="cityname" aria-hidden="true"></span><svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg><select id="city" aria-label="City" title="Change city">${Object.values(City.all).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>`;
+ L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
+new Cities({position:'topright'}).addTo(map);
 // what is only true of one city: layer switches, wording and sources
 function dress(){
  for(const e of document.querySelectorAll('[data-city]'))e.hidden=e.dataset.city!==City.now.id;
- $('city').querySelector(`[value=${City.now.id}]`).checked=true;
+ $('city').value=City.now.id;$('cityname').textContent=City.now.name;
  if(document.querySelector('[name=layer]:checked').parentNode.hidden)document.querySelector('[name=layer][value=monahan]').checked=true;
 }
 const CITY='city';

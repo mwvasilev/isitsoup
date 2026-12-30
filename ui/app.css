@@ -55,11 +55,6 @@ b{font-weight:600}
 /* search: Carbon search and button joined as one control */
 h1{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin:0 0 var(--sp-3);font-size:.75rem;font-weight:400;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 h1 img{display:block;flex:none}
-/* the logo and the city switch share the first line */
-.find{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 var(--sp-4)}
-.find>:not(h1,#city){grid-column:1/-1}
-#city{justify-self:end;margin:0 0 var(--sp-3);padding:0;font-size:.75rem;letter-spacing:.32px}
-#city label{min-height:1.5rem;padding:0 var(--sp-3)}
 .search{position:relative;display:flex}
 #suggest{position:absolute;z-index:10;inset:calc(100% + 2px) 0 auto;margin:0;padding:var(--sp-2) 0;list-style:none;max-height:60vh;overflow-y:auto;background:var(--cds-layer);border-radius:var(--round);box-shadow:0 .25rem 1rem rgba(0,0,0,.4);font-size:.875rem;line-height:1.42857}
 #suggest li{padding:.4375rem var(--sp-4);cursor:pointer}
@@ -188,6 +183,15 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:2.5rem;height:2.5rem;line-height:2.5rem;border-radius:0!important;background:var(--cds-background);color:var(--cds-text-primary);border-color:var(--cds-border-subtle);font:400 1.25rem/2.5rem 'IBM Plex Sans',system-ui,sans-serif}
 .leaflet-bar a:hover{background:var(--cds-layer-hover);color:var(--cds-text-primary)}
 .leaflet-bar a.leaflet-disabled{background:var(--cds-layer);color:var(--cds-text-disabled)}
+/* the city's name, as a quiet label on the map. The select over it is unseen but takes the taps, and reaches past the label to 44px.
+   Its text is 16px so that iPhones do not zoom in on it. */
+.leaflet-bar.city{position:relative;display:flex;align-items:center;gap:var(--sp-2);height:2rem;padding:0 var(--sp-3) 0 var(--sp-4);overflow:visible;background:var(--cds-background);color:var(--cds-text-secondary);font-size:min(.75rem,4vw);letter-spacing:.32px}
+/* where very large text leaves little map, the controls stay above the credits */
+.leaflet-top{z-index:1001}
+.city:hover{color:var(--cds-text-primary)}
+.city:has(:focus-visible){outline:2px solid var(--cds-focus);outline-offset:2px}
+.city select{position:absolute;inset:-.375rem;width:calc(100% + .75rem);height:2.75rem;margin:0;opacity:0;font-size:1rem;cursor:pointer}
+.city option{background:var(--cds-background);color:var(--cds-text-primary)}
 .leaflet-image-layer.px{image-rendering:pixelated}
 .labels{position:absolute;pointer-events:none}
 
@@ -216,10 +220,7 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  .app[data-sheet=full]{--dock:55%;--sheet:100%}
  .find{grid-area:1/1;position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3) var(--sp-4);padding:var(--sp-3) var(--sp-4)}
  .find input{font-size:1rem}
- h1,#city{margin:0}
- /* very large text must leave room for the logo */
- #city{font-size:min(.75rem,4vw)}
- #city label{min-height:2.25rem;padding:0 min(var(--sp-4),3vw)}
+ h1{margin:0}
  .search,#err,#matches{grid-column:1/-1;margin:0!important}
  #matches:empty{display:none}
 
@@ -279,8 +280,8 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 }
 /* phone on its side: search on one line, and the slider gives its row to the map */
 @media(max-height:30rem){
- .find{grid-template-columns:auto auto minmax(0,1fr)}
- .find>.search:not(#city){grid-column:3}
+ .find{grid-template-columns:auto minmax(0,1fr)}
+ .find>.search{grid-column:2}
  #opwrap,#origwrap{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

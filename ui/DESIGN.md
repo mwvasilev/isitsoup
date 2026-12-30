@@ -69,5 +69,7 @@ Light and dark, 1440 × 860, 1000 × 860, 390 × 670 and 375 × 550 (a phone wit
 Also 390 × 670 with text at 200%: results can be opened without dragging. Screen readers hear only the place and the count (`#heard`).
 
 ## Cities
-The city switch sits beside the logo. Mark anything true of one city only with `data-city="vic"` or `data-city="van"`; `dress()` hides the rest.
+The city's name sits in the map's top right corner as a quiet label, and tapping it opens the browser's own list. People rarely change city, so it stays
+12px, never highlighted, and out of the header. The list fills itself from `city.js`, so a new city needs no new control there (the cover page's buttons are separate).
+Mark anything true of one city only with `data-city="vic"` or `data-city="van"`; `dress()` hides the rest.
 Leave a layer or result out of a city where it does not apply, rather than showing it as missing.
