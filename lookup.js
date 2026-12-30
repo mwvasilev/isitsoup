@@ -6,6 +6,7 @@ const fs=require('fs'),path=require('path'),zlib=require('zlib');
 
 const USAGE=`Usage: node lookup.js [--radius 25|50|100] "675 Belleville St, Victoria"
        node lookup.js "453 W 12th Ave, Vancouver"
+       node lookup.js "4949 Canada Way, Burnaby"
        node lookup.js 48.41950,-123.36713
        node lookup.js "<Google Maps link with coordinates>"
 Prints JSON. Exit code 0: results. 2: address not found or ambiguous, or bad input. 1: something failed.`;
@@ -71,7 +72,17 @@ const VAN={soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[
  flood:[VANOPEN,src('Emergency Info BC, Tsunami Notification Zone E','https://www.emergencyinfobc.gov.bc.ca/app/uploads/sites/5/2021/07/Tsunami_Zone_E.pdf')],
  traffic:[OSM,OVERTURE],homes:[VANOPEN,src('Statistics Canada address counts'),OVERTURE],props:[VANOPEN],builds:[VANOPEN],allowed:[VANZ,VANOPEN],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),VANOPEN],sirens:[VANOPEN,src('DataBC (hospitals, first responders)')],
- size:[VANOPEN],steep:[HRDEM,VANOPEN],built:[VANOPEN],value:[VANOPEN],zone:[VANOPEN,VANZ],permits:[VANOPEN]};
+ size:[VANOPEN],steep:[HRDEM,VANOPEN],zone:[VANOPEN,VANZ],permits:[VANOPEN]};
+const BUROPEN=src('City of Burnaby open data (Open Government Licence - Burnaby)','https://data.burnaby.ca/pages/open-government-licence');
+const BURZ=src('City of Burnaby Zoning Bylaw 2026, in force 1 July 2026','https://www.burnaby.ca/our-city/bylaws/zoning-bylaw');
+const BURP=src('City of Burnaby building permits issued, December 2025 to December 2026','https://www.burnaby.ca/services-and-payments/permits-and-applications/building-permits-issued-and-tabulation-reports');
+const NAR=src('Statistics Canada address counts');
+const BUR={soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[MVSMMP],
+ flood:[src('Province of British Columbia, Lower Mainland dikes and flood plain map, Burnaby (2009)','https://www.env.gov.bc.ca/wsd/public_safety/flood/maps/burnaby_4.pdf'),HRDEM],
+ traffic:[OSM,OVERTURE],homes:[PARCEL,NAR,OVERTURE],props:[src('City of Burnaby major development projects, 24 November 2026','https://www.burnaby.ca/sites/default/files/acquiadam/2024-08/Major-Development-Projects.pdf'),BURP],builds:[BURP],
+ allowed:[src('City of Burnaby Official Community Plan, Burnaby 2050','https://www.burnaby.ca/our-city/official-community-plan'),BURZ,BUROPEN],
+ amen:[OSM,OVERTURE,src('DataBC (schools)'),BUROPEN],sirens:[BUROPEN,src('DataBC (hospitals, first responders)')],
+ size:[PARCEL],steep:[HRDEM,PARCEL],zone:[BUROPEN,BURZ],permits:[BURP]};
 const out=[];
 function row(id,label,value,tone,body){
  const notes=[],details=[],items=[];
@@ -94,7 +105,7 @@ function row(id,label,value,tone,body){
  if(found.length)r.links=found;
  if(items.length)r.items=items;
  if(notes.length)r.caveats=notes;
- r.sources=(City.is('van')?VAN:SOURCES)[id]||[];
+ r.sources=({vic:SOURCES,van:VAN,bur:BUR})[City.now.id][id]||[];
  out.push(r);
  return '';
 }
@@ -104,10 +115,14 @@ const NOT_CHECKED=['price, listing history and assessed value','building age, co
  'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
  'backyard direction, floor plan and parking','permit history older than one year, or outside the City of Victoria',
  'waves, seawalls and drains in coastal flooding'];
-const NOT_CHECKED_VAN=['price and listing history','building condition, foundation and seismic retrofit',
+const NOT_CHECKED_VAN=['price, listing history and assessed value','year built, building condition, foundation and seismic retrofit',
  'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
  'backyard direction, floor plan and parking','rezoning applications and projects without a building permit','permits before 2017 and trades permits',
  'tsunami zones, which the province does not map here','dikes, seawalls, sewer backup and street flooding','strata documents, fees and special levies','school catchments and traffic counts'];
+const NOT_CHECKED_BUR=['price, listing history and assessed value','year built, building condition, foundation and seismic retrofit',
+ 'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
+ 'backyard direction, floor plan and parking','permits older than one year and trades permits','flooding from Still Creek, the Brunette River, Burnaby Lake and other creeks',
+ 'the condition of dikes, sewer backup and street flooding','sea level rise and tsunami','strata documents, fees and special levies','school catchments and traffic counts'];
 
 function fail(code,error,more){process.stdout.write(JSON.stringify({ok:false,error,...more},null,1)+'\n');process.exit(code)}
 
@@ -130,8 +145,8 @@ async function main(args){
  else{
   if(!Addr.parse(query))fail(2,'Give a house number and street, coordinates, or a Google Maps link that contains coordinates.',{query});
   const town=Addr.town(query);
-  if(town==='outside')fail(2,'That municipality is not covered. This lookup covers Greater Victoria and the City of Vancouver.',{query});
-  // the city named in the address, or else whichever has it; an address in both comes back as candidates
+  if(town==='outside')fail(2,'That municipality is not covered. This lookup covers Greater Victoria, the City of Vancouver and the City of Burnaby.',{query});
+  // the city named in the address, or else whichever has it; an address in more than one comes back as candidates
   const found=(town?[town]:Object.values(City.all)).map(c=>[c,Addr.find(Addr.index(json(c.dir+'data/addresses.json')),query)]);
   const r={exact:found.flatMap(f=>f[1].exact),near:found.flatMap(f=>f[1].near).sort((a,b)=>a.d-b.d).slice(0,4)};
   if(r.exact.length===1)City.now=found.find(f=>f[1].exact.length)[0];
@@ -140,7 +155,7 @@ async function main(args){
   if(!r.exact.length)fail(2,r.near.length?'That house number is not in the address list. The candidates are the closest numbers on that street; they are different properties.':'No match in the mapped area. Check the spelling, or give coordinates.',{query,candidates:list(r.near)});
   ({lat,lon,label:matched,unsure}=r.exact[0]);
  }
- if(!City.at(lat,lon))fail(2,'That point is outside Greater Victoria and the City of Vancouver, which are all this lookup covers.',{query,lat,lon});
+ if(!City.at(lat,lon))fail(2,'That point is outside Greater Victoria, the City of Vancouver and the City of Burnaby, which are all this lookup covers.',{query,lat,lon});
  City.now=City.at(lat,lon);
 
  const about=await Lots.about(lat,lon),muni=about[0];
@@ -162,7 +177,7 @@ async function main(args){
   disclaimer:'Screening aid from public regional maps, not a site assessment. Maps are traced or simplified and can be wrong or out of date. Confirm anything that matters with an engineer, insurer or the municipality.',
   summary:all.map(r=>({id:r.id,label:r.label,value:r.value,level:r.level})),
   no_data:all.filter(r=>r.level==='no_data').map(r=>({id:r.id,label:r.label,why:[r.value,...(r.details||[]),...(r.caveats||[])].join(' ')})),
-  not_checked:City.is('van')?NOT_CHECKED_VAN:NOT_CHECKED,
+  not_checked:({vic:NOT_CHECKED,van:NOT_CHECKED_VAN,bur:NOT_CHECKED_BUR})[City.now.id],
   sections,
  },null,1)+'\n');
 }

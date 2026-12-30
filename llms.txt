@@ -1,6 +1,6 @@
-# Is it soup? House lookup for Greater Victoria and Vancouver
+# Is it soup? House lookup for Greater Victoria, Vancouver and Burnaby
 
-> Screening facts about an address in Greater Victoria or the City of Vancouver, BC: earthquake soil, landslide areas, tsunami and flood
+> Screening facts about an address in Greater Victoria, the City of Vancouver or the City of Burnaby, BC: earthquake soil, landslide areas, tsunami and flood
 > zones, sea level rise, lot steepness,
 > roads, nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
 
@@ -14,8 +14,9 @@ Needs git and Node 18 or newer. Nothing to install. The clone needs network acce
     cd isitsoup
     node lookup.js "675 Belleville St, Victoria"
     node lookup.js "453 W 12th Ave, Vancouver"
+    node lookup.js "4949 Canada Way, Burnaby"
 
-Include the city: an address that exists in both comes back as candidates. North and West Vancouver, UBC, Burnaby and Richmond are not covered.
+Include the city: an address that exists in more than one comes back as candidates. North and West Vancouver, UBC, New Westminster and Richmond are not covered.
 
 Input can also be `latitude,longitude` or a Google Maps link containing coordinates.
 `--radius 25|50|100` sets how far to look for worse ground (default 50).
@@ -38,12 +39,16 @@ To give the person a link that opens the same place on the map, use
 - `lot_confirmed: false` means no municipal record ties the address to a lot, so the point may be on a neighbour's. Lot size, zoning and permits are
   withheld. Ask the person for the coordinates of the house, or say these are unknown.
 - `no_data` means unknown. It never means safe, none or zero. Say that it is unknown.
+- This is about the ground and the area, not the house itself. It has no price, assessed value or year built anywhere.
 - `low_concern` and "None mapped" mean nothing shows in this data, not that there is no hazard.
 - Coverage differs by municipality. Zoning covers Victoria, Saanich, Oak Bay and Esquimalt, permits only Victoria, flood plain only
   Saanich, tsunami zones only Victoria, Saanich, Oak Bay and Esquimalt, school catchments only School District 61. Other checks say so in their own text.
 - In Vancouver there are no tsunami, sea level, school catchment or traffic count checks. `props` lists issued building permits only, so tell the
-  person to check the City's rezoning applications. `ground`, `built` (year built) and `value` (assessed value, not a price) exist only there.
+  person to check the City's rezoning applications. `ground` is what the ground is made of.
   `allowed` in a transit area is what an owner may apply for, not what is approved.
+- In Burnaby there are no tsunami, sea level, school catchment or traffic count checks. `flood` covers the Fraser River only, so say
+  that creeks such as Still Creek and the Brunette River are not mapped. `permits` goes back one year. `allowed` quotes the community plan, which is
+  what the City supports for the future, not what today's zoning permits. `ground` is as in Vancouver.
 - `landslide` is earthquake landslide hazard. `steep` is how much the lot slopes. Neither implies the other.
 - `sea` is this tool's own estimate of storm tides with sea level rise, without waves. It is not an official flood map.
 - Read the `caveats`. Levels are this tool's own screening judgement, not an official rating.

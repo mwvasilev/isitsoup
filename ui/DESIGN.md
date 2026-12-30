@@ -45,14 +45,15 @@ Rebuild: `cd ui/build && npm install && npm run build`.
    By touch, a tap within 20px of a dot opens that dot.
 14. **Show things when they become useful.** Nothing about past searches appears until there are some, and then only on tapping the address box.
 15. **One button per question.** When two maps answer the same question, they share a layer button and a small switch at the start of the legend picks
-   between them, as with the two soil maps. Name each by what it covers, say what it is in one line, and hide the switch where only one applies.
+   between them, as with Vancouver's soil maps, How soft and Made of. Name each by the question it answers, in everyday words, say what it is in one line, and hide the switch where only one applies.
+   If most people need only one, drop the switch, as in Victoria: the 2016 city soil map opens from "Show on map" when it is the one that raised the result.
 
 16. **A place can be shared.** The Share button beside the address makes a link that opens the same address or pin on the same layer.
    The address bar never fills in by itself, so sending someone the plain site address does not reveal the house being looked at.
 17. **The cover page is a poster, and shows once.** On a first visit it fills the screen; About at the end of the results opens it again. Escape closes it.
    Noodle sky, tomato soup, ink letters. `cover.js` draws the scene on a canvas: "Is it" stands still, "soup?" and the house fall in and float, and all of them can be
    grabbed and thrown. It is decoration, so everything that must be read or pressed is HTML in `#cover-words`, whose top edge sets the soup's level.
-   The two city buttons are the way in: one tap picks the city and leaves through the rising soup. A shared place already has a city, so it gets one button instead.
+   The city buttons are the way in: one tap picks the city and leaves through the rising soup. A shared place already has a city, so it gets one button instead.
    Keep the words this short, and the disclaimer at 12px but always visible. If coverage changes, change the places the buttons name.
    With reduced motion on, the scene is a still picture and the page closes at once. Keep it to one phone screen (375 × 550).
    It is the only place with type larger than 20px.
@@ -69,5 +70,7 @@ Light and dark, 1440 × 860, 1000 × 860, 390 × 670 and 375 × 550 (a phone wit
 Also 390 × 670 with text at 200%: results can be opened without dragging. Screen readers hear only the place and the count (`#heard`).
 
 ## Cities
-The city switch sits beside the logo. Mark anything true of one city only with `data-city="vic"` or `data-city="van"`; `dress()` hides the rest.
+The city's name sits in the map's top right corner as a quiet label, and tapping it opens the browser's own list. People rarely change city, so it stays
+12px, never highlighted, and out of the header. The list fills itself from `city.js`, so a new city needs no new control there (the cover page's buttons are separate).
+Mark anything true of one city only with `data-city="vic"`, `"van"` or `"bur"`, or of several with `data-city="van bur"`; `dress()` hides the rest.
 Leave a layer or result out of a city where it does not apply, rather than showing it as missing.
