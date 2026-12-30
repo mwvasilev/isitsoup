@@ -26,7 +26,10 @@ b{font-weight:600}
 #cover{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:var(--sp-5);border:0;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark;background:var(--ink);color:var(--cds-text-primary)}
 #cover[open]{display:grid}
 #cover form{width:100%;max-width:30rem;margin:auto}
-#cover img{display:block;width:min(100%,16.125rem);height:auto}
+#cover picture{display:block;width:min(100%,16.125rem)}
+#cover img{display:block;width:100%;height:auto}
+/* the moving logo is a 717x400 picture whose top 200 is room for the house to fall through */
+@media not (prefers-reduced-motion:reduce){#cover img{margin-top:-27.894%;pointer-events:none}}
 #cover h2{margin:calc(1.5*var(--sp-5)) 0 var(--sp-3);padding:0;font:400 min(2rem,10vw)/1.2 var(--display);letter-spacing:0;text-wrap:balance;color:var(--cds-text-primary)}
 #cover h3{margin:var(--sp-5) 0 var(--sp-2);font-size:.875rem;font-weight:600;line-height:1.42857}
 /* a floated legend can share a line with the switch */
@@ -46,7 +49,7 @@ b{font-weight:600}
 }
 @media(max-height:38rem){
  #cover{padding-block:var(--sp-4)}
- #cover img{width:min(100%,8.0625rem)}
+ #cover picture{width:min(100%,8.0625rem)}
  #cover h2{margin-top:var(--sp-5);font-size:min(1.5rem,10vw)}
  #cover :is(h3,fieldset){margin-top:var(--sp-4)}
  #cover fieldset{margin-bottom:var(--sp-2)}

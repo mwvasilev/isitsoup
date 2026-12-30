@@ -54,7 +54,7 @@ Rebuild: `cd ui/build && npm install && npm run build`.
    It is the ink of the header, and the only place with a headline larger than 20px, or 16px text (on a large screen). Keep it to one phone screen (375 × 550).
    Its city picker is the same switch as the one beside the logo, and the two stay in step. A shared place already has a city, so the picker is left out.
    If coverage changes, change the places it names.
-   Its logo (`brand/logo-quake.svg`) moves once, for under 4 seconds, and stops on the still logo. With reduced motion on, it is the still logo. The header logo never moves.
+   Its logo (`brand/logo-plop.svg`) moves once, for about 3 seconds, and stops on the still logo. The picture has empty space on top for the house to fall through, which `#cover img` pulls out of the layout. With reduced motion on, it is the still logo. The header logo never moves.
 
 ## Voice
 Soup jokes belong in the cover page and the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once on screen: in the header, or on the cover page that hides it.
