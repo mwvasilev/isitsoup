@@ -25,7 +25,7 @@ function parse(q){
 // In Vancouver the direction comes first and can be left out or put last ("W 17th Ave", "17th Ave W"), so it counts as part of the tail.
 // Greater Victoria has streets that differ only by a leading direction (West Saanich Rd, Saanich Rd), so there it stays in the name.
 function dirLast(r){const w=r.name.split(' ');return w.length>1&&DIR.test(w[0])?{...r,name:w.slice(1).join(' '),tail:[...r.tail,w[0]]}:r}
-function index(data){const l=data.map(([st,muni,pts])=>({st,muni,pts,...split(words(st))}));l.dirs=data.length>0&&data[0][1]==='Vancouver';return l.dirs?Object.assign(l.map(dirLast),{dirs:true}):l}
+function index(data){const l=data.map(([st,muni,pts])=>({st,muni,pts,...split(words(st))}));const muni=data[0]?.[1],own=muni==='Vancouver'||muni==='Burnaby';l.dirs=muni==='Vancouver';l.vic=!own;return l.dirs?Object.assign(l.map(dirLast),{dirs:true}):l}
 const point=(r,p)=>({num:p[0],street:r.st,muni:r.muni,label:`${p[0]} ${title(r.st)}, ${r.muni}`,lat:48.3+p[1]/1e5,lon:-123.7+p[2]/1e5,unsure:p[3]!==1});
 const title=s=>s.split(' ').map(w=>w.length===1||/^[NS][EW]$/.test(w)?w:w[0]+w.slice(1).toLowerCase()).join(' ').replace(/^./,c=>c.toUpperCase());
 // returns {exact:[...], near:[...]} ; near = closest numbers on a matching street, or null if not an address
@@ -59,7 +59,7 @@ function suggest(idx,q,limit=6){
   if(!i||idx.dirs&&i===1&&DIR.test(w[0]))continue;
   // words after the street name are the city; "Victoria" is the mailing city for several municipalities
   const city=typed.slice(i).join(' ').replace(/ (bc|british columbia)( .*)?$/,'');
-  if(city&&!(r.muni.toLowerCase().startsWith(city)||!idx.dirs&&'victoria'.startsWith(city)))continue;
+  if(city&&!(r.muni.toLowerCase().startsWith(city)||idx.vic&&'victoria'.startsWith(city)))continue;
   const full=i===w.length?0:1,own=city&&r.muni.toLowerCase().startsWith(city)?0:1;
   for(const p of r.pts)if(p[0]===num)out.push([0,own,full,0,r,p]);else if(p[0].startsWith(num))out.push([1,own,full,parseInt(p[0]),r,p]);
  }

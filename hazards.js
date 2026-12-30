@@ -72,7 +72,7 @@ function water(z,muni,lat,lon,R,row){
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.','For flooding from the sea, see Sea level.'],'flood');
 }
 
-// --- Vancouver. Grids made from the Metro Vancouver Seismic Microzonation maps (Western University and ICLR, 2024).
+// --- Vancouver and Burnaby. Grids made from the Metro Vancouver Seismic Microzonation maps (Western University and ICLR, 2024).
 const GROUND={1:'glacial till',2:'sandstone rock',3:'raised beach sand and gravel',4:'raised marine silt and clay',5:'beach and stream deposits',6:'Fraser delta sand and silt',7:'fill',8:'peat'};
 const AMPV={1:['Weaker than on firm ground','less than on'],2:['Low','up to 1.5 times'],3:['Moderate','1.5 to 2 times'],4:['High','2 or more times']};
 const LIQV={1:'very low',2:'low',3:'high',4:'very high'};
@@ -117,8 +117,19 @@ function wetVan(z,muni,lat,lon,R,row){
    cov?'It does not cover street flooding or backed-up sewers in heavy rain. Ask the seller about both.':'',
    cov?'Tsunami is not rated here: the province calls this coast <a href="https://www.emergencyinfobc.gov.bc.ca/app/uploads/sites/5/2021/07/Tsunami_Zone_E.pdf" target="_blank" rel="noopener">low risk</a>. After strong shaking near the water, still move away from the shore, because a local landslide can make waves.':''],'flood');
 }
+// Burnaby. fraser is the province's mapped flood plain; low is this project's own reading of the ground heights beside it.
+function wetBur(z,muni,lat,lon,R,row){
+ const plain=zoneDist(z.fraser,lat,lon),low=zoneDist(z.low,lat,lon),cov=muni==='Burnaby',best=Math.min(plain,low);
+ const MAP='<a href="https://www.env.gov.bc.ca/wsd/public_safety/flood/maps/burnaby_4.pdf" target="_blank" rel="noopener">flood plain map</a>';
+ const [v,t]=plain===0?['In the Fraser flood plain','bad']:low===0?['Low ground by the Fraser','warn']:best<=R?[`Flood plain within ${R} m`,'warn']:cov?['Outside the Fraser flood plain','ok']:['No data here','none'];
+ return '<h2>Water</h2>'+
+  row('flood','Flood',v,t,[
+   plain===0?'A very large Fraser River flood could reach this spot if a dike failed or was overtopped.':low===0?'<b>This page\'s own estimate:</b> the ground here is under about 4 m above sea level, as low as the mapped flood plain beside it. The province\'s map does not mark it.':best<=R?'The edge of the flood plain is close, so check the ground height of the lot.':'',
+   cov||best<=R?`From the province's ${MAP}, revised in 2009. Dikes protect parts of it. Floods can also happen outside it.`:'Flood data is only included for the City of Burnaby.',
+   cov?'<b>Creeks are not mapped here.</b> Still Creek, the Brunette River and Burnaby Lake can flood in heavy rain, and so can streets and sewers. Ask the City and the seller.':''],'flood');
+}
 // all the water lines for the city whose files are given
-async function wet(layers,z,pixels,muni,lat,lon,R,row){return z.today?wetVan(z,muni,lat,lon,R,row):water(z,muni,lat,lon,R,row)+await sea(layers,pixels,muni,lat,lon,R,row)}
+async function wet(layers,z,pixels,muni,lat,lon,R,row){return z.today?wetVan(z,muni,lat,lon,R,row):z.fraser?wetBur(z,muni,lat,lon,R,row):water(z,muni,lat,lon,R,row)+await sea(layers,pixels,muni,lat,lon,R,row)}
 
 root.Hazards={codeAt,MON,SOFT,GROUND,quake,wet};
 })(typeof module!=='undefined'?module.exports:window);

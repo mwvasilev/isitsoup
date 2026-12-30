@@ -1,13 +1,13 @@
 # Is it soup?
 
-**House lookup for Greater Victoria and the City of Vancouver.** Is the ground under that house solid, or soup?
+**House lookup for Greater Victoria, the City of Vancouver and the City of Burnaby.** Is the ground under that house solid, or soup?
 
 Live at [isitsoup.com](https://isitsoup.com/).
 
-A static web page for Greater Victoria and the City of Vancouver, BC. Type a street address to see mapped earthquake soil class,
+A static web page for Greater Victoria, Vancouver and Burnaby, BC. Type a street address to see mapped earthquake soil class,
 landslide hazard, tsunami and flood zones, sea level rise, lot steepness, busy roads, nearby development, sirens,
 lot size, zoning and recent permits. Vancouver also has liquefaction as its own map, year built and assessed value,
-and leaves out tsunami zones, sea level, traffic counts and school catchments.
+and leaves out tsunami zones, sea level, traffic counts and school catchments. Burnaby is like Vancouver, but without year built and assessed value.
 
 **This is a screening aid from public regional maps, not a site assessment.** Maps are traced or simplified
 and can be wrong or out of date. Confirm anything that matters with an engineer, insurer or the municipality.
@@ -23,15 +23,15 @@ No build step. Serve this folder with any static host, or locally with `python3 
     https://isitsoup.com/#at=675+Belleville+St,+Victoria&layer=tsunami
     https://isitsoup.com/#at=48.419700,-123.370200
 
-`layer` is optional: `monahan` or `city` (soil), `gm` (shaking), `liq` (liquefaction, Vancouver only), `slope` (landslide), `tsunami`, `flood`, `sea`, `traffic`, `homes` (density),
+`layer` is optional: `monahan` or `city` (soil), `gm` (shaking), `liq` (liquefaction, Vancouver and Burnaby only), `slope` (landslide), `tsunami`, `flood`, `sea`, `traffic`, `homes` (density),
 `dev`, `amen`, `school`, `bike` or `svc` (sirens).
 
 ## For scripts and AI agents
 `node lookup.js "675 Belleville St, Victoria"` prints the same results as JSON (Node 18 or newer, nothing to install).
 [llms.txt](llms.txt) describes the output and how to report it; [AGENTS.md](AGENTS.md) is for agents changing the code.
 
-## Two cities
-`city.js` lists the cities. Greater Victoria's files are in `data/`, `lots/` and `base/`, Vancouver's in `van/` under the same names and formats,
+## Cities
+`city.js` lists the cities. Greater Victoria's files are in `data/`, `lots/` and `base/`, Vancouver's in `van/` and Burnaby's in `bur/` under the same names and formats,
 and only the city showing is loaded. The page and the script pick the city from the address, coordinates or link.
 
 ## Look and feel
@@ -75,6 +75,21 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Height limits, transit-oriented areas | Read from the City's zoning district schedules and [transit-oriented areas policy](https://guidelines.vancouver.ca/policy-rezoning-transit-oriented-areas.pdf). Areas are circles drawn around station points. The Broadway Plan area is drawn from its four border streets |
 | Development | City building permits only. Rezoning applications are not included |
 | Density | Estimated from City strata records, Statistics Canada address counts and Overture building shapes |
+| Steepness | Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada) |
+| Schools, hospitals, police, ambulance | DataBC |
+| Roads, streets, shops, beaches, trails | (c) OpenStreetMap contributors (ODbL) and Overture Maps |
+
+### Burnaby
+| Layer | Source |
+|---|---|
+| Soil class, ground type, shaking, liquefaction, landslide | As for Vancouver, on the same terms |
+| Flood plain | Province of British Columbia, [Lower Mainland dikes and flood plain map](https://www.env.gov.bc.ca/wsd/public_safety/flood/maps/burnaby_4.pdf) for Burnaby, revised October 2009, traced to about 10 m. The low ground beside it is this project's estimate: under about 4 m above sea level in the federal elevation data. Creek flooding is not included |
+| House numbers, zoning, community plan, bike routes, trails, parks, community centres, libraries, fire halls | City of Burnaby [open data](https://data.burnaby.ca). Contains information licensed under the [Open Government Licence - Burnaby](https://data.burnaby.ca/pages/open-government-licence) |
+| Height limits | Read from the City's [Zoning Bylaw 2026](https://www.burnaby.ca/our-city/bylaws/zoning-bylaw). Planned heights come from the [Official Community Plan](https://www.burnaby.ca/our-city/official-community-plan) layer |
+| Development | The City's [major projects list](https://www.burnaby.ca/sites/default/files/acquiadam/2024-08/Major-Development-Projects.pdf) of 24 November 2026 and its [permits issued reports](https://www.burnaby.ca/services-and-payments/permits-and-applications/building-permits-issued-and-tabulation-reports), December 2025 to December 2026. Names of applicants and contractors are left out |
+| Lot boundaries | ParcelMap BC. Contains information licensed under the Open Government Licence - British Columbia |
+| Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product. Placed on lots using the City's house number labels, then the BC Address Geocoder (Open Government Licence - British Columbia) |
+| Density | Estimated from strata lots, Statistics Canada address counts and Overture building shapes |
 | Steepness | Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada) |
 | Schools, hospitals, police, ambulance | DataBC |
 | Roads, streets, shops, beaches, trails | (c) OpenStreetMap contributors (ODbL) and Overture Maps |

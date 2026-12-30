@@ -7,11 +7,15 @@ const all={
   box:{south:48.3,north:48.75,west:-123.7,east:-123.25},ground:[[48.379,-123.622],[48.576,-123.233]],
   towns:['central saanich','north saanich','saanich','oak bay','victoria','esquimalt','view royal','colwood','langford','highlands','metchosin','sooke']},
  van:{id:'van',name:'Vancouver',area:'the City of Vancouver',dir:'van/',view:[[49.252,-123.118],12],example:'453 W 12th Ave',
-  box:{south:49.195,north:49.32,west:-123.235,east:-123.02},ground:[[49.187,-123.242],[49.327,-123.006]],
-  towns:['vancouver']}
+  box:{south:49.195,north:49.32,west:-123.235,east:-123.0235},ground:[[49.187,-123.242],[49.327,-123.006]],
+  towns:['vancouver']},
+ // Boundary Rd, at -123.0235, divides this box from Vancouver's
+ bur:{id:'bur',name:'Burnaby',area:'the City of Burnaby',dir:'bur/',view:[[49.243,-122.968],12],example:'4949 Canada Way',
+  box:{south:49.18,north:49.3,west:-123.0235,east:-122.888},ground:[[49.172,-123.036],[49.307,-122.874]],
+  towns:['burnaby']}
 };
-// neighbours people may type that neither city's data covers
-const OUTSIDE=['north vancouver','west vancouver','burnaby','richmond','surrey','new westminster','delta','coquitlam','port coquitlam','port moody','langley','white rock','ubc'];
+// neighbours people may type that no city's data covers
+const OUTSIDE=['north vancouver','west vancouver','richmond','surrey','new westminster','delta','coquitlam','port coquitlam','port moody','langley','white rock','ubc'];
 const files={};
 const City=root.City={
  all,OUTSIDE,now:all.vic,

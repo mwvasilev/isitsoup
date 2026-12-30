@@ -1,7 +1,8 @@
-// Lot size, zoning and permits (Victoria: past year; Vancouver: since 2017), from lots/*.json.
+// Lot size, zoning and permits (Victoria and Burnaby: past year; Vancouver: since 2017), from lots/*.json.
 // Lot record: [area m2, municipality, zone index, strata lots on parcel, is strata, permits, parts[rings[delta coords x1e6]], steepness]
 // Steepness: [fall in decimetres, average grade %, downhill compass point 0-7 from north, grade of the steepest parts %], or 0 where unknown.
-// Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Oak Bay, Esquimalt and Vancouver have the last two.
+// Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Oak Bay, Esquimalt, Vancouver and Burnaby have the last two.
+// Burnaby's bylaw counts storeys only, so its most metres can be 0.
 // Vancouver lots also have [year built, year of last major work, land value, building value, median strata value], or 0, and then the
 // full number of permits when only the latest are listed.
 (function(){
@@ -19,10 +20,18 @@ function sides(l){
  let best=null;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],g=Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(g),s=Math.sin(g),u=P.map(p=>p[0]*c+p[1]*s),v=P.map(p=>p[1]*c-p[0]*s),w=Math.max(...u)-Math.min(...u),h=Math.max(...v)-Math.min(...v);if(!best||w*h<best[0])best=[w*h,Math.min(w,h),Math.max(w,h)]}
  return best&&l[0]/best[0]>.9?best.slice(1):null;
 }
+// the tiles touching a box
+function tilesIn(I,s,w,n,e){
+ const want=[];
+ for(let x=Math.floor((w-I.x0)/I.dx);x<=Math.floor((e-I.x0)/I.dx);x++)for(let y=Math.floor((s-I.y0)/I.dy);y<=Math.floor((n-I.y0)/I.dy);y++)if(I.tiles.includes(x+'_'+y))want.push(loadTile(x+'_'+y));
+ return Promise.all(want);
+}
 async function find(lat,lon){
  const I=await loadIndex(),k=Math.floor((lon-I.x0)/I.dx)+'_'+Math.floor((lat-I.y0)/I.dy);
- if(!I.tiles.includes(k))return{I,lot:null};
- const t=await loadTile(k),hit=t.filter(l=>inside(l,lat,lon)).sort((a,b)=>a[0]-b[0]);
+ const under=t=>t.filter(l=>inside(l,lat,lon)).sort((a,b)=>a[0]-b[0]);
+ let t=I.tiles.includes(k)?await loadTile(k):[],hit=under(t);
+ // a lot across a tile's edge can be filed under the next tile
+ if(!hit.length){t=(await tilesIn(I,lat-.0027,lon-.0041,lat+.0027,lon+.0041)).flat();hit=under(t)}
  if(hit.length)return{I,lot:hit[0]};
  let near=null,d=30;for(const l of t){const x=dist(l,lat,lon);if(x<d){d=x;near=l}}
  return{I,lot:near,near:d};
@@ -53,8 +62,8 @@ function assessed(tax,strata,n,row){
   '2026 assessment, which reflects the market in July 2025. It is not an asking price.']:[none]);
 }
 function rows({I,lot,near},row){
- if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',[City.is('van')?'Tap inside a property on the map. Only the City of Vancouver is covered, not UBC, Burnaby or Richmond.':'Tap inside the property on the map.']);
- const[area,muni,zi,n,strata,permits,,,tax,total]=lot,van=muni==='Vancouver',ft=Math.round(area*10.7639).toLocaleString('en-CA'),sd=sides(lot),z=I.zones[zi],vic=muni==='Victoria',k=total||permits.length;
+ if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',[City.is('van')?'Tap inside a property on the map. Only the City of Vancouver is covered, not UBC or Richmond.':City.is('bur')?'Tap inside a property on the map. Only the City of Burnaby is covered, not New Westminster or Coquitlam.':'Tap inside the property on the map.']);
+ const[area,muni,zi,n,strata,permits,,,tax,total]=lot,van=muni==='Vancouver',ft=Math.round(area*10.7639).toLocaleString('en-CA'),sd=sides(lot),z=I.zones[zi],year=muni==='Victoria'||muni==='Burnaby',bur=muni==='Burnaby',k=total||permits.length;
  return '<h2>Property</h2>'+
  row('size','Lot size',`${ft} sq ft`,'',[
   `${area.toLocaleString('en-CA')} m²${sd?`, about ${Math.round(sd[0]*3.281)} × ${Math.round(sd[1]*3.281)} ft`:''}. ${esc(muni)}.`,
@@ -63,11 +72,11 @@ function rows({I,lot,near},row){
   van?'From City of Vancouver parcels. Lots assessed as one property are shown together. A survey governs.':'From the provincial parcel map; a survey governs.'])+
  steep(lot,row)+
  (van?assessed(tax,strata,n,row):'')+
- row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'',van?'Confirm with the City. Heritage, area plans and transit areas can change what is allowed.':'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
- row('permits','Permits',van?k?`${k} since 2017`:'None since 2017':vic?k?`${k} in the past year`:'None in the past year':'No data here',vic||van?'':'none',vic||van?[
+ row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'',van||bur?'Confirm with the City. Heritage, area plans and transit areas can change what is allowed.':'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
+ row('permits','Permits',van?k?`${k} since 2017`:'None since 2017':year?k?`${k} in the past year`:'None in the past year':'No data here',year||van?'':'none',year||van?[
   k?`<ul class="items">${permits.map(p=>`<li><b>${esc(p[2])}</b><span>${day(p[1])}</span><div>${esc(p[3])}${p[3]?'<br>':''}${esc(p[0])}${p[4]>0?`, $${p[4].toLocaleString('en-CA')}`:''}</div></li>`).join('')}</ul>`:'',
   k>permits.length?`${k-permits.length} older ${k-permits.length===1?'permit is':'permits are'} not listed.`:'',
-  van?'Building permits issued by the City of Vancouver from January 2017 to December 2026, from its open data. Trades permits such as electrical and gas are not included, and some permits cannot be matched to a lot.':'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Only included for the City of Victoria. Ask ${esc(muni)} for this property's permit history.`]);
+  van?'Building permits issued by the City of Vancouver from January 2017 to December 2026, from its open data. Trades permits such as electrical and gas are not included, and some permits cannot be matched to a lot.':bur?'<a href="https://www.burnaby.ca/services-and-payments/permits-and-applications/building-permits-issued-and-tabulation-reports" target="_blank" rel="noopener">Building permits issued</a> by the City of Burnaby, year to 24 Dec 2026. Trades permits are not included, and some permits cannot be matched to a lot. Older permits need a request to the City, so this says nothing about earlier work.':'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Not included for this municipality. Ask ${esc(muni)} for this property's permit history.`]);
 }
 window.Lots={
  // [municipality, zone code] at a point
@@ -81,14 +90,14 @@ window.Lots={
    const z=I.zones[l[2]];if(!z||!z[3])continue;
    const m=l===lot?0:dist(l,lat,lon),k=z[0]+z[3],was=near.get(k);if(!was||m<was[0])near.set(k,[m,z]);
   }
-  const tall=([,z])=>z[3][1]||0;
+  const tall=([,z])=>z[3][1]||z[3][0]*3.3||0;
   return[...near.values()].sort((a,b)=>tall(b)-tall(a)||a[0]-b[0]);
  },
  // every lot in the given bounds
  async view(b){
-  const I=await loadIndex(),want=[];
-  for(let x=Math.floor((b.getWest()-I.x0)/I.dx);x<=Math.floor((b.getEast()-I.x0)/I.dx);x++)for(let y=Math.floor((b.getSouth()-I.y0)/I.dy);y<=Math.floor((b.getNorth()-I.y0)/I.dy);y++)if(I.tiles.includes(x+'_'+y))want.push(loadTile(x+'_'+y));
-  return(await Promise.all(want)).flat().filter(l=>b.intersects(l.ll[0][0]));
+  // reaches a little past the bounds for lots filed under the next tile; some cities file such a lot under both
+  const all=await tilesIn(await loadIndex(),b.getSouth()-.0009,b.getWest()-.0014,b.getNorth()+.0009,b.getEast()+.0014),had=new Map();
+  return all.flat().filter(l=>{if(!b.intersects(l.ll[0][0]))return false;const k=l[0]+','+l[6][0][0],was=had.get(k)??l.tile;had.set(k,was);return was===l.tile});
  },
  // other lots whose edge is within R metres of a point
  async around(lat,lon,R){

@@ -35,7 +35,9 @@ b{font-weight:600}
 #cover-words :is(a,button){pointer-events:auto}
 #cover p{margin:0;max-width:38rem;font-size:1rem;line-height:1.4;text-wrap:balance}
 #cover #cover-ask{font:400 clamp(1.5rem,4vh,2.25rem)/1.1 var(--display)}
-#cover .cities{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);width:min(100%,34rem)}
+#cover .cities{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4);width:min(100%,46rem)}
+/* too narrow for three: Victoria on its own line, the mainland cities below it */
+@media(max-width:40rem){#cover .cities{grid-template-columns:1fr 1fr}#cover .cities button:first-child{grid-column:1/-1}}
 #cover [hidden]{display:none}
 #cover button{padding:var(--sp-3) var(--sp-4) var(--sp-4);border:0;border-radius:1.25rem;background:var(--ink);color:var(--cream);font:400 clamp(1.25rem,3.4vh,1.75rem)/1.2 var(--display);cursor:pointer;box-shadow:0 .375rem 0 var(--tomato-deep);transition:transform .12s,box-shadow .12s}
 #cover button small{display:block;margin-top:.125rem;font:400 .75rem/1.33 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.32px;text-wrap:balance}
