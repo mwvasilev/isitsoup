@@ -27,7 +27,7 @@ b{font-weight:600}
 #cover[open]{display:grid}
 #cover form{width:100%;max-width:30rem;margin:auto}
 #cover img{display:block;width:min(100%,16.125rem);height:auto}
-#cover h2{margin:calc(2*var(--sp-5)) 0 var(--sp-3);padding:0;font:400 min(2rem,10vw)/1.2 var(--display);letter-spacing:0;text-wrap:balance;color:var(--cds-text-primary)}
+#cover h2{margin:calc(1.5*var(--sp-5)) 0 var(--sp-3);padding:0;font:400 min(2rem,10vw)/1.2 var(--display);letter-spacing:0;text-wrap:balance;color:var(--cds-text-primary)}
 #cover h3{margin:var(--sp-5) 0 var(--sp-2);font-size:.875rem;font-weight:600;line-height:1.42857}
 /* a floated legend can share a line with the switch */
 #cover fieldset:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-5)}
