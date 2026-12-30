@@ -7,8 +7,8 @@
 (function(){
 let lines=null,outline=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const loadIndex=()=>City.load('lots/index.json');
-function loadTile(k){return City.load('lots/'+k+'.json',t=>{for(const [i,l] of t.entries())l.tile=k,l.i=i,l[1]=typeof l[1]==='number'?'Vancouver':l[1],l.ll=l[6].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e6,-123.7+x/1e6])}return o}));return t})}
+const loadIndex=c=>City.load('lots/index.json',undefined,c);
+function loadTile(k,c=City.now){return City.load('lots/'+k+'.json',t=>{for(const [i,l] of t.entries())l.city=c.id,l.tile=k,l.i=i,l[1]=typeof l[1]==='number'?'Vancouver':l[1],l.ll=l[6].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e6,-123.7+x/1e6])}return o}));return t},c)}
 const inRing=(lat,lon,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((a>lat)!==(d>lat)&&lon<(e-b)*(lat-a)/(d-a)+b)c=!c}return c};
 const inside=(l,lat,lon)=>l.ll.some(p=>inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h)));
 // metres from the point to the lot's edge
@@ -20,9 +20,9 @@ function sides(l){
  return best&&l[0]/best[0]>.9?best.slice(1):null;
 }
 // the tiles touching a box
-function tilesIn(I,s,w,n,e){
+function tilesIn(I,s,w,n,e,c){
  const want=[];
- for(let x=Math.floor((w-I.x0)/I.dx);x<=Math.floor((e-I.x0)/I.dx);x++)for(let y=Math.floor((s-I.y0)/I.dy);y<=Math.floor((n-I.y0)/I.dy);y++)if(I.tiles.includes(x+'_'+y))want.push(loadTile(x+'_'+y));
+ for(let x=Math.floor((w-I.x0)/I.dx);x<=Math.floor((e-I.x0)/I.dx);x++)for(let y=Math.floor((s-I.y0)/I.dy);y<=Math.floor((n-I.y0)/I.dy);y++)if(I.tiles.includes(x+'_'+y))want.push(loadTile(x+'_'+y,c));
  return Promise.all(want);
 }
 async function find(lat,lon){
@@ -78,12 +78,14 @@ window.Lots={
   const tall=([,z])=>z[3][1]||z[3][0]*3.3||0;
   return[...near.values()].sort((a,b)=>tall(b)-tall(a)||a[0]-b[0]);
  },
- // every lot in the given bounds
- async view(b){
+ // every lot in the given bounds, in one city
+ async view(b,c=City.now){
   // reaches a little past the bounds for lots filed under the next tile; some cities file such a lot under both
-  const all=await tilesIn(await loadIndex(),b.getSouth()-.0009,b.getWest()-.0014,b.getNorth()+.0009,b.getEast()+.0014),had=new Map();
+  const all=await tilesIn(await loadIndex(c),b.getSouth()-.0009,b.getWest()-.0014,b.getNorth()+.0009,b.getEast()+.0014,c),had=new Map();
   return all.flat().filter(l=>{if(!b.intersects(l.ll[0][0]))return false;const k=l[0]+','+l[6][0][0],was=had.get(k)??l.tile;had.set(k,was);return was===l.tile});
  },
+ // the same, in every city on the map
+ async shown(b){return(await Promise.all(City.shown.map(c=>this.view(b,c)))).flat()},
  // other lots whose edge is within R metres of a point
  async around(lat,lon,R){
   const a=R/111320,o=a/Math.cos(lat*Math.PI/180),l=await this.view(L.latLngBounds([lat-a,lon-o],[lat+a,lon+o]));
@@ -105,7 +107,7 @@ window.Lots={
   map.on('moveend',async()=>{
    const me=++run;if(lines){map.removeLayer(lines);lines=null}
    if(map.getZoom()<17)return;
-   const all=await Lots.view(map.getBounds());
+   const all=await Lots.shown(map.getBounds());
    if(me!==run)return;
    lines=L.layerGroup(all.map(l=>L.polygon(l.ll,{renderer,color:'#4a4f78',weight:1,opacity:.7,fill:false,interactive:false}))).addTo(map);
   });

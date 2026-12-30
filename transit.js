@@ -12,11 +12,22 @@ const DETOUR=1.3,PACE=80,MODE={sky:{max:960,late:.75,worth:2},rail:{max:960,late
 const reach=m=>MODE[m].max/DETOUR;
 const serve=(d,m,f)=>MODE[m].worth*30/(d*DETOUR/PACE+30/f+MODE[m].late);
 const dec=r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e5,-123.7+x/1e5])}return o};
-const load=()=>City.load('data/transit.json',t=>{
+const load=c=>City.load('data/transit.json',t=>{
  t.modes=t.routes.map(r=>({sky:'sky',other:'rail'})[r[1]]||'bus');
  // per hour: weekday 7 am to 7 pm, weekday evening to 11 pm, Sunday 9 am to 7 pm
  t.stops=t.stops.map(([x,y,name,e])=>{const runs=[];for(let i=0;i<e.length;i+=4)runs.push({r:e[i],day:e[i+1]/10,eve:e[i+2]/10,sun:e[i+3]/10});return{lat:48.3+y/1e5,lon:-123.7+x/1e5,name,runs}});
- t.edge=t.edge.map(dec);for(const l of t.lines)l[2]=dec(l[2]);return t});
+ t.edge=t.edge.map(dec);for(const l of t.lines)l[2]=dec(l[2]);return t},c);
+// several cities' routes and stops as one, for drawing. Each file numbers its routes its own way, so they are renumbered.
+function together(ts){
+ if(ts.length===1)return ts[0];
+ const o={routes:[],modes:[],stops:[],lines:[],soon:[]},had=new Set(),fresh=x=>{const k=JSON.stringify(x);return!had.has(k)&&had.add(k)};
+ for(const t of ts){
+  const to=t.routes.map((r,i)=>{let n=o.routes.findIndex(x=>x[0]===r[0]&&x[1]===r[1]);if(n<0){n=o.routes.push(r)-1;o.modes.push(t.modes[i])}return n});
+  for(const s of t.stops)if(fresh([s.lat,s.lon,s.name]))o.stops.push({...s,runs:s.runs.map(u=>({...u,r:to[u.r]}))});
+  o.lines.push(...t.lines.filter(fresh));o.soon.push(...t.soon.filter(fresh));
+ }
+ return o;
+}
 const total=(best,modes)=>{const top={rail:0,bus:0};let sum=0;for(let r=0;r<best.length;r++){const v=best[r],k=modes[r]==='bus'?'bus':'rail';sum+=v/2;if(v>top[k])top[k]=v}return sum+(top.rail+top.bus)/2};
 // everything within reach of a spot: the score, and for each route the stop that serves it best
 function score(t,lat,lon){
@@ -59,7 +70,7 @@ async function rows(lat,lon,row,covered,{list,note,far,flat,esc}){
 }
 // The map layer. ui: the helpers of area.js
 async function layer(opacity,{parts,dot,esc}){
- const t=await load(),off=new Set(),all=()=>[...Array(BANDS.length).keys()].map(i=>'h'+i);
+ const ts=await Promise.all(City.shown.map(load)),t=together(ts),off=new Set(),all=()=>[...Array(BANDS.length).keys()].map(i=>'h'+i);
  const wide=(p,color,weight)=>[['#fff',weight+3],[color,weight]].map(([c,w])=>L.polyline(p,{pane:'overlines',color:c,weight:w,fixed:true,interactive:false}));
  const named=(lat,lon,name,html,c)=>dot(lat,lon,c,html).bindTooltip(esc(name),{permanent:true,direction:'right',offset:[6,0],className:'school station'});
  const skies=t.stops.filter(s=>s.name&&s.runs.some(u=>t.routes[u.r][1]==='sky')),first=s=>t.routes[s.runs.find(u=>t.routes[u.r][1]==='sky').r][0];
@@ -77,28 +88,29 @@ async function layer(opacity,{parts,dot,esc}){
  const g=parts({freq:[...wide(lines(l=>l[0]==='freq'),FREQ,2),...tag('freq')],rapid:[...wide(lines(l=>l[0]==='rapid'),RAPID,5),...tag('rapid')],
   ...(t.soon.length?{soon:[L.polyline([[49.26578,-123.07896],...t.soon.map(s=>[s[1],s[2]])],{pane:'overlines',color:SOON,weight:3,dashArray:'6 7',fixed:true,interactive:false}),...t.soon.filter(s=>!skies.some(k=>Math.hypot(k.lat-s[1],k.lon-s[2])<.001)).map(s=>named(s[1],s[2],s[0],`<b>${esc(s[0])} station</b><br>${OPENING}, due to open in fall 2027`,'#fff').setStyle({color:SOON,weight:2.5}))]}:{}),
   ...Object.fromEntries(Object.entries(LINE).filter(([n])=>t.lines.some(l=>l[1]===n)).map(([n,c])=>[n.split(' ')[0].toLowerCase(),[...wide(lines(l=>l[1]===n),c,5),...skies.filter(s=>first(s)===n).map(station)]]))});
- // the heat map is painted when first shown, four pixels to a grid step, and cut to the city's edge
- let heat,f;const solid=v=>Math.min(1,v*1.4);let v=opacity;
- function paint(){
-  f=f||field(t);const Z=4,W=(f.w-1)*Z,H=(f.h-1)*Z,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H);
+ // the heat map is painted when first shown, four pixels to a grid step, one picture for each city, cut to its edge
+ const heats=[],fs=[];const solid=v=>Math.min(1,v*1.4);let v=opacity;
+ function paint(){ts.forEach(paintOne)}
+ function paintOne(t,c){
+  const f=fs[c]||(fs[c]=field(t)),Z=4,W=(f.w-1)*Z,H=(f.h-1)*Z,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H);
   const rgb=BANDS.map(b=>[1,3,5].map(i=>parseInt(b[0].slice(i,i+2),16))),show=BANDS.map((_,i)=>!off.has('h'+i));
   for(let y=0;y<H;y++){const j=y/Z|0,b=(y+.5)/Z-j;for(let X=0;X<W;X++){const i=X/Z|0,a=(X+.5)/Z-i,o=j*f.w+i;
    const n=band((f.v[o]*(1-a)+f.v[o+1]*a)*(1-b)+(f.v[o+f.w]*(1-a)+f.v[o+f.w+1]*a)*b);if(show[n])im.data.set([...rgb[n],255],(y*W+X)*4)}}
   x.putImageData(im,0,0);x.globalCompositeOperation='destination-in';x.beginPath();
   for(const r of t.edge){r.forEach(([a,o],i)=>x[i?'lineTo':'moveTo']((o-f.west)/f.dx*Z,(f.north-a)/f.dy*Z));x.closePath()}x.fill();
   const url=cv.toDataURL();
-  if(heat)heat.setUrl(url);else g.addLayer(heat=L.imageOverlay(url,[[f.north-(f.h-1)*f.dy,f.west],[f.north,f.west+(f.w-1)*f.dx]],{pane:'hazard',opacity:solid(v),fixed:true,attribution:'Transit data by permission of TransLink'}));
+  if(heats[c])heats[c].setUrl(url);else g.addLayer(heats[c]=L.imageOverlay(url,[[f.north-(f.h-1)*f.dy,f.west],[f.north,f.west+(f.w-1)*f.dx]],{pane:'hazard',opacity:solid(v),fixed:true,attribution:'Transit data by permission of TransLink'}));
  }
  const {toggle,shows,strength}=g,close=function(){(this._map||this).getContainer().classList.toggle('wide',(this._map||this).getZoom()<14)};
  g.toggle=k=>{if(!all().includes(k))return toggle(k);off.has(k)?off.delete(k):off.add(k);paint()};
  g.shows=k=>all().includes(k)?!off.has(k):shows(k);
- g.strength=x=>{v=x;strength(x);heat?.setOpacity(solid(x))};
- g.on('add',function(){if(!heat)paint();this._map.on('zoomend',close);close.call(this)}).on('remove',function(){this._map.off('zoomend',close)});
+ g.strength=x=>{v=x;strength(x);for(const h of heats)h.setOpacity(solid(x))};
+ g.on('add',function(){if(!heats.length)paint();this._map.on('zoomend',close);close.call(this)}).on('remove',function(){this._map.off('zoomend',close)});
  return g;
 }
-function legend(key,city){
+function legend(key){
  return[...BANDS.map((b,i)=>key(b[0],b[1],0,`${b[2]}`,'h'+i)).reverse(),
-  key(LINE['Expo Line'],'Expo Line',0,'SkyTrain.','expo'),key(LINE['Millennium Line'],'Millennium Line',0,'SkyTrain.','millennium'),...(city==='van'?[key(LINE['Canada Line'],'Canada Line',0,'SkyTrain.','canada'),key(SOON,'Opening 2027',0,'The Broadway Subway, due in fall 2027. The line is drawn roughly and is not in the score.','soon')]:[]),
+  key(LINE['Expo Line'],'Expo Line',0,'SkyTrain.','expo'),key(LINE['Millennium Line'],'Millennium Line',0,'SkyTrain.','millennium'),key(LINE['Canada Line'],'Canada Line',0,'SkyTrain.','canada'),key(SOON,'Opening 2027',0,'The Broadway Subway, due in fall 2027. The line is drawn roughly and is not in the score.','soon'),
   key(RAPID,'RapidBus and 99 B-Line',0,'Express buses with fewer stops.','rapid'),key(FREQ,'Frequent bus',0,'Every 15 minutes or better, all day, every day. Only that stretch of the route is drawn.','freq')];
 }
 window.Transit={rows,layer,legend,score,field,load,band,BANDS};

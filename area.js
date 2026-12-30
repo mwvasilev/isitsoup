@@ -24,11 +24,11 @@ const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3
 const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane or shoulder','A painted line only. Outside the City of Victoria this can be just a road shoulder.'],['#b28600','Shared street','A quieter street signed for bikes and cars together.']];
 const TALL='#161616';
 const SVC={h:['#c62828','Hospital emergency'],f:['#e8590c','Fire hall'],p:['#1c5fb8','Police station'],a:['#c2255c','Ambulance station']};
-const load=()=>City.load('data/area.json',d=>{
- for(const r of d.roads)r[2]=dec(r[2]);for(const e of d.em)e[1]=dec(e[1]);for(const t of d.tall)t[1]=dec(t[1]);for(const g of d.grow)g[2]=g[2].map(dec);return d});
+const load=c=>City.load('data/area.json',d=>{
+ for(const r of d.roads)r[2]=dec(r[2]);for(const e of d.em)e[1]=dec(e[1]);for(const t of d.tall)t[1]=dec(t[1]);for(const g of d.grow)g[2]=g[2].map(dec);return d},c);
 // a rec centre and its pool are listed separately, a few metres apart
 const pooled=(am,a)=>am.pts.some(b=>b[2]==='pool'&&flat(a[0],a[1],b[0],b[1])<150);
-const loadAmen=()=>City.load('data/amenities.json',a=>{for(const p of a.parks)p[2]=p[2].map(dec);return a});
+const loadAmen=c=>City.load('data/amenities.json',a=>{for(const p of a.parks)p[2]=p[2].map(dec);return a},c);
 // school catchments, by level: [school, lat, lon, boundary]. sd: outlines of the districts whose catchments are not included.
 const SCHOOL={el:['#8a3ffc','Elementary','Kindergarten to grade 5.'],mi:['#007d79','Middle','Grades 6 to 8.'],se:['#d02670','Secondary','Grades 9 to 12.']};
 const DISTRICT={61:['Greater Victoria','https://www.sd61.bc.ca/schools/school-locator/'],62:['Sooke','https://www.sd62.bc.ca/node/65'],63:['Saanich','https://saanichschools.ca/node/370']};
@@ -47,8 +47,8 @@ function schoolRow(sc,lat,lon,row){
  const d=sc.sd.find(d=>inRing(lat,lon,d[1]));
  return row('schools','Schools',d?`See district ${d[0]}`:'No data here','none',[d?`This address is in the ${DISTRICT[d[0]][0]} School District (SD${d[0]}). Its catchments are not included here. Use its ${locator(d[0],'school locator')}.`:'No school catchment covers this point.',note('Only Greater Victoria School District (SD61) catchments are included.')],'school');
 }
-const loadBuilds=()=>City.load('data/builds.json');
-const loadBike=()=>City.load('data/bike.json',b=>{for(const l of b.lines)l[2]=dec(l[2]);return b});
+const loadBuilds=c=>City.load('data/builds.json',undefined,c);
+const loadBike=c=>City.load('data/bike.json',b=>{for(const l of b.lines)l[2]=dec(l[2]);return b},c);
 const num=n=>n.toLocaleString('en-CA');
 const flat=(a,b,c,d)=>Math.hypot((a-c)*111320,(b-d)*111320*Math.cos(a*Math.PI/180));
 function lineDist(line,lat,lon){const ky=111320,kx=ky*Math.cos(lat*Math.PI/180);let best=Infinity;for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1)));best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}return best}
@@ -73,7 +73,7 @@ const list=a=>`<ul class="items">${a.filter(Boolean).map(([l,v,sub])=>`<li><b>${
 const note=t=>t?`<p class="helper">${t}</p>`:'';
 const source=p=>p[8]?`<a href="${esc(p[8])}" target="_blank" rel="noopener">${esc(p[9])}</a>`:esc(p[9]);
 const status=p=>`<span class="stage"><i style="background:${STAGE[p[6]][0]}"></i>${esc(p[7])}</span>`;
-const loadHomes=()=>City.load('data/homes.json',h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h});
+const loadHomes=c=>City.load('data/homes.json',h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h},c);
 
 // The closest apartment lots within 300 m of a spot: the first three, plus the closest of 5+ storeys.
 // m: metres to the edge of their lot, 0 on it. next: the two lots touch, or for an unconfirmed lot, under 10 m. at: where that edge is.
@@ -172,7 +172,7 @@ async function rows(lat,lon,row,lot,unsure){
  return h;
 }
 // Multi-home lots at every zoom. Houses are drawn lot by lot up close, and as whole blocks (data/house-blocks.json) further out.
-const loadBlocks=()=>City.load('data/house-blocks.json',b=>b.map(p=>p.map(dec)));
+const loadBlocks=c=>City.load('data/house-blocks.json',b=>b.map(p=>p.map(dec)),c);
 function homesLayer(hm,d,opacity){
  // near solid at the default strength, so the map matches its legend
  const renderer=L.canvas({pane:'hazard'}),houses=L.featureGroup(),solid=v=>Math.min(1,v*1.8);let v=opacity,run=0,far;
@@ -182,8 +182,8 @@ function homesLayer(hm,d,opacity){
   tall:d.tall.map(t=>L.polygon(t[1],{pane:'overlines',color:'#fff',weight:1,fillColor:TALL,fillOpacity:.9,fixed:true,interactive:false}))});
  async function draw(){
   const map=this._map||this,me=++run;let next;
-  if(map.getZoom()<16){if(far&&houses.hasLayer(far))return;const b=await loadBlocks();next=[far=far||fill(b,1)]}
-  else next=(await Lots.view(map.getBounds())).filter(l=>hm.tiles[l.tile][l.i]==='1').map(l=>fill(l.ll,1));
+  if(map.getZoom()<16){if(far&&houses.hasLayer(far))return;const b=(await Promise.all(City.shown.map(loadBlocks))).flat();next=[far=far||fill(b,1)]}
+  else next=(await Lots.shown(map.getBounds())).filter(l=>hm.tiles[l.city][l.tile][l.i]==='1').map(l=>fill(l.ll,1));
   if(me!==run)return;
   houses.clearLayers();for(const l of next)houses.addLayer(l.setStyle({fillOpacity:solid(v)}));
  }
@@ -226,9 +226,16 @@ function catchments(sc,dot,opacity){
  g.toggle('mi');g.toggle('se');
  return g;
 }
-// Leaflet layers. Lines take the colour slider; dots carry the details in a popup.
+// One city's data, or the lists of several put together. Files reach a little past the city's edge, so a thing in two of them is kept once.
+function together(files){
+ if(files.length===1)return files[0];
+ const once=a=>{const had=new Set();return a.filter(x=>{const k=JSON.stringify(x);return!had.has(k)&&had.add(k)})};
+ return Array.isArray(files[0])?once(files.flat()):Object.fromEntries(Object.keys(files[0]).filter(k=>Array.isArray(files[0][k])).map(k=>[k,once(files.flatMap(f=>f[k]||[]))]));
+}
+// Leaflet layers for every city on the map. Lines take the colour slider; dots carry the details in a popup.
 async function layers(opacity){
- const [d,hm,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),dot=(lat,lon,c,html,r=6)=>L.circleMarker([lat,lon],{pane:'dots',radius:r,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,fixed:true,bubblingMouseEvents:false}).bindPopup(html,{maxWidth:260});
+ const cities=City.shown,vic=City.is('vic');
+ const [d,hm,am,bk,bs,sc]=await Promise.all([...[load,loadHomes,loadAmen,loadBike,loadBuilds].map(f=>Promise.all(cities.map(f)).then(together)),loadSchools()]),dot=(lat,lon,c,html,r=6)=>L.circleMarker([lat,lon],{pane:'dots',radius:r,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,fixed:true,bubblingMouseEvents:false}).bindPopup(html,{maxWidth:260});
  const line=(p,c,w)=>L.polyline(p,{pane:'overlines',color:c,weight:w,opacity,stroked:true,interactive:false});
  const roads=c=>d.roads.filter(r=>r[0]===c).map(r=>line(r[2],COL[c],{1:3,2:5,3:6}[c]));
  const project=p=>dot(p[0],p[1],STAGE[p[6]][0],`<b>${esc(p[2]||'Address not given')}</b><br>${size(p)}<br>${status(p)}<br>${esc(p[3])}<br>${source(p)}`,p[4]>=10?9:p[4]<0&&!p[5]?5:7);
@@ -238,10 +245,10 @@ async function layers(opacity){
   traffic:parts({c1:roads(1),c2:roads(2),c3:roads(3),count:d.counts.filter(c=>c[3]>=2000).map(c=>dot(c[0],c[1],'#14161a',`<b>${esc(c[2]||'Street')}</b><br>${esc(count(c))}`,4))}),
   dev:parts({small:bs.map(b=>dot(b[0],b[1],BUILD,`<b>${esc(b[2])}</b><br>${esc(b[4])}<br>${esc(b[6])}<br><a href="${esc(b[7])}" target="_blank" rel="noopener">${esc(b[8])}</a>`,4)),grow:d.grow.map(g=>L.polygon(g[2],{pane:'hazard',color:GROW,weight:1,fillOpacity:opacity*.5,half:true,interactive:false})),
    ...Object.fromEntries([0,1,2,3].map(i=>['s'+i,d.props.filter(p=>p[6]===i).map(project)]))}),
-  homes:homesLayer(hm,d,opacity),
+  homes:homesLayer({multi:hm.multi,tiles:Object.fromEntries(await Promise.all(cities.map(async c=>[c.id,(await loadHomes(c)).tiles])))},d,opacity),
   amen:parts({park:am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
    ...Object.fromEntries(['rest','cafe','pub','beach','rec','lib','pool','school','groc'].map(k=>[k,k==='pool'?[...place(k),...shut]:place(k)]))}),
-  ...(City.is('vic')?{}:{transit:await Transit.layer(opacity,{parts,dot,esc})}),
+  ...(vic?{}:{transit:await Transit.layer(opacity,{parts,dot,esc})}),
   bike:parts(Object.fromEntries([3,2,1,0].map(c=>['b'+c,[L.polyline(bk.lines.filter(l=>l[0]===c).map(l=>l[2]),{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false})]]))),
   ...(sc?{school:catchments(sc,dot,opacity)}:{}),
   svc:parts({route:d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...Object.fromEntries(Object.keys(SVC).map(k=>[k,d.fac.filter(f=>f[2]===k).map(f=>dot(f[0],f[1],SVC[k][0],`<b>${esc(f[3])}</b><br>${SVC[k][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))]))})
@@ -256,22 +263,18 @@ const LEGEND={
  school:[...Object.entries(SCHOOL).map(([k,[c,t,tip]])=>key(c,t,0,tip,k)),'<span>Greater Victoria School District only.</span>'],
  svc:[...Object.entries(SVC).map(([k,[c,t]])=>key(c,t,1,'',k)),key(SVC.p[0],'City emergency route',0,'','route')]
 };
-// the same legends in Vancouver, where the data has other gaps
+// the same legends in Vancouver and Burnaby, which share a map and where the data has other gaps
 const retell=(k,from,to)=>LEGEND[k].map(t=>{if(!t.includes(`data-kind="${from}"`))return t;return to});
 const VAN={...LEGEND,
  traffic:LEGEND.traffic.filter(t=>!t.includes('data-kind="count"')),
- dev:[key(STAGE[3][0],'Permit issued',1,'A building permit for 4 or more storeys or 6 or more homes, so construction can be close or under way. Rezoning applications are not included.','s3'),
-  key(BUILD,'Small build',1,'A new house, laneway house, duplex or multiplex, or a demolition, permitted in 2026.','small'),
-  key(GROW,'Transit area or Broadway Plan',0,'City policy supports rezoning for taller buildings here. Nothing may be proposed yet.','grow')],
+ dev:[key(STAGE[1][0],'Applied',1,'Burnaby only. A rezoning application is in review. Nothing is approved and it may never be built.','s1'),
+  key(STAGE[2][0],'At council',1,'Burnaby only. Council has given the rezoning at least one reading. More approvals are still needed.','s2'),
+  key(STAGE[3][0],'Approved',1,'A building permit is issued or, in Burnaby, the rezoning is approved. Construction can be close, under way or done. Vancouver rezoning applications are not included.','s3'),
+  key(BUILD,'Small build',1,'A new house, laneway house, duplex or multiplex, or a demolition, permitted in the past year.','small'),
+  key(GROW,'Planned to grow',0,'Vancouver: transit areas and the Broadway Plan. Burnaby: land the community plan marks for 4 or more storeys. Nothing may be proposed yet.','grow')],
  bike:LEGEND.bike.slice(0,-1).map((t,i)=>i===2?key(BIKE[2][0],'Painted lane',0,'A painted line only.','b2'):t),
  svc:LEGEND.svc.slice(0,-1)};
 VAN.homes=retell('homes','h1',key(HOME[1][0],HOME[1][1],0,'Single homes and duplexes, including houses with a suite.','h1')).map(t=>t.includes('data-kind="h2"')?key(HOME[2][0],'Three or four homes',0,'A triplex or fourplex, or a house with a suite and a laneway house.','h2'):t);
-const BUR={...VAN,
- dev:[key(STAGE[1][0],'Applied',1,'A rezoning application is in review. Nothing is approved and it may never be built.','s1'),
-  key(STAGE[2][0],'At council',1,'Council has given the rezoning at least one reading. More approvals are still needed.','s2'),
-  key(STAGE[3][0],'Approved',1,'The rezoning is approved or a building permit is issued, so construction can be close, under way or done.','s3'),
-  key(BUILD,'Small build',1,'A new house, duplex or multiplex, or a demolition, permitted in the past year.','small'),
-  key(GROW,'Planned for 4+ storeys',0,'The community plan, Burnaby 2050, supports buildings of 4 or more storeys here. Nothing may be proposed yet.','grow')]};
-VAN.transit=Transit.legend(key,'van');BUR.transit=Transit.legend(key,'bur');
-window.Area={rows,layers,links,get LEGEND(){return{vic:LEGEND,van:VAN,bur:BUR}[City.now.id]},key};
+VAN.transit=Transit.legend(key);
+window.Area={rows,layers,links,get LEGEND(){return{vic:LEGEND,van:VAN}[City.region.id]},key};
 })();
