@@ -8,7 +8,7 @@ Prints JSON. [llms.txt](llms.txt) describes the output and the rules for reporti
 
 ## Changing the code
 - The page and the script share their rules: `addr.js` (address matching), `hazards.js` (earthquake and water),
-  `area.js` (neighbourhood) and `lots.js` (property). Change a rule there, not in `index.html` or `lookup.js`.
+  `area.js` (neighbourhood), `transit.js` (transit score, result and layer) and `lots.js` (property). Change a rule there, not in `index.html` or `lookup.js`.
 - `city.js` holds what differs between cities (folders, map box, place names). Load data with `City.load()`, never `fetch`, and test every city.
 - `area.js` and `lots.js` return HTML, which `lookup.js` turns into JSON. It expects lists from `list()` and
   caveats from `note()`. After changing a result, run the script and read the output.

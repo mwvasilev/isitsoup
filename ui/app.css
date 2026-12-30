@@ -287,3 +287,8 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  #opwrap,#origwrap{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* transit: station names and route numbers make way for the heat map when zoomed out */
+.wide .station,.wide .routeno{display:none}
+.leaflet-tooltip.routeno{padding:0 4px;border:0;border-radius:4px;box-shadow:none;background:#4d5358;color:#fff;font-size:12px;font-weight:600;line-height:16px}
+.leaflet-tooltip.routeno.rapid{background:#00843d}
+.leaflet-tooltip.routeno::before{content:none}
