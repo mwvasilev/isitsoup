@@ -71,8 +71,8 @@ cover.addEventListener('close',()=>{try{localStorage.setItem(KEY,'1')}catch{}sha
 <section class="mapcol" aria-label="Map">
 <div class="layers" id="layers">
 <fieldset><legend>Earthquake</legend><div class="switch">
-<label title="Soil class and ground type"><input type="radio" name="layer" value="monahan" checked>Soil</label>
-<label title="How strongly the ground shakes"><input type="radio" name="layer" value="gm">Shaking</label>
+<label title="What is under the house. Softer ground shakes more"><input type="radio" name="layer" value="monahan" checked>Soil</label>
+<label title="How much worse the ground makes an earthquake feel"><input type="radio" name="layer" value="gm">Shaking</label>
 <label data-city="van bur" title="Where wet, loose ground could act like a liquid"><input type="radio" name="layer" value="liq">Liquefaction</label>
 <label title="Where the ground could slide in an earthquake"><input type="radio" name="layer" value="slope">Landslide</label>
 </div></fieldset>
@@ -187,8 +187,8 @@ new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 // two soil maps share one Soil button, and a switch at the start of the legend picks between them. Victoria has no switch, to save room:
 // Soil is the regional map, and the 2016 city map opens only from a result it made worse, or from an older shared link
 let soil='monahan';
-const SOILMAPS={vic:[['monahan','All areas','Regional map, 2005. Good to about 5 m.'],['city','Victoria only','City study, 2016. Newer, with finer classes, but only good to about 50 m.']],
- van:[['monahan','Soil class','2024 regional map.'],['city','Ground type','2024 regional geology map.']]};
+const SOILMAPS={vic:[['monahan','Regional','Regional map, 2005. Good to about 5 m.'],['city','2016 study','2016 study, City of Victoria only. Tap Soil to go back.']],
+ van:[['monahan','How soft','How soft the ground is. 2024 regional map.'],['city','Made of','What the ground is made of. 2024 regional geology map.']]};
 SOILMAPS.bur=SOILMAPS.van;
 const soils=()=>SOILMAPS[City.now.id];
 // the Victoria map is offered only while some of it is in view; elsewhere the regional map stands in
@@ -204,7 +204,7 @@ function show(){
  $('opwrap').hidden=orig;
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':(orig&&ORIGKEY[k]||legends()[k]).join('');
  const about=soils().find(s=>s[0]===k);
- if(about&&!orig)$('legend').insertAdjacentHTML('beforeend',`<span>${about[2]}</span>`);
+ if(about&&!orig)$('legend').insertAdjacentHTML(k==='city'&&City.is('vic')?'afterbegin':'beforeend',`<span>${about[2]}</span>`);
  if(about&&vicSeen&&!City.is('vic'))$('legend').insertAdjacentHTML('afterbegin',`<span class="switch" role="radiogroup" aria-label="Soil map">${soils().map(([v,t])=>`<label><input type="radio" name="soil" value="${v}"${v===k?' checked':''}>${t}</label>`).join('')}</span>`);
  if($('legend').querySelector('[data-kind]'))$('legend').insertAdjacentHTML('afterbegin','<span class="every" role="group" aria-label="Show or hide everything on this layer"><button type="button" data-all="1">All</button><button type="button" data-all="">None</button></span>');
  pressed();

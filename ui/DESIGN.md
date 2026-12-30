@@ -45,7 +45,7 @@ Rebuild: `cd ui/build && npm install && npm run build`.
    By touch, a tap within 20px of a dot opens that dot.
 14. **Show things when they become useful.** Nothing about past searches appears until there are some, and then only on tapping the address box.
 15. **One button per question.** When two maps answer the same question, they share a layer button and a small switch at the start of the legend picks
-   between them, as with Vancouver's soil class and ground type. Name each by what it covers, say what it is in one line, and hide the switch where only one applies.
+   between them, as with Vancouver's soil maps, How soft and Made of. Name each by the question it answers, in everyday words, say what it is in one line, and hide the switch where only one applies.
    If most people need only one, drop the switch, as in Victoria: the 2016 city soil map opens from "Show on map" when it is the one that raised the result.
 
 16. **A place can be shared.** The Share button beside the address makes a link that opens the same address or pin on the same layer.

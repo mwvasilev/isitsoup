@@ -8,6 +8,8 @@ const AMP={1:'Low',2:'Low to moderate',3:'Low to high (little data; treat as mod
 const AMPRANK={1:1,2:2,4:3,3:4,5:5,6:6};
 const LIQ=['none mapped','low to moderate','moderate to high'];
 const SOFT={1:'low',2:'low',3:'moderate',4:'moderate to high',5:'high'};
+// how the two differ, in plain words; the results say it because the names alone do not
+const SOILIS='What is under the house. The softer the ground, the more it shakes.',SHAKEIS='How much worse this ground makes an earthquake feel, compared with other places. Soil is the main reason.';
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 async function codeAt(m,lat,lon,pixels){const c=Math.floor((lon-m.lon0)/m.dlon),r=Math.floor((m.lat1-lat)/m.dlat);if(c<0||r<0||c>=m.w||r>=m.h)return 0;const t=m.tiles.find(t=>c>=t.x0&&c<t.x0+t.w&&r>=t.y0&&r<t.y0+t.h);if(!t)return 0;const d=await pixels(t);const i=((r-t.y0)*t.w+(c-t.x0))*4;if(d[i+3]===0)return 0;return m.colors[d[i]+','+d[i+1]+','+d[i+2]]||0}
 async function around(m,lat,lon,R,pixels){const out=[],ml=111320,mo=111320*Math.cos(lat*Math.PI/180);for(let dy=-R;dy<=R;dy+=5)for(let dx=-R;dx<=R;dx+=5){if(dx*dx+dy*dy>R*R)continue;out.push(await codeAt(m,lat+dy/ml,lon+dx/mo,pixels))}return out}
@@ -37,14 +39,17 @@ async function quake(layers,pixels,lat,lon,R,row){
  const NA='Not mapped here',near=`within ${R} m`;
  return '<h2>Earthquake</h2>'+
   row('soil','Soil',plan?`${MON[plan][0]}, ${MON[plan][1]}${plan>here?` (${near})`:''}`:NA,plan?plan>=4?'bad':plan===3?'warn':'ok':'none',plan?[
+   SOILIS,
    `Expect ${SOFT[plan]} amplification of shaking. That wording is this page's reading of the class.`,
    plan>here?`<b>A worse class is ${near}, so plan for ${MON[plan][0]}.</b>`:'',
    `<b>Regional map (2005):</b> ${m>=1&&m<=5?MON[m][0]:'not mapped'} here${mW>m?`, ${MON[mW][0]} ${near}`:''}.`,
    c||cW?`<b>Victoria map (2016):</b> ${c?CITY[c][0]:'not mapped'} here${cW>c?`, ${CITY[cW][0]} ${near}`:''}. Good to about 50 m.`:'The Victoria map (2016) only covers the City of Victoria.']
    :['Outside the mapped area, or on water.'],cW&&CITY2MON[cW]>mW?'city':'monahan')+
   row('shake','Shaking',a?cap(AMP[a].replace(/ \(.*/,'')):NA,a?AMPRANK[a]>=5?'bad':AMPRANK[a]>=3?'warn':'ok':'none',[
+   SHAKEIS,
    a===3?'There was little data here, so treat it as moderate.':'',
    a&&AMPRANK[aW]>AMPRANK[a]?`Up to ${AMP[aW].replace(/ \(.*/,'').toLowerCase()} ${near}.`:'',
+   a&&plan>=4&&AMPRANK[a]<=2?'<b>The soil maps are more worried about this spot. When they disagree, go by the worse one.</b>':'',
    'Relative rating from the 2000 provincial map.'],'gm')+
   row('liq','Liquefaction',a||lW?l?cap(LIQ[l]):lW?`${cap(LIQ[lW])} ${near}`:'None mapped':NA,a||lW?Math.max(l,lW)===2?'bad':lW?'warn':'ok':'none',[
    l&&lW>l?`${cap(LIQ[lW])} ${near}.`:'','Liquefaction is when wet, loose soil acts like a liquid in strong shaking. From the 2000 provincial map.'],'gm')+
@@ -87,6 +92,7 @@ async function quakeVan(layers,pixels,lat,lon,R,row){
  const lv=v=>Math.floor(v/10),rare=v=>v%10,ql=lv(q),qn=lv(qW),qr=Math.max(rare(q),...far[3].map(rare));
  return '<h2>Earthquake</h2>'+
   row('soil','Soil',mW?`${MON[mW][0]}, ${MON[mW][1]}${mW>m?` (${near})`:''}`:NA,mW?mW>=4?'bad':mW===3?'warn':'ok':'none',mW?[
+   SOILIS,
    `Expect ${SOFT[mW]} amplification of shaking. That wording is this page's reading of the class.`,
    mW>m?`<b>A worse class is ${near}, so plan for ${MON[mW][0]}.</b>`:'',
    'Class read from the 2024 map of how fast the top 30 m of ground carries shaking. The map draws contours, and this page fills in between them, so a class can be off near an edge.']:['Outside the mapped area, or on water.'],'monahan')+
@@ -95,8 +101,10 @@ async function quakeVan(layers,pixels,lat,lon,R,row){
    c===8?'Peat settles under weight and over time, so ask about pilings and sloping floors.':c===7?'Fill is ground people placed. It can settle, and may be loose or hold old debris.':'',
    'From the 2024 geology map, drawn for the region. Fill on a single lot will not show.']:['Outside the mapped area, or on water.'],'city')+
   row('shake','Shaking',g?AMPV[g][0]:NA,g?g===4?'bad':g===3?'warn':'ok':'none',g?[
+   SHAKEIS,
    `Sharp shaking, the kind that affects houses most, is ${g===1?'less than':AMPV[g][1]+' what it is'} on firm ground.`,
    gW>g?`Up to ${AMPV[gW][0].toLowerCase()} ${near}.`:'',
+   mW>=4&&g<=2?'Very soft ground can dull sharp shaking, but it makes slow, rolling shaking stronger, which this map does not show. Go by the soil class here.':'',
    'For an earthquake with a 10% chance in 50 years. The 2024 map draws contours, and this page fills in between them.']:['Outside the mapped area, or on water.'],'gm')+
   row('liq','Liquefaction',qn?ql===qn?cap(LIQV[ql]):`${cap(LIQV[qn])} ${near}`:NA,qn?qn>=3?'bad':qn===2||qr>=3?'warn':'ok':'none',qn?[
    'Liquefaction is when wet, loose soil acts like a liquid in strong shaking.',
