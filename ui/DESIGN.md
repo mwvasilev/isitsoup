@@ -51,6 +51,7 @@ Rebuild: `cd ui/build && npm install && npm run build`.
    If most people need only one, drop the switch, as in Victoria: the 2016 city soil map opens from "Show on map" when it is the one that raised the result.
 
 16. **A place can be shared.** The Share button beside the address makes a link that opens the same address or pin on the same layer.
+   It sends only the link, which already names the place.
    The address bar never fills in by itself, so sending someone the plain site address does not reveal the house being looked at.
 17. **The cover page is a poster, and shows once.** On a first visit it fills the screen; About at the end of the results opens it again. Escape closes it.
    Noodle sky, tomato soup, ink letters. `cover.js` draws the scene on a canvas: "Is it" stands still, "soup?" and the house fall in and float, and all of them can be
@@ -73,6 +74,9 @@ Also 390 × 670 with text at 200%: results can be opened without dragging. Scree
 
 ## Cities
 The city's name sits in the map's top right corner as a quiet label, and tapping it opens the browser's own list. People rarely change city, so it stays
-12px, never highlighted, and out of the header. The list fills itself from `city.js`, so a new city needs no new control there (the cover page's buttons are separate).
-Mark anything true of one city only with `data-city="vic"`, `"van"` or `"bur"`, or of several with `data-city="van bur"`; `dress()` hides the rest.
+12px, never highlighted, and out of the header. The list fills itself from `city.js`; the cover page's buttons are separate.
+People pick a region, not a municipality. Vancouver and Burnaby are one choice and one map, and an address in either is found without choosing between them.
+A new neighbour joins them by naming that region in `city.js`; then update the region's `full` name and `fit` there, the small line on its cover button,
+and the shared legends (`LEGENDS.van`, and `VAN` in `area.js`), which must be true of every city on the map. Results still follow the one municipality a place is in.
+Mark anything true of one city only with `data-city="vic"`, `"van"` or `"bur"`, or of several with `data-city="van bur"`; `dress()` hides what fits no city on the map.
 Leave a layer or result out of a city where it does not apply, rather than showing it as missing.

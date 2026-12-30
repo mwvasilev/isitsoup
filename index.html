@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Is it soup? House lookup for Victoria, Vancouver and Burnaby</title>
+<title>Is it soup?</title>
 <meta name="theme-color" content="#14203a">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png">
@@ -35,7 +35,7 @@
 <h2 id="cover-title" class="cds--visually-hidden" tabindex="-1">Is it soup?</h2>
 <div id="cover-words">
 <p id="cover-ask">Where&rsquo;s the house?</p>
-<div class="cities"><button value="vic">Victoria<small>and Saanich, Oak Bay, Esquimalt</small></button><button value="van">Vancouver<small>just the city itself</small></button><button value="bur">Burnaby<small>from SFU to the Fraser</small></button></div>
+<div class="cities"><button value="vic">Victoria<small>and Saanich, Oak Bay, Esquimalt</small></button><button value="van">Vancouver<small>and Burnaby</small></button></div>
 <button class="sent" hidden>See the place you were sent</button>
 <p id="cover-what">See what it stands on, what could flood it and what&rsquo;s getting built next door.</p>
 <p class="fine">For entertainment only. The maps can be wrong or out of date, and &ldquo;no data&rdquo; doesn&rsquo;t mean safe. Ask a professional before you buy.</p>
@@ -48,7 +48,7 @@
 {
 const cover=document.getElementById('cover'),KEY='seen-cover',cities=cover.querySelector('.cities'),sent=cover.querySelector('.sent'),ask=document.getElementById('cover-ask');
 // the city used last, or just picked here. The map script reads it when it starts, and hears about later picks
-window.coverCity='vic';try{const c=localStorage.getItem('city');if([...cities.children].some(b=>b.value===c))coverCity=c}catch{}
+window.coverCity='vic';try{let c=localStorage.getItem('city');if(c==='bur')c='van';if([...cities.children].some(b=>b.value===c))coverCity=c}catch{}
 const shared=on=>{sent.hidden=!on;cities.hidden=on;ask.hidden=on};
 cities.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;coverCity=b.value;cover.dispatchEvent(new CustomEvent('city',{detail:b.value}));leaveCover()});
 sent.addEventListener('click',()=>leaveCover());
@@ -115,11 +115,11 @@ cover.addEventListener('close',()=>{try{localStorage.setItem(KEY,'1')}catch{}sha
 <p data-city="vic"><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, landslide areas to about 20 m, and the Victoria 2016 soil map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the official shapes, slightly simplified. Sea level areas are this page's own estimate, not an official flood map. Steepness is measured from 1 m lidar.</p>
 <p><b>Privacy.</b> Your past searches are saved only in this browser. They are not sent to anyone, and do not follow you to another device. To see or clear them, tap the address box while it is empty. A link you share contains the address or coordinates, so anyone who gets the link can see them. Visits to this site are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, without cookies. The count does not include addresses, searches or places you tap.</p>
 <p><b>AI agents and scripts.</b> Don't read this page by clicking through it. <a href="llms.txt">llms.txt</a> explains how to get the same results as JSON.</p>
-<p data-city="van"><b>Accuracy.</b> The earthquake maps are regional. Soil class and shaking are filled in by this page between the contours of the published maps. Against test sites the class matched 77% of the time across the region. The flood plain is the City's official shape, slightly simplified. Steepness is measured from 1 m lidar. Density is estimated. Transit areas are plain circles around station points.</p>
-<p data-city="bur"><b>Accuracy.</b> The earthquake maps are regional. Soil class and shaking are filled in by this page between the contours of the published maps. Against test sites across the region the class matched 80% of the time. The flood plain is traced from the province's 2009 map to within about 10 m, and the low ground beside it is this page's own estimate. Steepness is measured from 1 m lidar. Density is estimated.</p>
+<p data-city="van"><b>Accuracy, Vancouver.</b> The earthquake maps are regional. Soil class and shaking are filled in by this page between the contours of the published maps. Against test sites the class matched 77% of the time across the region. The flood plain is the City's official shape, slightly simplified. Steepness is measured from 1 m lidar. Density is estimated. Transit areas are plain circles around station points.</p>
+<p data-city="bur"><b>Accuracy, Burnaby.</b> The earthquake maps are regional. Soil class and shaking are filled in by this page between the contours of the published maps. Against test sites across the region the class matched 80% of the time. The flood plain is traced from the province's 2009 map to within about 10 m, and the low ground beside it is this page's own estimate. Steepness is measured from 1 m lidar. Density is estimated.</p>
 <p data-city="vic">Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Ground heights, for sea level and steepness: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada; storm tide levels from the CRD Coastal Flood Inundation Mapping, Task 2 report (2021). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Zoning in Oak Bay: the District's <a href="https://www.oakbay.ca/council-administration/bylaws-policies/oak-bay-municipal-bylaws/">Zoning Bylaw 3531</a> (to December 2026) and its April 2026 zoning map. Zoning in Esquimalt: the Township's <a href="https://www.esquimalt.ca/municipal-services/maps">zoning map</a> and Zoning Bylaw 2050 (to June 2024). Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City of Victoria's Zoning Bylaw 2018 and the Oak Bay and Esquimalt zoning bylaws. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. School locations: DataBC. School catchments: <a href="https://www.sd61.bc.ca/schools/school-catchment-boundaries">Greater Victoria School District</a>, boundaries in effect since September 2020. Bike lane types: City of Victoria open data; elsewhere the <a href="https://www.crd.ca/government-administration/data-documents/maps-geospatial-data">Capital Regional District</a> Bike Map. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data; in Oak Bay and Esquimalt, the <a href="https://tsunami.prepareyourself.ca">Capital Region tsunami map</a> by the Capital Regional District and the Province of British Columbia (all from the CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Addresses are placed on lots using address points from the City of Victoria, the District of Saanich and the Township of Esquimalt, and house numbers on Oak Bay's zoning map. Contains information licenced under the <a href="https://www.saanich.ca/assets/Local~Government/Documents/SaanichDataCatalogueLicence.pdf">Open Government Licence – District of Saanich</a>. Elsewhere, and where those have no match, the lot is not confirmed and the results say so.</p>
-<p data-city="van">Sources: earthquake maps from the <a href="https://metrovanmicromap.ca/">Metro Vancouver Seismic Microzonation Mapping Project</a> (2024), © Western University and the Institute for Catastrophic Loss Reduction, used here for personal, non-commercial planning. Classes and colours are this page's own, and the maps are not for judging a single site. Contains information licensed under the <a href="https://opendata.vancouver.ca/pages/licence/">Open Government Licence – Vancouver</a>: lots, addresses, zoning, building permits, designated flood plain, bikeways, parks, stations, community centres, libraries and fire halls, December 2026. Height limits: read from the City's <a href="https://vancouver.ca/home-property-development/zoning-and-land-use-policies-document-library.aspx">zoning schedules</a> and transit-oriented areas policy. Ground heights for steepness: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada. Homes: estimated from City strata records, Overture building shapes and addresses adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Transit: stops, routes and frequency from TransLink's <a href="https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data">schedule data</a>, in effect from 4 January 2027. Route and arrival data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service. The transit score is this page's own. Schools, hospitals, police and ambulance stations: DataBC. Roads, shops, cafes, beaches and paths: Overture Maps. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. This site is not affiliated with or endorsed by any of these bodies.</p>
-<p data-city="bur">Sources: earthquake maps from the <a href="https://metrovanmicromap.ca/">Metro Vancouver Seismic Microzonation Mapping Project</a> (2024), © Western University and the Institute for Catastrophic Loss Reduction, used here for personal, non-commercial planning. Classes and colours are this page's own, and the maps are not for judging a single site. Contains information licensed under the <a href="https://data.burnaby.ca/pages/open-government-licence">Open Government Licence – Burnaby</a>: house numbers, zoning, community plan, bike routes, trails, parks, community centres, libraries and fire halls, December 2026. Height limits: read from the City's <a href="https://www.burnaby.ca/our-city/bylaws/zoning-bylaw">Zoning Bylaw 2026</a>. Projects: the City's <a href="https://www.burnaby.ca/sites/default/files/acquiadam/2024-08/Major-Development-Projects.pdf">major projects list</a>, 24 November 2026. Permits: the City's <a href="https://www.burnaby.ca/services-and-payments/permits-and-applications/building-permits-issued-and-tabulation-reports">permits issued reports</a>. Flood plain: Province of British Columbia, <a href="https://www.env.gov.bc.ca/wsd/public_safety/flood/maps/burnaby_4.pdf">Lower Mainland dikes and flood plain map</a> (2009). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, and some address positions from the BC Address Geocoder; contains information licensed under the Open Government Licence – British Columbia. Ground heights: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada. Homes: estimated from strata lots, Overture building shapes and addresses adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Transit: stops, routes and frequency from TransLink's <a href="https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data">schedule data</a>, in effect from 4 January 2027. Route and arrival data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service. The transit score is this page's own. Schools, hospitals, police and ambulance stations: DataBC. Roads, shops, cafes, beaches and paths: Overture Maps. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. This site is not affiliated with or endorsed by any of these bodies.</p>
+<p data-city="van">Sources, Vancouver: earthquake maps from the <a href="https://metrovanmicromap.ca/">Metro Vancouver Seismic Microzonation Mapping Project</a> (2024), © Western University and the Institute for Catastrophic Loss Reduction, used here for personal, non-commercial planning. Classes and colours are this page's own, and the maps are not for judging a single site. Contains information licensed under the <a href="https://opendata.vancouver.ca/pages/licence/">Open Government Licence – Vancouver</a>: lots, addresses, zoning, building permits, designated flood plain, bikeways, parks, stations, community centres, libraries and fire halls, December 2026. Height limits: read from the City's <a href="https://vancouver.ca/home-property-development/zoning-and-land-use-policies-document-library.aspx">zoning schedules</a> and transit-oriented areas policy. Ground heights for steepness: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada. Homes: estimated from City strata records, Overture building shapes and addresses adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Transit: stops, routes and frequency from TransLink's <a href="https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data">schedule data</a>, in effect from 4 January 2027. Route and arrival data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service. The transit score is this page's own. Schools, hospitals, police and ambulance stations: DataBC. Roads, shops, cafes, beaches and paths: Overture Maps. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. This site is not affiliated with or endorsed by any of these bodies.</p>
+<p data-city="bur">Sources, Burnaby: earthquake maps from the <a href="https://metrovanmicromap.ca/">Metro Vancouver Seismic Microzonation Mapping Project</a> (2024), © Western University and the Institute for Catastrophic Loss Reduction, used here for personal, non-commercial planning. Classes and colours are this page's own, and the maps are not for judging a single site. Contains information licensed under the <a href="https://data.burnaby.ca/pages/open-government-licence">Open Government Licence – Burnaby</a>: house numbers, zoning, community plan, bike routes, trails, parks, community centres, libraries and fire halls, December 2026. Height limits: read from the City's <a href="https://www.burnaby.ca/our-city/bylaws/zoning-bylaw">Zoning Bylaw 2026</a>. Projects: the City's <a href="https://www.burnaby.ca/sites/default/files/acquiadam/2024-08/Major-Development-Projects.pdf">major projects list</a>, 24 November 2026. Permits: the City's <a href="https://www.burnaby.ca/services-and-payments/permits-and-applications/building-permits-issued-and-tabulation-reports">permits issued reports</a>. Flood plain: Province of British Columbia, <a href="https://www.env.gov.bc.ca/wsd/public_safety/flood/maps/burnaby_4.pdf">Lower Mainland dikes and flood plain map</a> (2009). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, and some address positions from the BC Address Geocoder; contains information licensed under the Open Government Licence – British Columbia. Ground heights: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada. Homes: estimated from strata lots, Overture building shapes and addresses adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Transit: stops, routes and frequency from TransLink's <a href="https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs/gtfs-data">schedule data</a>, in effect from 4 January 2027. Route and arrival data used in this product or service is provided by permission of TransLink. TransLink assumes no responsibility for the accuracy or currency of the Data used in this product or service. The transit score is this page's own. Schools, hospitals, police and ambulance stations: DataBC. Roads, shops, cafes, beaches and paths: Overture Maps. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. This site is not affiliated with or endorsed by any of these bodies.</p>
 </details>
 <footer class="by"><span>Made by Michael Vasilev</span><button type="button" id="about">About</button><a href="https://www.linkedin.com/in/michaelvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a><a href="https://github.com/mwvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></footer>
 </div>
@@ -140,7 +140,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // spot: what the results are about, [lat,lon,label,tapped on the map,lot not confirmed]. house: the last place looked up by name, to return to after a tap.
 let run=0,spot=null,house=null,houseMark;
-let L1,base,marker,circle,links,bases={},overlays={};
+let base,marker,circle,links,bases={},overlays={};
 // Addresses looked up here, newest first: [label,lat,lon]. Kept in this browser only, never in the page's files.
 const SEEN='seen-houses';
 let seen=[];
@@ -168,19 +168,21 @@ const LEGENDS={vic:{
  gm:[['104,186,172','Weaker'],['250,226,110','Low'],['240,150,50','Moderate'],['95,8,50','High']].map(([c,t],i)=>key('rgb('+c+')',t,['Less than on firm ground.','Up to 1.5 times firm ground.','1.5 to 2 times firm ground.','2 or more times firm ground.'][i]+' Sharp shaking, the kind that affects houses most.')),
  liq:[['136,199,169','Very low'],['253,229,113','Low'],['244,134,54','High'],['144,16,49','Very high']].map(([c,t])=>key('rgb('+c+')',t,'In an earthquake with a 10% chance in 50 years.')),
  slope:[['250,226,110','Low',1],['240,150,50','Moderate',2],['205,60,45','High',3],['95,8,50','Very high',4]].map(([c,t,n])=>key('rgb('+c+')',t,`Slopes could move ${['','under 1 cm','1 to 5 cm','5 to 15 cm','more than 15 cm'][n]} in a rare earthquake.`)),
- flood:[['#0d2f6b','Floods today','A 1-in-500-year storm could reach here now, with no dikes or seawalls.'],['#4a90d9','With 1 m of sea rise','A 1-in-500-year storm could reach here by about 2100.'],['#009d9a','Still Creek','Can flood in heavy rain.'],['#b7a4e0','Waves','Storm waves could reach here with 1 m of sea rise.']].map(([c,t,tip])=>key(c,t,tip)),
+ flood:[['#0d2f6b','Flood plain','Vancouver: a 1-in-500-year storm could reach here now, with no dikes or seawalls. Burnaby: the province\'s Fraser River map, revised in 2009. Dikes protect parts of it.'],['#4a90d9','Sea rise or low ground','Vancouver: a 1-in-500-year storm could reach here by about 2100, with 1 m of sea rise. Burnaby: low ground beside the flood plain, by this page\'s own estimate.'],['#009d9a','Still Creek','Can flood in heavy rain. Creeks are mapped in Vancouver only.'],['#b7a4e0','Waves','Storm waves could reach here with 1 m of sea rise.']].map(([c,t,tip])=>key(c,t,tip)),
 }};
 LEGENDS.bur={...LEGENDS.van,
  flood:[key('#0d2f6b','Fraser flood plain','The province\'s map, revised in 2009. Dikes protect parts of it.'),key('#4a90d9','Low ground beside it','This page\'s own estimate: under about 4 m above sea level. The province\'s map does not mark it.'),'<span>Creeks are not mapped.</span>'],
 };
-const legends=()=>({...LEGENDS[City.now.id],...Area.LEGEND});
+const legends=()=>({...LEGENDS[City.region.id],...Area.LEGEND});
 const ORIGKEY={
  monahan:soilKey(['38,114,0','150,205,120','245,235,120','255,170,60','230,60,60']),
  gm:shakeKey(['180,180,180','215,245,165','255,190,120','250,240,40','255,120,120','225,20,20']),
 };
 // the published map each traced layer came from
 const ORIGS={monahan:['monahan','Show the published map'],gm:['gm','Show the published 2000 map'],slope:['gm','Show the published 2000 map (landslide hazard is dotted)']};
-const map=L.map('map',{zoomSnap:0.5,minZoom:11,maxZoom:18}).setView(...City.now.view);
+const map=L.map('map',{zoomSnap:0.5,minZoom:10.5,maxZoom:18});
+const frame=()=>City.region.fit?map.fitBounds(City.region.fit,{animate:false}):map.setView(...City.region.view,{animate:false});
+frame();
 for(const [n,z] of [['ground',200],['hazard',350],['lot',410],['streets',420],['overlines',430],['labels',450],['dots',460]]){map.createPane(n).style.zIndex=z;map.getPane(n).style.pointerEvents=n==='dots'?'auto':'none'}
 map.attributionControl.setPrefix('');
 map.attributionControl.addAttribution('Streets: © OpenStreetMap contributors, Overture Maps');
@@ -191,8 +193,7 @@ new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 let soil='monahan';
 const SOILMAPS={vic:[['monahan','Regional','Regional map, 2005. Good to about 5 m.'],['city','2016 study','2016 study, City of Victoria only. Tap Soil to go back.']],
  van:[['monahan','How soft','How soft the ground is. 2024 regional map.'],['city','Made of','What the ground is made of. 2024 regional geology map.']]};
-SOILMAPS.bur=SOILMAPS.van;
-const soils=()=>SOILMAPS[City.now.id];
+const soils=()=>SOILMAPS[City.region.id];
 // the Victoria map is offered only while some of it is in view; elsewhere the regional map stands in
 let vicSeen=true;
 const layer=()=>{const k=document.querySelector('[name=layer]:checked').value;return k!=='monahan'?k:vicSeen?soil:'monahan'};
@@ -261,60 +262,62 @@ $('legend').addEventListener('click',e=>{const b=e.target.closest('[data-kind],[
   told();b.classList.add('told');b.dataset.tip=b.dataset.tip.replace('Click to','Tap again to');$('heard').textContent=b.dataset.tip;return}
  for(const x of b.dataset.kind?[b]:$('legend').querySelectorAll('[data-kind]'))if(b.dataset.kind||g.shows(x.dataset.kind)!==!!b.dataset.all)g.toggle(x.dataset.kind);
  pressed()});
-const ZCOL={tsunami:'#7b1fa2',flood:'#1565c0'},VANFLOOD=[['flood','#4a90d9'],['wave','#b7a4e0'],['creek','#009d9a'],['today','#0d2f6b']],BURFLOOD=[['fraser','#0d2f6b'],['low','#4a90d9']];
-const loadZones=()=>City.load('data/zones.json');
-const loadLayers=()=>City.load('data/layers.json');
+const ZCOL={tsunami:'#7b1fa2',flood:'#1565c0'},VANFLOOD=[['flood','#4a90d9'],['wave','#b7a4e0'],['creek','#009d9a'],['today','#0d2f6b']],BURFLOOD=[['low','#4a90d9'],['fraser','#0d2f6b']];
+const loadZones=c=>City.load('data/zones.json',undefined,c);
+const loadLayers=c=>City.load('data/layers.json',undefined,c);
 let ready;
-// load and draw the city showing; a later switch leaves this one's results unused
+// cities side by side have maps that overlap a little, so each picture is cut at its city's box
+function cut(img,[[s,w],[n,e]],b){const p=(x,of)=>Math.max(0,x/of*100).toFixed(3)+'%';return img.on('add',()=>{img.getElement().style.clipPath=`inset(${p(n-b.north,n-s)} ${p(e-b.east,e-w)} ${p(b.south-s,n-s)} ${p(b.west-w,e-w)})`})}
+// load and draw the cities of the region showing; a later switch leaves this one's results unused
 function start(){
- const city=City.now,mine=()=>city===City.now,add=o=>{if(mine()){Object.assign(overlays,o);show()}},strength=()=>+$('op').value;
+ const region=City.region,cities=City.shown,mine=()=>region===City.region,add=o=>{if(mine()){Object.assign(overlays,o);show()}},strength=()=>+$('op').value;
  const zone=(polys,c)=>polys.map(p=>L.polygon(p,{pane:'hazard',color:c,weight:1,fillOpacity:strength(),interactive:false}));
- ready=Promise.all([loadLayers(),city.id==='vic'?City.load('base/base.json'):{}]).then(([l,b])=>{
+ ready=Promise.all([Promise.all(cities.map(loadLayers)),region.id==='vic'?City.load('base/base.json'):{}]).then(([ls,b])=>{
   if(!mine())return;
-  L1=l;
   for(const k in b)bases[k]=L.layerGroup(b[k].map(t=>L.imageOverlay(t.f,[[t.s,t.w],[t.n,t.e]],{pane:'hazard'})));
-  for(const k in l){const m=l[k];overlays[k]=L.layerGroup(m.tiles.map(t=>{const n=m.lat1-t.y0*m.dlat,s=m.lat1-(t.y0+t.h)*m.dlat,w=m.lon0+t.x0*m.dlon,e=m.lon0+(t.x0+t.w)*m.dlon;return L.imageOverlay(t.f,[[s,w],[n,e]],{opacity:strength(),className:'px',pane:'hazard',attribution:city.id!=='vic'?CREDIT:''})}))}
+  const picture=(m,c)=>m.tiles.map(t=>{const n=m.lat1-t.y0*m.dlat,s=m.lat1-(t.y0+t.h)*m.dlat,w=m.lon0+t.x0*m.dlon,e=m.lon0+(t.x0+t.w)*m.dlon;const at=[[s,w],[n,e]],img=L.imageOverlay(t.f,at,{opacity:strength(),className:'px',pane:'hazard',attribution:region.id!=='vic'?CREDIT:''});return cities.length>1?cut(img,at,c.box):img});
+  for(const k in ls[0])overlays[k]=L.layerGroup(ls.flatMap((l,i)=>l[k]?picture(l[k],cities[i]):[]));
   show();
  });
  ready.catch(()=>{if(mine())say('The hazard maps did not load. Reload to try again.')});
- loadZones().then(z=>add(z.today||z.fraser?{flood:L.layerGroup((z.today?VANFLOOD:BURFLOOD).flatMap(([k,c])=>zone(z[k],c)))}:Object.fromEntries(Object.entries(ZCOL).map(([k,c])=>[k,L.layerGroup(zone(z[k],c))])))).catch(()=>{});
+ Promise.all(cities.map(loadZones)).then(zs=>{const z=zs[0];add(region.id!=='vic'?{flood:L.layerGroup(zs.flatMap(z=>[...VANFLOOD,...BURFLOOD].flatMap(([k,c])=>z[k]?zone(z[k],c):[])))}:Object.fromEntries(Object.entries(ZCOL).map(([k,c])=>[k,L.layerGroup(zone(z[k],c))])))}).catch(()=>{});
  Area.layers(strength()).then(add).catch(()=>{if(mine())say('The neighbourhood layers did not load. Reload to try again.')});
  Basemap.load(map).then(x=>{if(!mine())return;base=x;x.ground.addTo(map);show()}).catch(()=>{if(mine())say('The street map did not load. Reload to try again.')});
 }
-// which city the map shows, on the map's corner. The list is the browser's own picker, laid unseen over the name, and holds every city in city.js
+// which city the map shows, on the map's corner. The list is the browser's own picker, laid unseen over the name, and holds every region in city.js
 const Cities=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','leaflet-bar city');
- d.innerHTML=`<span id="cityname" aria-hidden="true"></span><svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg><select id="city" aria-label="City" title="Change city">${Object.values(City.all).map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>`;
+ d.innerHTML=`<span id="cityname" aria-hidden="true"></span><svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg><select id="city" aria-label="City" title="Change city">${Object.values(City.regions).map(r=>`<option value="${r.id}">${r.full}</option>`).join('')}</select>`;
  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
 new Cities({position:'topright'}).addTo(map);
-// what is only true of one city: layer switches, wording and sources
+// what is only true of some cities: layer switches, wording and sources
 function dress(){
- for(const e of document.querySelectorAll('[data-city]'))e.hidden=!e.dataset.city.split(' ').includes(City.now.id);
- $('city').value=City.now.id;$('cityname').textContent=City.now.name;
+ for(const e of document.querySelectorAll('[data-city]'))e.hidden=!City.shown.some(c=>e.dataset.city.split(' ').includes(c.id));
+ $('city').value=City.region.id;$('cityname').textContent=City.region.name;
  if(document.querySelector('[name=layer]:checked').parentNode.hidden)document.querySelector('[name=layer][value=monahan]').checked=true;
 }
 const CITY='city';
-// move the map to another city. The search box and any place looked up are left to the caller. Returns whether it changed.
+// go to another city, and if it is in another region, draw that map. The search box and any place looked up are left to the caller. Returns whether the map changed.
 function toCity(id,still){
- if(City.is(id))return false;
+ if(City.region.id===City.all[id].region){City.set(id);return false}
  clearResult();$('matches').innerHTML='';say('');
  for(const g of [...Object.values(overlays),...Object.values(bases)])map.removeLayer(g);
  if(base)for(const g of [base.ground,base.streets,base.labels])map.removeLayer(g);
  overlays={};bases={};base=null;soil='monahan';vicSeen=true;$('orig').checked=false;
  City.set(id);
- try{localStorage.setItem(CITY,id)}catch{}
+ try{localStorage.setItem(CITY,City.region.id)}catch{}
  dress();start();
- if(!still)map.setView(...City.now.view,{animate:false});
+ if(!still)frame();
  show();return true;
 }
-const swap=id=>{if(!City.is(id)){$('q').value='';toCity(id)}};
+const swap=id=>{if(City.region.id!==id){$('q').value='';toCity(id)}};
 $('city').addEventListener('change',e=>swap(e.target.value));
 $('cover').addEventListener('city',e=>swap(e.detail));
 // start in the city of an opened link, or else the one on the cover page: the one used last, or just picked there
 {
  const at=new URLSearchParams(location.hash.slice(1)).get('at'),p=at&&Addr.point(at),c=p?City.at(...p):at&&Addr.town(at);
  const id=c?.id||(at?'vic':coverCity);
- try{if(!at)localStorage.setItem(CITY,id)}catch{}
- if(City.all[id]&&id!=='vic'){City.set(id);map.setView(...City.now.view,{animate:false})}
+ try{if(!at)localStorage.setItem(CITY,City.all[id].region)}catch{}
+ if(City.all[id]&&id!=='vic'){City.set(id);frame()}
  dress();start();
 }
 Lots.attach(map);
@@ -331,8 +334,8 @@ map.on('zoomend',letters);
 function measure(){if(links)layer()==='homes'&&map.getZoom()>=15?links.addTo(map):map.removeLayer(links)}
 map.on('zoomend',measure);
 async function vicCheck(){
- if(!City.is('vic'))return;await ready;if(!City.is('vic'))return;const b=map.getBounds(),n=16,h=b.getNorth()-b.getSouth(),w=b.getEast()-b.getWest();let any=false;
- for(let i=0;i<n*n&&!any;i++)any=!!await Hazards.codeAt(L1.city,b.getSouth()+h*(i%n+.5)/n,b.getWest()+w*((i/n|0)+.5)/n,tileData);
+ if(!City.is('vic'))return;await ready;const maps=await loadLayers(City.all.vic);if(!City.is('vic'))return;const b=map.getBounds(),n=16,h=b.getNorth()-b.getSouth(),w=b.getEast()-b.getWest();let any=false;
+ for(let i=0;i<n*n&&!any;i++)any=!!await Hazards.codeAt(maps.city,b.getSouth()+h*(i%n+.5)/n,b.getWest()+w*((i/n|0)+.5)/n,tileData);
  if(any!==vicSeen){vicSeen=any;if(document.querySelector('[name=layer]:checked').value==='monahan'){$('orig').checked=false;show()}}
 }
 map.on('moveend',()=>vicCheck().catch(()=>{}));
@@ -353,7 +356,7 @@ const nameOf=h=>h[2]?h[2].split(',')[0]:'the last place';
 function goHouse(){if(house){$('matches').innerHTML='';say('');look(...house)}}
 async function look(lat,lon,label,tapped,unsure){
  if(City.at(lat,lon))toCity(City.at(lat,lon).id,true);
- try{await ready}catch{return}
+ let maps;try{await ready;maps=await loadLayers(City.at(lat,lon)||City.now)}catch{return}
  if(!tapped&&touch())$('q').blur(); // puts the phone's keyboard away
  const me=++run,R=+$('rad').value;spot=[lat,lon,label,tapped,unsure];if(!tapped)house=spot;
  if(houseMark){map.removeLayer(houseMark);houseMark=null}
@@ -377,8 +380,8 @@ async function look(lat,lon,label,tapped,unsure){
  const fill=(id,p,what)=>p.then(h=>{if(me===run)$(id).innerHTML=h}).catch(()=>{failed=true;if(me===run)$(id).innerHTML=`<p class="helper">${what} did not load. Look the address up again.</p>`}).then(()=>{if(me===run&&!--left)tally(failed)});
  for(const id of ['quake','water','area','lot'])$(id).innerHTML='';
  $('quake').innerHTML='<p class="helper">Looking up…</p>';
- fill('quake',Hazards.quake(L1,tileData,lat,lon,R,row),'Earthquake results');
- fill('water',Promise.all([loadZones(),Lots.muni(lat,lon)]).then(([z,muni])=>Hazards.wet(L1,z,tileData,muni,lat,lon,R,row)),'Water results');
+ fill('quake',Hazards.quake(maps,tileData,lat,lon,R,row),'Earthquake results');
+ fill('water',Promise.all([loadZones(),Lots.muni(lat,lon)]).then(([z,muni])=>Hazards.wet(maps,z,tileData,muni,lat,lon,R,row)),'Water results');
  fill('area',Lots.about(lat,lon).then(a=>Area.rows(lat,lon,row,a,unsure)),'Neighbourhood results');
  fill('lot',Lots.rows(map,lat,lon,row,()=>me===run,unsure),'Property details');
 }
@@ -390,10 +393,17 @@ function tally(failed){
  $('heard').textContent=`${$('place').firstChild.textContent}: ${[...$('tally').children].map(e=>e.textContent).join(', ')||'Nothing flagged'}`;
 }
 function clearResult(){run++;spot=house=null;shared();if(links){map.removeLayer(links);links=null}if(houseMark){map.removeLayer(houseMark);houseMark=null}if(marker){map.removeLayer(marker);map.removeLayer(circle);marker=null}for(const id of ['place','quake','water','area','lot'])$(id).innerHTML='';$('empty').hidden=false;$('tally').textContent='Look up an address or tap the map';Lots.clearOutline(map);back.update()}
-// the address list of a city, or of the one showing
-const loadAddresses=(city=City.now)=>City.load('data/addresses.json',Addr.index,city);
+// the address list of one city
+const loadAddresses=city=>City.load('data/addresses.json',Addr.index,city);
 // the city an address belongs to, going by the place name typed with it
 const townOf=q=>{const t=Addr.town(q);return t&&t!=='outside'?t:City.now};
+// where to look for an address: the city named and then its neighbours on the same map, or without a name every city on the map
+const searched=q=>{const t=Addr.town(q);return t&&t!=='outside'?[t,...Object.values(City.all).filter(c=>c!==t&&c.region===t.region)]:City.shown};
+// suggestions from several cities take turns, full matches first
+function suggest(lists,q){
+ const l=lists.map(i=>Addr.suggest(i,q)),n=q.trim().match(/^\d+\w*/)?.[0].toUpperCase(),turns=[...Array(6).keys()].flatMap(i=>l.map(x=>x[i]).filter(Boolean));
+ return[...turns.filter(h=>h.num===n),...turns.filter(h=>h.num!==n)].slice(0,6);
+}
 function say(t){$('err').hidden=!t;$('err').textContent=t}
 function pick(h){$('matches').innerHTML='';say('');if(h.label){$('q').value=h.label;saveSeen([[h.label,h.lat,h.lon],...seen.filter(x=>x[0]!==h.label)])}look(h.lat,h.lon,h.label,false,h.unsure)}
 function choices(list){$('matches').innerHTML='';for(const h of list){const b=document.createElement('button');b.className='cds--btn cds--btn--tertiary cds--btn--sm cds--layout--size-sm';b.textContent=h.label;b.addEventListener('click',()=>pick(h));$('matches').append(b)}}
@@ -401,23 +411,25 @@ async function go(){
  shut(); const q=$('q').value; $('matches').innerHTML=''; say(''); clearResult();
  const p=Addr.point(q); if(p){look(p[0],p[1]);return}
  if(!Addr.parse(q)){say(`Type a house number and street, like ${City.now.example}, or paste coordinates or a Google Maps link.`);return}
- if(Addr.town(q)==='outside'){say('Only Greater Victoria, Vancouver and Burnaby are covered, not that municipality.');return}
- const me=run,home=townOf(q);let idx; try{idx=await loadAddresses(home)}catch{say('The address list did not load. Try again, or tap the map.');return}
- let r=Addr.find(idx,q),hs;
- // no such address in this city, and none named: it may be in another
- if(!r.exact.length&&!Addr.town(q)){
-  const o=(await Promise.all(Object.values(City.all).filter(c=>c!==home).map(c=>loadAddresses(c).then(i=>Addr.find(i,q).exact).catch(()=>[])))).flat();
+ if(Addr.town(q)==='outside'){say(`Only ${Object.values(City.regions).map(r=>r.full).join(', ')} are covered, not that municipality.`);return}
+ const me=run,home=searched(q);let lists; try{lists=await Promise.all(home.map(loadAddresses))}catch{say('The address list did not load. Try again, or tap the map.');return}
+ const found=lists.map(i=>Addr.find(i,q)),named=!!Addr.town(q);let hs;
+ // the city named comes first; without one, a street in two cities gives a choice
+ let r=named?found.find(f=>f.exact.length)||found[0]:{exact:found.flatMap(f=>f.exact),near:found.flatMap(f=>f.near).sort((a,b)=>a.d-b.d).slice(0,4)};
+ // no such address on this map, and no city named: it may be on another
+ if(!r.exact.length&&!named){
+  const o=(await Promise.all(Object.values(City.all).filter(c=>!home.includes(c)).map(c=>loadAddresses(c).then(i=>Addr.find(i,q).exact).catch(()=>[])))).flat();
   if(o.length)r={exact:o,near:[]};
  }
  if(me!==run)return;
  if(r.exact.length===1)pick(r.exact[0]);
  else if(r.exact.length){say('More than one match. Choose one:');choices(r.exact)}
  else if(r.near.length){say('That number is not in the address list. Closest numbers on that street:');choices(r.near)}
- else if((hs=Addr.suggest(idx,q)).length===1)pick(hs[0]);
+ else if((hs=suggest(lists,q)).length===1)pick(hs[0]);
  else if(hs.length){say('Choose an address:');choices(hs)}
  else say('No match in the mapped area. Check the spelling, or tap the map.');
 }
-$('q').addEventListener('focus',()=>{loadAddresses().catch(()=>{});if(recents())$('q').select()});
+$('q').addEventListener('focus',()=>{for(const c of City.shown)loadAddresses(c).catch(()=>{});if(recents())$('q').select()});
 $('go').addEventListener('click',go);
 // under the search box: address suggestions while typing, or past searches while there is nothing new in the box
 const RECENT=5;
@@ -440,11 +452,11 @@ function recents(all){
 }
 async function hint(){
  if(recents())return;
- const me=++typing,q=$('q').value;let idx;
+ const me=++typing,q=$('q').value;let lists;
  if(!/^\D*\d+\w*[\s,]+\S/.test(q)||Addr.point(q)){shut();return}
- try{idx=await loadAddresses(townOf(q))}catch{return}
+ try{lists=await Promise.all(searched(q).map(loadAddresses))}catch{return}
  if(me!==typing)return;
- const l=Addr.suggest(idx,q);if(!l.length){shut();return}
+ const l=suggest(lists,q);if(!l.length){shut();return}
  list(l,'Matching addresses');
 }
 $('q').addEventListener('input',hint);
@@ -474,9 +486,9 @@ function shared(){
  if(at&&where(p||[0,0,at])!==where(spot))history.replaceState(null,'',location.pathname+location.search);
 }
 $('share').addEventListener('click',async()=>{
- const url=linkTo(spot),name=where(spot);
- // phones and tablets get their own share sheet; elsewhere, or if it is blocked, copy the link
- if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:name,url});return}catch(e){if(e.name==='AbortError')return}
+ const url=linkTo(spot);
+ // only the link, which already names the place. Phones and tablets get their own share sheet; elsewhere, or if it is blocked, copy the link
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({url});return}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url)}catch{say(`Copy this link: ${url}`);return}
  $('share').classList.add('done');$('share').lastChild.textContent='Link copied';
  clearTimeout(copied);copied=setTimeout(()=>{$('share').classList.remove('done');$('share').lastChild.textContent='Share'},2500);
