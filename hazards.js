@@ -104,6 +104,7 @@ async function quakeVan(layers,pixels,lat,lon,R,row){
    SHAKEIS,
    `Sharp shaking, the kind that affects houses most, is ${g===1?'less than':AMPV[g][1]+' what it is'} on firm ground.`,
    gW>g?`Up to ${AMPV[gW][0].toLowerCase()} ${near}.`:'',
+   mW>=4&&g<=2?'Very soft ground can dull sharp shaking, but it makes slow, rolling shaking stronger, which this map does not show. Go by the soil class here.':'',
    'For an earthquake with a 10% chance in 50 years. The 2024 map draws contours, and this page fills in between them.']:['Outside the mapped area, or on water.'],'gm')+
   row('liq','Liquefaction',qn?ql===qn?cap(LIQV[ql]):`${cap(LIQV[qn])} ${near}`:NA,qn?qn>=3?'bad':qn===2||qr>=3?'warn':'ok':'none',qn?[
    'Liquefaction is when wet, loose soil acts like a liquid in strong shaking.',
