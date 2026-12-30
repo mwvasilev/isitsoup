@@ -49,10 +49,15 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 
 16. **A place can be shared.** The Share button beside the address makes a link that opens the same address or pin on the same layer.
    The address bar never fills in by itself, so sending someone the plain site address does not reveal the house being looked at.
+17. **The cover page shows once.** On a first visit it fills the screen and says what this is, where it works and how far to trust it.
+   One button or Escape closes it, and About at the end of the results opens it again. A shared place loads behind it, and the button says so.
+   It is the ink of the header, and the only place with a headline larger than 20px, or 16px text (on a large screen). Keep it to one phone screen (375 × 550).
+   Its city picker is the same switch as the one beside the logo, and the two stay in step. A shared place already has a city, so the picker is left out.
+   If coverage changes, change the places it names.
 
 ## Voice
-Soup jokes belong in the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once, in the header.
-The maker's name and links are one quiet line at the end of the results, with no picture or card.
+Soup jokes belong in the cover page and the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once on screen: in the header, or on the cover page that hides it.
+The maker's name and links are one quiet line at the end of the results and of the cover page, with no picture or card.
 
 ## Adding a map layer
 Add a radio to the `.switch` in the matching `.layers` group, a legend entry, and result lines through `row()`. No new CSS should be needed.

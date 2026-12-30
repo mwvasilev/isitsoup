@@ -30,6 +30,39 @@
 <symbol id="i-linkedin" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4 H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3 H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></symbol>
 <symbol id="i-github" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M16,2a14,14,0,0,0-4.43,27.28c.7.13,1-.3,1-.67s0-1.21,0-2.38c-3.89.84-4.71-1.88-4.71-1.88A3.71,3.71,0,0,0,6.24,22.3c-1.27-.86.1-.85.1-.85A2.94,2.94,0,0,1,8.48,22.9a3,3,0,0,0,4.08,1.16,2.93,2.93,0,0,1,.88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4,5.4,0,0,1,1.44-3.76,5,5,0,0,1,.14-3.7s1.17-.38,3.85,1.43a13.3,13.3,0,0,1,7,0c2.67-1.81,3.84-1.43,3.84-1.43a5,5,0,0,1,.14,3.7,5.4,5.4,0,0,1,1.44,3.76c0,5.38-3.27,6.56-6.39,6.91a3.33,3.33,0,0,1,.95,2.59c0,1.87,0,3.38,0,3.84s.25.81,1,.67A14,14,0,0,0,16,2Z"/></symbol>
 </svg>
+<dialog id="cover" aria-labelledby="cover-title" aria-describedby="cover-limits">
+<form method="dialog">
+<img src="brand/logo.svg" alt="Is it soup?" width="258" height="72">
+<h2 id="cover-title">Is that house solid, or soup?</h2>
+<p>Look up an address to see what public maps say about it: earthquake soil, flood zones, traffic, nearby construction and zoning.</p>
+<fieldset id="cover-city"><legend>Which city?</legend><div class="switch"><label><input type="radio" name="cover-city" value="vic" checked>Victoria</label><label><input type="radio" name="cover-city" value="van">Vancouver</label></div></fieldset>
+<p data-city="vic"><b>Greater Victoria.</b> Best in Victoria, Saanich, Oak Bay and Esquimalt. Gaps in View Royal, Colwood and Langford, and little beyond.</p>
+<p data-city="van" hidden><b>Only the City of Vancouver.</b> Burnaby, Richmond, the North Shore and the rest of the Lower Mainland are not in the pot yet.</p>
+<h3>For entertainment only</h3>
+<p id="cover-limits">The maps can be wrong, rough or out of date, and so can this site. It is not professional advice or an assessment of any property. &ldquo;No data&rdquo; means unknown, not safe. Before you buy, build or insure, check with an engineer, insurer or city hall.</p>
+<button class="cds--btn cds--btn--primary" autofocus>Look up a house</button>
+<div class="by"><span>Made by Michael Vasilev</span><a href="https://www.linkedin.com/in/michaelvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a><a href="https://github.com/mwvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></div>
+</form>
+</dialog>
+<script>
+// The cover page, on a first visit only. It runs here, before the map loads, so the page does not flash up first.
+{
+const cover=document.getElementById('cover'),KEY='seen-cover',cities=document.getElementById('cover-city');
+// its city picker starts on the city used last. The map script reads it when it starts, and follows later changes
+const words=()=>{const id=cities.querySelector(':checked').value;for(const p of cover.querySelectorAll('[data-city]'))p.hidden=p.dataset.city!==id};
+try{const c=cities.querySelector(`[value=${localStorage.getItem('city')==='van'?'van':'vic'}]`);c.checked=true;words()}catch{}
+cities.addEventListener('change',words);
+// focus goes to the button, which on a short screen would scroll the start of the page out of view
+window.openCover=()=>{cover.showModal();cover.scrollTop=0};
+let seen;try{seen=localStorage.getItem(KEY)}catch{}
+if(!seen){
+ // someone sent this visitor a place, which loads behind the cover
+ if(new URLSearchParams(location.hash.slice(1)).get('at')){cover.querySelector('button').textContent='See the place you were sent';cities.hidden=true}
+ openCover();
+}
+cover.addEventListener('close',()=>{try{localStorage.setItem(KEY,'1')}catch{}cover.querySelector('button').textContent='Look up a house';cities.hidden=false});
+}
+</script>
 <div class="app" data-sheet="peek">
 <section class="find">
 <h1><img src="brand/logo.svg" alt="Is it soup?" width="129" height="36"></h1>
@@ -80,15 +113,15 @@
 <details class="about"><summary>Settings, limits and sources<svg class="icon chev" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-down"/></svg></summary>
 <label>Check for worse ground within <select id="rad" class="cds--select-input"><option value="25">25 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select></label>
 <p>If a worse class lies within that distance, the page tells you to plan for it. The 50 m default is an assumption, not from the maps.</p>
-<p><b>Not a site assessment.</b> This is a screening aid from public regional maps. Have an engineer, insurer or the municipality confirm anything that matters.</p>
+<p><b>For entertainment only, not a site assessment.</b> This is a screening aid from public regional maps. Have an engineer, insurer or the municipality confirm anything that matters.</p>
 <p data-city="vic"><b>Accuracy.</b> The Monahan map fits to about 5 m and the 2000 map to about 3 m. Liquefaction zones are good to about 25 m, landslide areas to about 20 m, and the Victoria 2016 soil map, a low-resolution scan, to about 50 m. Tsunami and flood zones are the official shapes, slightly simplified. Sea level areas are this page's own estimate, not an official flood map. Steepness is measured from 1 m lidar.</p>
-<p><b>Privacy.</b> Your past searches are saved only in this browser. They are not sent to anyone, and do not follow you to another device. To see or clear them, tap the address box while it is empty. A link you share contains the address or coordinates, so anyone who gets the link can see them.</p>
+<p><b>Privacy.</b> Your past searches are saved only in this browser. They are not sent to anyone, and do not follow you to another device. To see or clear them, tap the address box while it is empty. A link you share contains the address or coordinates, so anyone who gets the link can see them. Visits to this site are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, without cookies. The count does not include addresses, searches or places you tap.</p>
 <p><b>AI agents and scripts.</b> Don't read this page by clicking through it. <a href="llms.txt">llms.txt</a> explains how to get the same results as JSON.</p>
 <p data-city="van"><b>Accuracy.</b> The earthquake maps are regional. Soil class and shaking are filled in by this page between the contours of the published maps. Against test sites the class matched 77% of the time across the region. The flood plain is the City's official shape, slightly simplified. Steepness is measured from 1 m lidar. Density is estimated. Transit areas are plain circles around station points.</p>
 <p data-city="vic">Sources: P.A. Monahan, <a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria_Hazard_Mapping_600dpi.pdf">Soil Hazard Map of Greater Victoria</a> (<a href="https://www.caee.ca/9CCEEpdf/School%20retrofit%20papers/Victoria%20Report.pdf">report</a>); Monahan et al. 2000, <a href="https://cmscontent.nrs.gov.bc.ca/geoscience/PublicationCatalogue/GeoscienceMap/BCGS_GM2000-01.pdf">Relative Earthquake Hazard Map of Greater Victoria, GM2000-01</a> (BC Geological Survey); City of Victoria, <a href="https://www.victoria.ca/media/file/citywide-seismic-vulnerability-assessment">Citywide Seismic Vulnerability Assessment</a>, Fig. 11b (VC Structural Dynamics, 2016). Ground heights, for sea level and steepness: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada; storm tide levels from the CRD Coastal Flood Inundation Mapping, Task 2 report (2021). Lot boundaries: <a href="https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric">ParcelMap BC</a>, contains information licensed under the Open Government Licence – British Columbia. Zoning and permits: <a href="https://opendata.victoria.ca">City of Victoria</a> and <a href="https://www.saanich.ca/EN/main/local-government/data-catalogue-1.html">District of Saanich</a> open data, December 2026. Zoning in Oak Bay: the District's <a href="https://www.oakbay.ca/council-administration/bylaws-policies/oak-bay-municipal-bylaws/">Zoning Bylaw 3531</a> (to December 2026) and its April 2026 zoning map. Zoning in Esquimalt: the Township's <a href="https://www.esquimalt.ca/municipal-services/maps">zoning map</a> and Zoning Bylaw 2050 (to June 2024). Roads: City of Victoria and District of Saanich street classes, OpenStreetMap classes elsewhere. Traffic counts: City of Victoria open data (units not stated; read here as vehicles per day) and the District of Saanich's <a href="https://www.saanich.ca/assets/Community/Images/Engineering/DoS%2024hr%20TVOL%202020%20v02.pdf">2023 weekday traffic volume map</a>, read off the map, so locations are approximate. Emergency routes: City of Victoria. Development: application pages and data from the City of Victoria, Saanich, Esquimalt, Oak Bay, Colwood, View Royal and Langford, December 2026; building heights from Overture Maps and City data, with gaps; height limits read from the City of Victoria's Zoning Bylaw 2018 and the Oak Bay and Esquimalt zoning bylaws. Homes: City of Victoria building categories (2022) and, elsewhere, estimates from Statistics Canada address counts, ParcelMap BC and Overture building shapes. Shops, cafes, parks, beaches and paths: OpenStreetMap contributors and Overture Maps places. School locations: DataBC. School catchments: <a href="https://www.sd61.bc.ca/schools/school-catchment-boundaries">Greater Victoria School District</a>, boundaries in effect since September 2020. Bike lane types: City of Victoria open data; elsewhere the <a href="https://www.crd.ca/government-administration/data-documents/maps-geospatial-data">Capital Regional District</a> Bike Map. Hospitals, fire, police and ambulance stations: DataBC and municipal data. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. Tsunami zones: City of Victoria and District of Saanich open data; in Oak Bay and Esquimalt, the <a href="https://tsunami.prepareyourself.ca">Capital Region tsunami map</a> by the Capital Regional District and the Province of British Columbia (all from the CRD Coastal Flood Inundation Mapping, 2020-21). Flood plain: District of Saanich. Soil and hazard maps are traced by me from the publications above, for personal planning; the City's report is City property and this site is not affiliated with or endorsed by any of these bodies. Address search is adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Addresses are placed on lots using address points from the City of Victoria, the District of Saanich and the Township of Esquimalt, and house numbers on Oak Bay's zoning map. Contains information licenced under the <a href="https://www.saanich.ca/assets/Local~Government/Documents/SaanichDataCatalogueLicence.pdf">Open Government Licence – District of Saanich</a>. Elsewhere, and where those have no match, the lot is not confirmed and the results say so.</p>
 <p data-city="van">Sources: earthquake maps from the <a href="https://metrovanmicromap.ca/">Metro Vancouver Seismic Microzonation Mapping Project</a> (2024), © Western University and the Institute for Catastrophic Loss Reduction, used here for personal, non-commercial planning. Classes and colours are this page's own, and the maps are not for judging a single site. Contains information licensed under the <a href="https://opendata.vancouver.ca/pages/licence/">Open Government Licence – Vancouver</a>: lots, addresses, zoning, property tax report (year built, assessed values), building permits, designated flood plain, bikeways, parks, stations, community centres, libraries and fire halls, December 2026. Height limits: read from the City's <a href="https://vancouver.ca/home-property-development/zoning-and-land-use-policies-document-library.aspx">zoning schedules</a> and transit-oriented areas policy. Ground heights for steepness: Natural Resources Canada, <a href="https://open.canada.ca/data/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b">HRDEM Mosaic</a>, contains information licensed under the Open Government Licence – Canada. Homes: estimated from City strata records, Overture building shapes and addresses adapted from Statistics Canada, <a href="https://www150.statcan.gc.ca/n1/pub/46-26-0002/462600022022001-eng.htm">National Address Register</a>, December 2026; this does not constitute an endorsement by Statistics Canada of this product. Schools, hospitals, police and ambulance stations: DataBC. Roads, shops, cafes, beaches and paths: Overture Maps. Street map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps, December 2026. This site is not affiliated with or endorsed by any of these bodies.</p>
 </details>
-<footer class="by"><span>Made by Michael Vasilev</span><a href="https://www.linkedin.com/in/michaelvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a><a href="https://github.com/mwvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></footer>
+<footer class="by"><span>Made by Michael Vasilev</span><button type="button" id="about">About</button><a href="https://www.linkedin.com/in/michaelvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a><a href="https://github.com/mwvasilev" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></footer>
 </div>
 </section>
 </div>
@@ -243,7 +276,7 @@ function start(){
 // what is only true of one city: layer switches, wording and sources
 function dress(){
  for(const e of document.querySelectorAll('[data-city]'))e.hidden=e.dataset.city!==City.now.id;
- $('city').querySelector(`[value=${City.now.id}]`).checked=true;
+ for(const f of ['city','cover-city'])$(f).querySelector(`[value=${City.now.id}]`).checked=true;
  if(document.querySelector('[name=layer]:checked').parentNode.hidden)document.querySelector('[name=layer][value=monahan]').checked=true;
 }
 const CITY='city';
@@ -260,11 +293,12 @@ function toCity(id,still){
  if(!still)map.setView(...City.now.view,{animate:false});
  show();return true;
 }
-$('city').addEventListener('change',e=>{$('q').value='';toCity(e.target.value)});
-// start in the city of an opened link, or else the one used last
+for(const f of ['city','cover-city'])$(f).addEventListener('change',e=>{$('q').value='';toCity(e.target.value)});
+// start in the city of an opened link, or else the one on the cover page: the one used last, or just picked there
 {
- const at=new URLSearchParams(location.hash.slice(1)).get('at'),p=at&&Addr.point(at),c=p?City.at(...p):at&&Addr.town(at);let last;try{last=localStorage.getItem(CITY)}catch{}
- const id=c?.id||(at?'vic':last);
+ const at=new URLSearchParams(location.hash.slice(1)).get('at'),p=at&&Addr.point(at),c=p?City.at(...p):at&&Addr.town(at);
+ const id=c?.id||(at?'vic':$('cover-city').querySelector(':checked').value);
+ try{if(!at)localStorage.setItem(CITY,id)}catch{}
  if(City.all[id]&&id!=='vic'){City.set(id);map.setView(...City.now.view,{animate:false})}
  dress();start();
 }
@@ -456,8 +490,13 @@ function nearDot(e){
  return best;
 }
 map.on('click',e=>{const dot=touch()&&nearDot(e);if(dot){dot.openPopup();return}$('matches').innerHTML='';say('');look(e.latlng.lat,e.latlng.lng,'',true)});
+$('about').addEventListener('click',openCover);
 openLink();
 }
 </script>
+<!-- Visit counter. One copy covers the cover page and the lookup, which are the same page. It sends the path and any ?query, never what
+     follows a #, so an address in a shared link is not recorded. Never put an address in the path, the ?query or the title. -->
+<script data-goatcounter="https://isitsoup.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
