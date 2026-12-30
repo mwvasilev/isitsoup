@@ -4,6 +4,8 @@
    cream #FFF4DE, oat #E8D9BC, mist #C9D3E6. */
 :root,:root[data-theme]{
  --ink:#14203a;--tomato:#ff5a36;--noodle:#ffc94a;--cream:#fff4de;
+ --tomato-deep:#d93a16;--tomato-light:#ff9477;
+ --cover-sky:var(--noodle);--cover-word:var(--ink);--cover-wall:var(--cream);--cover-roof:var(--ink);
  --display:'Bagel Fat One','IBM Plex Sans',system-ui,sans-serif;
  --cds-background:light-dark(#fff4de,#14203a);
  --cds-background-inverse:light-dark(#14203a,#fff4de);

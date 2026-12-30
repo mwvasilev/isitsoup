@@ -49,12 +49,13 @@ Rebuild: `cd ui/build && npm install && npm run build`.
 
 16. **A place can be shared.** The Share button beside the address makes a link that opens the same address or pin on the same layer.
    The address bar never fills in by itself, so sending someone the plain site address does not reveal the house being looked at.
-17. **The cover page shows once.** On a first visit it fills the screen and says what this is, where it works and how far to trust it.
-   One button or Escape closes it, and About at the end of the results opens it again. A shared place loads behind it, and the button says so.
-   It is the ink of the header, and the only place with a headline larger than 20px, or 16px text (on a large screen). Keep it to one phone screen (375 × 550).
-   Its city picker is the same switch as the one beside the logo, and the two stay in step. A shared place already has a city, so the picker is left out.
-   If coverage changes, change the places it names.
-   Its logo (`brand/logo-plop.svg`) moves once, for about 3 seconds, and stops on the still logo. The picture has empty space on top for the house to fall through, which `#cover img` pulls out of the layout. With reduced motion on, it is the still logo. The header logo never moves.
+17. **The cover page is a poster, and shows once.** On a first visit it fills the screen; About at the end of the results opens it again. Escape closes it.
+   Noodle sky, tomato soup, ink letters. `cover.js` draws the scene on a canvas: "Is it" stands still, "soup?" and the house fall in and float, and all of them can be
+   grabbed and thrown. It is decoration, so everything that must be read or pressed is HTML in `#cover-words`, whose top edge sets the soup's level.
+   The two city buttons are the way in: one tap picks the city and leaves through the rising soup. A shared place already has a city, so it gets one button instead.
+   Keep the words this short, and the disclaimer at 12px but always visible. If coverage changes, change the places the buttons name.
+   With reduced motion on, the scene is a still picture and the page closes at once. Keep it to one phone screen (375 × 550).
+   It is the only place with type larger than 20px.
 
 ## Voice
 Soup jokes belong in the cover page and the welcome panel only. Results stay plain, because people make big decisions with them. The logo appears once on screen: in the header, or on the cover page that hides it.
