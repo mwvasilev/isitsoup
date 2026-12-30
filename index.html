@@ -179,7 +179,8 @@ map.attributionControl.setPrefix('');
 map.attributionControl.addAttribution('Streets: © OpenStreetMap contributors, Overture Maps');
 const CREDIT='Earthquake: © Western University, ICLR';
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
-// two soil maps share one Soil button; the switch at the start of the legend picks between them
+// two soil maps share one Soil button, and a switch at the start of the legend picks between them. Victoria has no switch, to save room:
+// Soil is the regional map, and the 2016 city map opens only from a result it made worse, or from an older shared link
 let soil='monahan';
 const SOILMAPS={vic:[['monahan','All areas','Regional map, 2005. Good to about 5 m.'],['city','Victoria only','City study, 2016. Newer, with finer classes, but only good to about 50 m.']],
  van:[['monahan','Soil class','2024 regional map.'],['city','Ground type','2024 regional geology map.']]};
@@ -198,7 +199,7 @@ function show(){
  $('legend').innerHTML=orig&&k==='slope'?'Dense dots: high. Sparse dots: moderate.':(orig&&ORIGKEY[k]||legends()[k]).join('');
  const about=soils().find(s=>s[0]===k);
  if(about&&!orig)$('legend').insertAdjacentHTML('beforeend',`<span>${about[2]}</span>`);
- if(about&&vicSeen)$('legend').insertAdjacentHTML('afterbegin',`<span class="switch" role="radiogroup" aria-label="Soil map">${soils().map(([v,t])=>`<label><input type="radio" name="soil" value="${v}"${v===k?' checked':''}>${t}</label>`).join('')}</span>`);
+ if(about&&vicSeen&&!City.is('vic'))$('legend').insertAdjacentHTML('afterbegin',`<span class="switch" role="radiogroup" aria-label="Soil map">${soils().map(([v,t])=>`<label><input type="radio" name="soil" value="${v}"${v===k?' checked':''}>${t}</label>`).join('')}</span>`);
  if($('legend').querySelector('[data-kind]'))$('legend').insertAdjacentHTML('afterbegin','<span class="every" role="group" aria-label="Show or hide everything on this layer"><button type="button" data-all="1">All</button><button type="button" data-all="">None</button></span>');
  pressed();
 }
@@ -211,6 +212,8 @@ function pressed(){
 $('legend').addEventListener('change',e=>{if(e.target.name!=='soil')return;soil=e.target.value;$('orig').checked=false;show();$('legend').querySelector('[name=soil]:checked').focus()});
 function pickLayer(k){if(soils().some(s=>s[0]===k)){soil=k;k='monahan'}document.querySelector(`[name=layer][value=${k}]`).checked=true;$('orig').checked=false;show();reveal();sheet('peek')}
 $('layers').addEventListener('change',()=>{$('orig').checked=false;show();reveal()});
+// the Soil button leads back from the 2016 map, even though it is already chosen
+$('layers').addEventListener('click',e=>{if(e.target.value==='monahan'&&City.is('vic')&&soil!=='monahan'){soil='monahan';show()}});
 // on a phone the layer switches are one sideways strip, so bring the chosen one into it
 function reveal(){const s=$('layers'),b=document.querySelector('[name=layer]:checked').parentNode.getBoundingClientRect(),o=s.getBoundingClientRect();s.scrollBy({left:b.left+b.width/2-o.left-o.width/2,behavior:'smooth'})}
 // Phone only: results sit in a sheet under the map. peek shows its heading, half shares the screen with the map, full covers the map.
