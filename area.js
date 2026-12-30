@@ -24,20 +24,19 @@ const AMEN={groc:['#0f62fe','Groceries','Supermarkets and grocers.'],cafe:['#8a3
 const BIKE=[['#198038','Trail or path','Off-road, away from cars.'],['#0f62fe','Separated lane','On or beside a road, with a barrier or curb between bikes and cars.'],['#8a3ffc','Painted lane or shoulder','A painted line only. Outside the City of Victoria this can be just a road shoulder.'],['#b28600','Shared street','A quieter street signed for bikes and cars together.']];
 const TALL='#161616';
 const SVC={h:['#c62828','Hospital emergency'],f:['#e8590c','Fire hall'],p:['#1c5fb8','Police station'],a:['#c2255c','Ambulance station']};
-let data;
-const load=()=>data||(data=fetch('data/area.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{
- for(const r of d.roads)r[2]=dec(r[2]);for(const e of d.em)e[1]=dec(e[1]);for(const t of d.tall)t[1]=dec(t[1]);for(const g of d.grow)g[2]=g[2].map(dec);return d}).catch(e=>{data=null;throw e}));
+const load=()=>City.load('data/area.json',d=>{
+ for(const r of d.roads)r[2]=dec(r[2]);for(const e of d.em)e[1]=dec(e[1]);for(const t of d.tall)t[1]=dec(t[1]);for(const g of d.grow)g[2]=g[2].map(dec);return d});
 // a rec centre and its pool are listed separately, a few metres apart
 const pooled=(am,a)=>am.pts.some(b=>b[2]==='pool'&&flat(a[0],a[1],b[0],b[1])<150);
-let amen;
-const loadAmen=()=>amen||(amen=fetch('data/amenities.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(a=>{for(const p of a.parks)p[2]=p[2].map(dec);return a}).catch(e=>{amen=null;throw e}));
+const loadAmen=()=>City.load('data/amenities.json',a=>{for(const p of a.parks)p[2]=p[2].map(dec);return a});
 // school catchments, by level: [school, lat, lon, boundary]. sd: outlines of the districts whose catchments are not included.
 const SCHOOL={el:['#8a3ffc','Elementary','Kindergarten to grade 5.'],mi:['#007d79','Middle','Grades 6 to 8.'],se:['#d02670','Secondary','Grades 9 to 12.']};
 const DISTRICT={61:['Greater Victoria','https://www.sd61.bc.ca/schools/school-locator/'],62:['Sooke','https://www.sd62.bc.ca/node/65'],63:['Saanich','https://saanichschools.ca/node/370']};
-let schools;
-const loadSchools=()=>schools||(schools=fetch('data/schools.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(s=>{for(const k in SCHOOL)for(const c of s[k])c[3]=dec(c[3]);for(const d of s.sd)d[1]=dec(d[1]);return s}).catch(e=>{schools=null;throw e}));
+// Vancouver's catchments are not published in a form that can be used here, so it has no schools file
+const loadSchools=()=>City.is('van')?Promise.resolve(null):City.load('data/schools.json',s=>{for(const k in SCHOOL)for(const c of s[k])c[3]=dec(c[3]);for(const d of s.sd)d[1]=dec(d[1]);return s});
 const locator=(n,t)=>`<a href="${DISTRICT[n][1]}" target="_blank" rel="noopener">${t}</a>`;
 function schoolRow(sc,lat,lon,row){
+ if(!sc)return '';
  const at=Object.keys(SCHOOL).map(k=>near(sc[k],c=>inRing(lat,lon,c[3])?0:lineDist(c[3],lat,lon)));
  // lots on a street edge can sit just outside the drawn line
  if(at.every(a=>a[0][0]<=30)&&!sc.sd.some(d=>inRing(lat,lon,d[1])))return row('schools','Schools',esc(at[0][0][1][0]),'',[
@@ -48,10 +47,8 @@ function schoolRow(sc,lat,lon,row){
  const d=sc.sd.find(d=>inRing(lat,lon,d[1]));
  return row('schools','Schools',d?`See district ${d[0]}`:'No data here','none',[d?`This address is in the ${DISTRICT[d[0]][0]} School District (SD${d[0]}). Its catchments are not included here. Use its ${locator(d[0],'school locator')}.`:'No school catchment covers this point.',note('Only Greater Victoria School District (SD61) catchments are included.')],'school');
 }
-let builds;
-const loadBuilds=()=>builds||(builds=fetch('data/builds.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{builds=null;throw e}));
-let bike;
-const loadBike=()=>bike||(bike=fetch('data/bike.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(b=>{for(const l of b.lines)l[2]=dec(l[2]);return b}).catch(e=>{bike=null;throw e}));
+const loadBuilds=()=>City.load('data/builds.json');
+const loadBike=()=>City.load('data/bike.json',b=>{for(const l of b.lines)l[2]=dec(l[2]);return b});
 const num=n=>n.toLocaleString('en-CA');
 const flat=(a,b,c,d)=>Math.hypot((a-c)*111320,(b-d)*111320*Math.cos(a*Math.PI/180));
 function lineDist(line,lat,lon){const ky=111320,kx=ky*Math.cos(lat*Math.PI/180);let best=Infinity;for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky,dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/((dx*dx+dy*dy)||1)));best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}return best}
@@ -76,8 +73,7 @@ const list=a=>`<ul class="items">${a.filter(Boolean).map(([l,v,sub])=>`<li><b>${
 const note=t=>t?`<p class="helper">${t}</p>`:'';
 const source=p=>p[8]?`<a href="${esc(p[8])}" target="_blank" rel="noopener">${esc(p[9])}</a>`:esc(p[9]);
 const status=p=>`<span class="stage"><i style="background:${STAGE[p[6]][0]}"></i>${esc(p[7])}</span>`;
-let homes;
-const loadHomes=()=>homes||(homes=fetch('data/homes.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h}).catch(e=>{homes=null;throw e}));
+const loadHomes=()=>City.load('data/homes.json',h=>{for(const m of h.multi)m[2]=m[2].map(dec);return h});
 
 // The closest apartment lots within 300 m of a spot: the first three, plus the closest of 5+ storeys.
 // m: metres to the edge of their lot, 0 on it. next: the two lots touch, or for an unconfirmed lot, under 10 m. at: where that edge is.
@@ -93,7 +89,7 @@ async function apartments(lat,lon,unsure){
 }
 
 async function rows(lat,lon,row,lot,unsure){
- const [d,hm,around,ap,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),apartments(lat,lon,unsure),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich';
+ const [d,hm,around,ap,am,bk,bs,sc]=await Promise.all([load(),loadHomes(),Lots.around(lat,lon,100),apartments(lat,lon,unsure),loadAmen(),loadBike(),loadBuilds(),loadSchools()]),[muni,zone]=lot,vic=muni==='Victoria',saan=muni==='Saanich',van=City.is('van'),inVan=muni==='Vancouver';
  // traffic: the nearest road of each class, worst effect first
  const rd=near(d.roads,r=>lineDist(r[2],lat,lon)),big=rd.find(r=>r[1][0]>=2),any=rd[0];
  const name=r=>esc(r[1][1]||ROAD[r[1][0]]);
@@ -106,7 +102,7 @@ async function rows(lat,lon,row,lot,unsure){
   roads.length?list(roads.map(r=>[name(r),far(r[0]),ROAD[r[1][0]]])):'',
   leadCount?`Counted on ${esc(leadCount[1][2])}, ${far(leadCount[0])} away: ${count(leadCount[1])}.`:'',
   own&&own!==leadCount?`Closest count, on ${esc(own[1][2]||'the nearest street')}: ${count(own[1])}.`:'',
-  !leadCount&&!own?(vic||saan?'No recent count close by.':'Counts are only included for the City of Victoria and Saanich.'):'',
+  !leadCount&&!own?(vic||saan?'No recent count close by.':van?'Traffic counts are not included for Vancouver.':'Counts are only included for the City of Victoria and Saanich.'):'',
   note('Road class is a proxy for traffic. Distance is to the middle of the road.')],'traffic');
  // density: how close the nearest apartments are, then lots within 100 m by type
  const tally=[0,0,0,0,0,0];for(const l of around)tally[+hm.tiles[l.tile][l.i]]++;
@@ -117,32 +113,37 @@ async function rows(lat,lon,row,lot,unsure){
   ap.length?`<b>Closest apartments</b>`+list(ap.map(x=>[key(HOME[x.a[0]][0],kind(x)),!x.m?'this lot':x.next?'next door':far(x.m),x.a[1]?`About ${num(x.a[1])} homes`:''])):'No apartment buildings known within 300 m.',
   lots?`<b>${mix} within 100 m, by lot</b>`+list(HOME.map((t,i)=>t&&tally[i]&&[key(t[0],t[1]),tally[i]])):'',
   tl&&tl[0]<2000?`Nearest building of 5 or more storeys: ${far(tl[0])}${tl[1][0]>0?` (${tl[1][0]} storeys)`:''}.`:'',
-  note(`${vic?'City parcel categories from 2022, plus newer address counts.':'Estimated from address counts, strata records and building shapes. In a test against City of Victoria records this missed about 1 in 6 multi-home lots.'} Distances run from the pin to the edge of the apartment lot. Next door means the lots touch.`)],'homes');
+  note(`${van?'Estimated from strata records, address counts and building shapes. A house with a suite and a laneway house can count as three homes.':vic?'City parcel categories from 2022, plus newer address counts.':'Estimated from address counts, strata records and building shapes. In a test against City of Victoria records this missed about 1 in 6 multi-home lots.'} Distances run from the pin to the edge of the apartment lot. Next door means the lots touch.`)],'homes');
  // proposals and permits
- const cov=vic||saan,known=PROPS.includes(muni),all=near(d.props,p=>flat(lat,lon,p[0],p[1])).filter(p=>p[0]<=400),pr=all.filter(p=>p[1][6]),p200=pr.filter(p=>p[0]<=200),top=Math.max(0,...pr.map(p=>p[1][4]));
+ const cov=vic||saan,known=PROPS.includes(muni)||inVan,all=near(d.props,p=>flat(lat,lon,p[0],p[1])).filter(p=>p[0]<=400),pr=all.filter(p=>p[1][6]),p200=pr.filter(p=>p[0]<=200),top=Math.max(0,...pr.map(p=>p[1][4]));
  const shown=[...pr,...all.filter(p=>!p[1][6])].slice(0,4);
- h+=row('props','Coming soon',pr.length?`${pr.length} within 400 m${top>=5?`, to ${top} storeys`:''}`:known?'None within 400 m':'No data here',pr.length?p200.length||top>=5?'warn':'ok':known&&muni!=='Langford'?'ok':'none',[
+ h+=row('props','Coming soon',pr.length?`${pr.length} within 400 m${top>=5?`, to ${top} storeys`:''}`:inVan?'No permits within 400 m':known?'None within 400 m':'No data here',pr.length?p200.length||top>=5?'warn':'ok':known&&muni!=='Langford'?inVan?'':'ok':'none',[
   shown.length?list(shown.map(([m,p])=>[esc(p[2]||'Address not given'),far(m),`${p[4]>0||p[5]?`${p[5]?size(p):esc(brief(p[3]))}`:esc(brief(p[3]))}<br>${status(p)}<br>${source(p)}`])):'',
   all.length>shown.length?`${all.length-shown.length} more on the map.`:'',
-  note(known?`Projects of 4 or more storeys or 6 or more homes, as of December 2026. "Applied" is the date the municipality logged the application.${muni==='Langford'?' The Langford list is incomplete.':''}`:`Not included for ${esc(muni||'this area')}. Ask the municipality.`)],'dev');
+  van&&inVan?'<b>Permits only.</b> Rezoning applications, the earliest sign of a tower, are not included. Check the City\'s <a href="https://www.shapeyourcity.ca/rezoning" target="_blank" rel="noopener">rezoning applications</a> too.':'',
+  note(inVan?'New buildings of 4 or more storeys or 6 or more homes with a building permit issued from January 2025 to December 2026. Some may be finished. Sizes are read from the permit text and can be missing.':known?`Projects of 4 or more storeys or 6 or more homes, as of December 2026. "Applied" is the date the municipality logged the application.${muni==='Langford'?' The Langford list is incomplete.':''}`:`Not included for ${esc(muni||'this area')}. Ask the municipality.`)],'dev');
  // new houses, lot splits and other small jobs close enough to hear
- const sm=near(bs,b=>flat(lat,lon,b[0],b[1])).filter(b=>b[0]<=200),s100=sm.filter(b=>b[0]<=100).length,covered=['Victoria','Saanich','Oak Bay'].includes(muni),part=muni==='Esquimalt';
+ const sm=near(bs,b=>flat(lat,lon,b[0],b[1])).filter(b=>b[0]<=200),s100=sm.filter(b=>b[0]<=100).length,covered=['Victoria','Saanich','Oak Bay','Vancouver'].includes(muni),part=muni==='Esquimalt';
  h+=row('builds','Small builds',s100?`${s100} within 100 m`:covered?'None within 100 m':part?'None listed':'No data here',sm[0]&&sm[0][0]<=50?'warn':covered?'ok':s100||part?'':'none',[
   sm.length?list(sm.slice(0,4).map(([m,b])=>[esc(b[2]),far(m),`${esc(b[4])}<br><span class="stage"><i style="background:${BUILD}"></i>${esc(b[6])}</span><br><a href="${esc(b[7])}" target="_blank" rel="noopener">${esc(b[8])}</a>`])):'',
   sm.length>4?`${sm.length-4} more within 200 m.`:'',
-  note(covered||part?`New houses, garden suites, small multiplexes, lot splits, demolitions and major additions, as of December 2026. ${part?'Esquimalt does not publish house building permits, so most will be missing.':muni==='Saanich'?'Saanich does not say whether a permit is issued, so an older one may be under way or finished.':'A file can stay open after the work ends.'}`:`Not included for ${esc(muni||'this area')}. Ask the municipality.`)],'dev');
+  note(inVan?'Building permits issued by the City in 2026 for new houses, laneway houses, duplexes, multiplexes and demolitions. Major renovations are not included.':covered||part?`New houses, garden suites, small multiplexes, lot splits, demolitions and major additions, as of December 2026. ${part?'Esquimalt does not publish house building permits, so most will be missing.':muni==='Saanich'?'Saanich does not say whether a permit is issued, so an older one may be under way or finished.':'A file can stay open after the work ends.'}`:`Not included for ${esc(muni||'this area')}. Ask the municipality.`)],'dev');
  // what zoning or growth plans allow around the lot
- const g=near(d.grow.filter(g=>g[2][0].length>3),g=>inPoly(lat,lon,g[2])?0:Math.min(...g[2].map(r=>lineDist(r,lat,lon)))).filter(g=>g[0]<=60),k=['t','v','s'].find(k=>g.some(x=>x[1][0]===k)),gx=k&&g.find(x=>x[1][0]===k),on=gx&&gx[0]===0;
+ const g=near(d.grow.filter(g=>g[2][0].length>3),g=>inPoly(lat,lon,g[2])?0:Math.min(...g[2].map(r=>lineDist(r,lat,lon)))).filter(g=>g[0]<=60),k=['t','v','s','w','r','b'].find(k=>g.some(x=>x[1][0]===k)),gx=k&&g.find(x=>x[1][0]===k),on=gx&&gx[0]===0;
  // Oak Bay and Esquimalt: the tallest building each zone allows, on this lot and those within 60 m. Parks, schools and marinas don't set the headline.
- const zoned=['Oak Bay','Esquimalt'].includes(muni),zs=zoned?await Lots.zonesNear(lat,lon,60):[],mine=zs.filter(z=>!z[0]),tallest=zs.find(([,z])=>z[3][1]&&!/^(P|M|CS)/.test(z[0])),limit=z=>z[3][0]?`${z[3][0]} storeys`:`${Math.round(z[3][1])} m`;
+ // Vancouver: the tier for the closest station decides the height the City would consider in a rezoning
+ const stop=van&&(k==='r'||k==='b')?near(d.grow.filter(x=>x[0]==='r'||x[0]==='b'),x=>flat(lat,lon,x[3],x[4])).map(([m,x])=>[m,x[1],x[0]==='r'?m<200?20:m<400?12:m<800?8:0:m<200?12:m<400?8:0]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]||a[0]-b[0])[0]||[gx[0],gx[1][1],8]:null;
+ const zoned=['Oak Bay','Esquimalt','Vancouver'].includes(muni),zs=zoned?await Lots.zonesNear(lat,lon,60):[],mine=zs.filter(z=>!z[0]),tallest=zs.find(([,z])=>z[3][1]&&!/^(P|M|CS)/.test(z[0])),limit=z=>z[3][0]?`${z[3][0]} storeys`:`${Math.round(z[3][1])} m`;
  const shownZ=[...mine,...zs.filter(z=>z[0])].slice(0,4);
- const txt=k==='v'?'Up to 6 storeys':k==='t'?'Transit area, up to 10 storeys':k==='s'?'Growth area':vic?/^GRD-1/.test(zone)?'Up to 4 storeys':'See zoning':saan?'Outside growth areas':tallest?`Up to ${limit(tallest[1])}`:zs.length?'See zoning':'No data here';
- h+=row('allowed','Allowed nearby',txt,k?'warn':cov?vic&&!/^GRD-1/.test(zone)?'none':'ok':tallest?tallest[1][3][1]>11?'warn':'ok':'none',[
+ const txt=k==='w'?'Broadway Plan area':stop?`Transit area, to ${stop[2]} storeys`:k==='v'?'Up to 6 storeys':k==='t'?'Transit area, up to 10 storeys':k==='s'?'Growth area':vic?/^GRD-1/.test(zone)?'Up to 4 storeys':'See zoning':saan?'Outside growth areas':tallest?`Up to ${limit(tallest[1])}`:zs.length?'See zoning':'No data here';
+ h+=row('allowed','Allowed nearby',txt,k?'warn':cov?vic&&!/^GRD-1/.test(zone)?'none':'ok':tallest?tallest[1][3][1]>(van?12:11)?'warn':'ok':'none',[
   unsure&&txt!=='No data here'?'The lot for this address is not confirmed. This is for the lot under the pin, which may be a neighbour\'s.':'',
+  k==='w'?`${on?'This spot is':'Land within 60 m is'} between about Vine St and Clark Dr, 1st and 16th Ave, where the <a href="https://vancouver.ca/home-property-development/broadway-plan.aspx" target="_blank" rel="noopener">Broadway Plan</a> supports rezoning for apartments and towers. Heights vary by block, so read the plan for this one.`:
+  stop?`${far(stop[0])} from ${esc(stop[1])}. The City's <a href="https://guidelines.vancouver.ca/policy-rezoning-transit-oriented-areas.pdf" target="_blank" rel="noopener">transit-oriented areas policy</a> lets owners apply to rezone for up to ${stop[2]} storeys at this distance. Distances here are straight lines from the station point, so confirm the tier near an edge.`:
   k==='v'?`${on?'This lot is':'Lots within 60 m are'} in a City priority growth area. The zoning bylaw allows apartments up to 6 storeys there on large enough lots, and up to 4 storeys on other general residential lots.`:
   k==='t'?`${on?'This lot is':'Lots within 60 m are'} within 400 m of ${esc(gx[1][1])}. Provincial rules let taller buildings go closest to the exchange, so check the exact tier.`:
   k==='s'?`${on?'This lot is':'Lots within 60 m are'} in Saanich's ${esc(gx[1][1]||'primary')} growth area, where more height and density are planned.`:
-  vic&&/^GRD-1/.test(zone)?'General residential zoning allows buildings of 3 or more homes up to 4 storeys.':vic?`This lot is zoned ${esc(zone||'unknown')}, so read the bylaw for its height limit.`:saan?'Small multi-unit housing may still be allowed. Check with Saanich.':zs.length?'':`No height data was found for ${esc(muni||'this area')}. Ask the municipality what can be built next door.`,
+  vic&&/^GRD-1/.test(zone)?'General residential zoning allows buildings of 3 or more homes up to 4 storeys.':vic?`This lot is zoned ${esc(zone||'unknown')}, so read the bylaw for its height limit.`:van&&!inVan?'Only the City of Vancouver is covered.':saan?'Small multi-unit housing may still be allowed. Check with Saanich.':zs.length?'':`No height data was found for ${esc(muni||'this area')}. Ask the municipality what can be built next door.`,
   shownZ.length?list(shownZ.map(([m,z])=>[esc(z[0]),m?far(m):unsure?'at the pin':'this lot',esc(z[4])])):'',
   zs.length>shownZ.length?`${zs.length-shownZ.length} more zones within 60 m.`:'',
   muni==='Esquimalt'&&zs.length?note('Esquimalt measures a sloped roof to its midpoint, so the peak can be higher. Council asked in July 2026 for changes to the 3 and 4 home rules.'):'',
@@ -154,6 +155,7 @@ async function rows(lat,lon,row,lot,unsure){
  const safe=near(bk.lines.filter(l=>l[0]<2),l=>lineDist(l[2],lat,lon))[0];
  h+=row('amen','Amenities',`Supermarket, ${far(superm[0])}`,superm[0]<=1000?'ok':'',[
   list([...[superm,small].filter(Boolean).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Groceries')]),...spot.cafe.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Coffee']),...spot.rest.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Restaurant')]),...spot.pub.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),esc(a[4]||'Pub')]),...spot.school.slice(0,2).map(([m,a])=>[esc(a[3]),far(m),`School: ${esc(a[4].toLowerCase())}`]),[esc(pk[0][1][0]||'Unnamed park'),far(pk[0][0]),`Park, ${pk[0][1][1]} ha`],...spot.rec.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),pooled(am,a)?'Rec centre with indoor pool':'Rec centre']),...spot.pool.slice(0,pooled(am,spot.rec[0][1])?0:1).map(([m,a])=>[esc(a[3]),far(m),'Indoor pool']),...spot.lib.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Library']),...spot.beach.slice(0,1).map(([m,a])=>[esc(a[3]),far(m),'Beach']),[esc(bk.names[safe[1][1]]||(safe[1][0]?'Separated bike lane':'Bike trail or path')),far(safe[0]),`Bike route: ${BIKE[safe[1][0]][1].toLowerCase()}`]]),
+  van?'The closest school is not always the catchment school. Check the address on the <a href="https://www.vsb.bc.ca/catchment-boundaries" target="_blank" rel="noopener">school district\'s catchment page</a>.':'',
   note('Straight-line distances. Shops, restaurants and pubs come from business listings and may be out of date.')],'amen');
  h+=schoolRow(sc,lat,lon,row);
  // sirens
@@ -161,13 +163,12 @@ async function rows(lat,lon,row,lot,unsure){
  const onRoute=vic&&er&&er[0]<=60;
  h+=row('sirens','Sirens',`${esc(si[0][1][3].replace(/^(Ambulance station),.*/,'$1'))}, ${far(si[0][0])}`,si[0][0]<=250||onRoute&&er[1][0]===1?'warn':'ok',[
   list(si.slice(0,3).map(f=>[esc(f[1][3]),far(f[0])])),
-  onRoute?`A City ${er[1][0]===1?'primary':'secondary'} emergency response route runs ${far(er[0])} away.`:vic?'No City emergency response route within 60 m.':'Emergency routes are only included for the City of Victoria.',
+  onRoute?`A City ${er[1][0]===1?'primary':'secondary'} emergency response route runs ${far(er[0])} away.`:vic?'No City emergency response route within 60 m.':van?'':'Emergency routes are only included for the City of Victoria.',
   note('Hospital emergency departments, fire halls, police and ambulance stations.')],'svc');
  return h;
 }
 // Multi-home lots at every zoom. Houses are drawn lot by lot up close, and as whole blocks (data/house-blocks.json) further out.
-let blocks;
-const loadBlocks=()=>blocks||(blocks=fetch('data/house-blocks.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(b=>b.map(p=>p.map(dec))).catch(e=>{blocks=null;throw e}));
+const loadBlocks=()=>City.load('data/house-blocks.json',b=>b.map(p=>p.map(dec)));
 function homesLayer(hm,d,opacity){
  // near solid at the default strength, so the map matches its legend
  const renderer=L.canvas({pane:'hazard'}),houses=L.featureGroup(),solid=v=>Math.min(1,v*1.8);let v=opacity,run=0,far;
@@ -237,7 +238,7 @@ async function layers(opacity){
   amen:parts({park:am.parks.map(p=>L.polygon(p[2].map(r=>[r]),{pane:'hazard',color:AMEN.park[0],weight:1,fillOpacity:opacity,interactive:false})),
    ...Object.fromEntries(['rest','cafe','pub','beach','rec','lib','pool','school','groc'].map(k=>[k,k==='pool'?[...place(k),...shut]:place(k)]))}),
   bike:parts(Object.fromEntries([3,2,1,0].map(c=>['b'+c,[L.polyline(bk.lines.filter(l=>l[0]===c).map(l=>l[2]),{pane:'overlines',color:BIKE[c][0],weight:c<2?4:3,opacity,stroked:true,dashArray:c===3?'6 5':null,interactive:false})]]))),
-  school:catchments(sc,dot,opacity),
+  ...(sc?{school:catchments(sc,dot,opacity)}:{}),
   svc:parts({route:d.em.map(e=>line(e[1],SVC.p[0],e[0]===1?4:2)),...Object.fromEntries(Object.keys(SVC).map(k=>[k,d.fac.filter(f=>f[2]===k).map(f=>dot(f[0],f[1],SVC[k][0],`<b>${esc(f[3])}</b><br>${SVC[k][1]}${f[4]?`<br>${esc(f[4])}`:''}`,7))]))})
  };
 }
@@ -250,5 +251,15 @@ const LEGEND={
  school:[...Object.entries(SCHOOL).map(([k,[c,t,tip]])=>key(c,t,0,tip,k)),'<span>Greater Victoria School District only.</span>'],
  svc:[...Object.entries(SVC).map(([k,[c,t]])=>key(c,t,1,'',k)),key(SVC.p[0],'City emergency route',0,'','route')]
 };
-window.Area={rows,layers,links,LEGEND,key};
+// the same legends in Vancouver, where the data has other gaps
+const retell=(k,from,to)=>LEGEND[k].map(t=>{if(!t.includes(`data-kind="${from}"`))return t;return to});
+const VAN={...LEGEND,
+ traffic:LEGEND.traffic.filter(t=>!t.includes('data-kind="count"')),
+ dev:[key(STAGE[3][0],'Permit issued',1,'A building permit for 4 or more storeys or 6 or more homes, so construction can be close or under way. Rezoning applications are not included.','s3'),
+  key(BUILD,'Small build',1,'A new house, laneway house, duplex or multiplex, or a demolition, permitted in 2026.','small'),
+  key(GROW,'Transit area or Broadway Plan',0,'City policy supports rezoning for taller buildings here. Nothing may be proposed yet.','grow')],
+ bike:LEGEND.bike.slice(0,-1).map((t,i)=>i===2?key(BIKE[2][0],'Painted lane',0,'A painted line only.','b2'):t),
+ svc:LEGEND.svc.slice(0,-1)};
+VAN.homes=retell('homes','h1',key(HOME[1][0],HOME[1][1],0,'Single homes and duplexes, including houses with a suite.','h1')).map(t=>t.includes('data-kind="h2"')?key(HOME[2][0],'Three or four homes',0,'A triplex or fourplex, or a house with a suite and a laneway house.','h2'):t);
+window.Area={rows,layers,links,get LEGEND(){return City.is('van')?VAN:LEGEND},key};
 })();

@@ -25,6 +25,7 @@ const CRD='<a href="https://www.crd.ca/government-administration/data-documents/
 
 // layers is data/layers.json; pixels(tile) resolves to the tile's RGBA bytes; row() formats one result line
 async function quake(layers,pixels,lat,lon,R,row){
+ if(layers.liq)return quakeVan(layers,pixels,lat,lon,R,row);
  const at=k=>codeAt(layers[k],lat,lon,pixels),nr=k=>around(layers[k],lat,lon,R,pixels);
  const [m,c,g,s,ma,ca,ga,sa]=await Promise.all([at('monahan'),at('city'),at('gm'),at('slope'),nr('monahan'),nr('city'),nr('gm'),nr('slope')]);
  const mN=ma.filter(v=>v>=1&&v<=5),cN=ca.filter(v=>v>=1&&v<=6),gN=ga.filter(v=>v>=3&&v<=20),sN=sa.filter(v=>v);
@@ -71,5 +72,53 @@ function water(z,muni,lat,lon,R,row){
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.','For flooding from the sea, see Sea level.'],'flood');
 }
 
-root.Hazards={codeAt,MON,SOFT,quake,water,sea};
+// --- Vancouver. Grids made from the Metro Vancouver Seismic Microzonation maps (Western University and ICLR, 2024).
+const GROUND={1:'glacial till',2:'sandstone rock',3:'raised beach sand and gravel',4:'raised marine silt and clay',5:'beach and stream deposits',6:'Fraser delta sand and silt',7:'fill',8:'peat'};
+const AMPV={1:['Weaker than on firm ground','less than on'],2:['Low','up to 1.5 times'],3:['Moderate','1.5 to 2 times'],4:['High','2 or more times']};
+const LIQV={1:'very low',2:'low',3:'high',4:'very high'};
+const SLIDE={1:['low','under 1 cm'],2:['moderate','1 to 5 cm'],3:['high','5 to 15 cm'],4:['very high','more than 15 cm']};
+const MVS='<a href="https://metrovanmicromap.ca/" target="_blank" rel="noopener">Metro Vancouver seismic maps</a>';
+async function quakeVan(layers,pixels,lat,lon,R,row){
+ const KEYS=['monahan','city','gm','liq','slope'];
+ const here=await Promise.all(KEYS.map(k=>codeAt(layers[k],lat,lon,pixels))),far=await Promise.all(KEYS.map(k=>around(layers[k],lat,lon,R,pixels)));
+ const [m,c,g,q,s]=here,[mW,,gW,qW,sW]=far.map((a,i)=>Math.max(here[i],...a)),NA='Not mapped here',near=`within ${R} m`;
+ // softest ground nearby: fill and peat first, then the delta and shore deposits
+ const soft=[8,7,6,5].find(x=>far[1].includes(x)),worse=soft&&soft!==c&&(soft>c||!c);
+ const lv=v=>Math.floor(v/10),rare=v=>v%10,ql=lv(q),qn=lv(qW),qr=Math.max(rare(q),...far[3].map(rare));
+ return '<h2>Earthquake</h2>'+
+  row('soil','Soil',mW?`${MON[mW][0]}, ${MON[mW][1]}${mW>m?` (${near})`:''}`:NA,mW?mW>=4?'bad':mW===3?'warn':'ok':'none',mW?[
+   `Expect ${SOFT[mW]} amplification of shaking. That wording is this page's reading of the class.`,
+   mW>m?`<b>A worse class is ${near}, so plan for ${MON[mW][0]}.</b>`:'',
+   'Class read from the 2024 map of how fast the top 30 m of ground carries shaking. The map draws contours, and this page fills in between them, so a class can be off near an edge.']:['Outside the mapped area, or on water.'],'monahan')+
+  row('ground','Ground type',c?cap(GROUND[c]):NA,c?c>=7?'bad':c>=5||worse&&soft>=7?'warn':'ok':'none',c?[
+   worse?`${cap(GROUND[soft])} ${near}.`:'',
+   c===8?'Peat settles under weight and over time, so ask about pilings and sloping floors.':c===7?'Fill is ground people placed. It can settle, and may be loose or hold old debris.':'',
+   'From the 2024 geology map, drawn for the region. Fill on a single lot will not show.']:['Outside the mapped area, or on water.'],'city')+
+  row('shake','Shaking',g?AMPV[g][0]:NA,g?g===4?'bad':g===3?'warn':'ok':'none',g?[
+   `Sharp shaking, the kind that affects houses most, is ${g===1?'less than':AMPV[g][1]+' what it is'} on firm ground.`,
+   gW>g?`Up to ${AMPV[gW][0].toLowerCase()} ${near}.`:'',
+   'For an earthquake with a 10% chance in 50 years. The 2024 map draws contours, and this page fills in between them.']:['Outside the mapped area, or on water.'],'gm')+
+  row('liq','Liquefaction',qn?ql===qn?cap(LIQV[ql]):`${cap(LIQV[qn])} ${near}`:NA,qn?qn>=3?'bad':qn===2||qr>=3?'warn':'ok':'none',qn?[
+   'Liquefaction is when wet, loose soil acts like a liquid in strong shaking.',
+   `For an earthquake with a 10% chance in 50 years. In a rarer one, 2% in 50 years, it is ${LIQV[qr]}.`,
+   'From the 2024 regional maps.']:['Outside the mapped area, or on water.'],'liq')+
+  row('landslide','Landslide',sW?s===sW?cap(SLIDE[s][0]):`${cap(SLIDE[sW][0])} ${near}`:mW?'None mapped':NA,sW?sW===4?'bad':sW>=2?'warn':'ok':mW?'ok':'none',!mW?['Outside the mapped area, or on water.']:[
+   sW?`The slope could move ${SLIDE[sW][1]} in a rare earthquake, 2% in 50 years.`:'The regional map rates slopes only, and none are marked here.',
+   `For how steep the lot is, see Steepness under Property. These are regional planning maps, not advice for one site. Source: ${MVS}.`],'slope');
+}
+function wetVan(z,muni,lat,lon,R,row){
+ const d=k=>zoneDist(z[k],lat,lon),now=d('today'),later=d('flood'),creek=d('creek'),wave=d('wave'),cov=muni==='Vancouver',best=Math.min(now,later,creek,wave);
+ const PLAIN='<a href="https://opendata.vancouver.ca/explore/dataset/designated-floodplain/" target="_blank" rel="noopener">designated flood plain</a>';
+ const [v,t]=now===0?['In the flood plain today','bad']:creek===0?['Still Creek flood plain','bad']:later===0?['Flood plain with sea rise','warn']:wave===0?['Wave zone','warn']:best<=R?[`Flood plain within ${R} m`,'warn']:cov?['Outside the flood plain','ok']:['No data here','none'];
+ return '<h2>Water</h2>'+
+  row('flood','Flood',v,t,[
+   now===0?'A 1-in-500-year storm could flood this spot at today\'s sea level, from the sea or the Fraser River.':later===0?'A 1-in-500-year storm could flood this spot once the sea has risen 1 m, which the City plans for by 2100.':creek===0?'Still Creek can flood here in heavy rain.':wave===0?'Waves in a big storm could reach here once the sea has risen 1 m.':best<=R?'The edge of the flood plain is close, so check the ground height of the lot.':'',
+   cov||best<=R?`City of Vancouver ${PLAIN}. It assumes no dikes or seawalls. New buildings inside it must meet a minimum floor height.`:'Flood data is only included for the City of Vancouver.',
+   cov?'It does not cover street flooding or backed-up sewers in heavy rain. Ask the seller about both.':'',
+   cov?'Tsunami is not rated here: the province calls this coast <a href="https://www.emergencyinfobc.gov.bc.ca/app/uploads/sites/5/2021/07/Tsunami_Zone_E.pdf" target="_blank" rel="noopener">low risk</a>. After strong shaking near the water, still move away from the shore, because a local landslide can make waves.':''],'flood');
+}
+// all the water lines for the city whose files are given
+async function wet(layers,z,pixels,muni,lat,lon,R,row){return z.today?wetVan(z,muni,lat,lon,R,row):water(z,muni,lat,lon,R,row)+await sea(layers,pixels,muni,lat,lon,R,row)}
+
+root.Hazards={codeAt,MON,SOFT,GROUND,quake,wet};
 })(typeof module!=='undefined'?module.exports:window);

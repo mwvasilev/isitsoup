@@ -8,7 +8,7 @@
 html{font-size:100%}
 body{margin:0;background:var(--cds-background);color:var(--cds-text-primary);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:.875rem;line-height:1.42857;letter-spacing:.16px}
 a{color:var(--cds-link-primary)}
-:is(a:not(.leaflet-bar a,.leaflet-popup-close-button),.return,.body button,.every button:not([aria-disabled=true])){text-decoration:underline;text-decoration-color:var(--tomato);text-underline-offset:.2em}
+:is(a:not(.leaflet-bar a,.leaflet-popup-close-button),.return,.by button,.body button,.every button:not([aria-disabled=true])){text-decoration:underline;text-decoration-color:var(--tomato);text-underline-offset:.2em}
 b{font-weight:600}
 .icon{width:1rem;height:1rem;flex:none;fill:currentColor}
 .helper{margin:0;font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
@@ -22,9 +22,47 @@ b{font-weight:600}
 .find{grid-area:find;padding:.625rem var(--sp-5) var(--sp-4);color-scheme:dark;background:var(--ink);color:var(--cds-text-primary)}
 .results{grid-area:results;overflow-y:auto;padding:0 var(--sp-5) var(--sp-2);scrollbar-width:thin}
 
+/* cover page, on a first visit: the brand band filling the screen. It scrolls when the text is too tall */
+#cover{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:var(--sp-5);border:0;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark;background:var(--ink);color:var(--cds-text-primary)}
+#cover[open]{display:grid}
+#cover form{width:100%;max-width:30rem;margin:auto}
+#cover img{display:block;width:min(100%,16.125rem);height:auto}
+#cover h2{margin:calc(1.5*var(--sp-5)) 0 var(--sp-3);padding:0;font:400 min(2rem,10vw)/1.2 var(--display);letter-spacing:0;text-wrap:balance;color:var(--cds-text-primary)}
+#cover h3{margin:var(--sp-5) 0 var(--sp-2);font-size:.875rem;font-weight:600;line-height:1.42857}
+/* a floated legend can share a line with the switch */
+#cover fieldset:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-5)}
+#cover fieldset{margin:var(--sp-5) 0 var(--sp-3);padding:0;border:0}
+#cover legend{float:left;padding:0;font-size:.875rem;font-weight:600;line-height:1.42857}
+#cover .switch{display:inline-flex;border-radius:1.375rem}
+#cover .switch label{min-height:2.625rem;padding:0 min(var(--sp-5),4vw)}
+#cover fieldset[hidden]+p,#cover fieldset[hidden]+p+p{margin-top:var(--sp-5)}
+#cover p b{color:var(--cds-text-primary)}
+#cover p{margin:0;color:var(--cds-text-secondary)}
+#cover .cds--btn{margin-top:calc(1.5*var(--sp-5));padding-inline-end:var(--sp-5);border-radius:var(--round);font-weight:600}
+#cover .by{margin-top:var(--sp-4);padding:0}
+@media(min-width:52rem) and (min-height:44rem){
+ #cover form{max-width:34rem}
+ #cover :is(h3,p,legend){font-size:1rem;line-height:1.5}
+}
+@media(max-height:38rem){
+ #cover{padding-block:var(--sp-4)}
+ #cover img{width:min(100%,8.0625rem)}
+ #cover h2{margin-top:var(--sp-5);font-size:min(1.5rem,10vw)}
+ #cover :is(h3,fieldset){margin-top:var(--sp-4)}
+ #cover fieldset{margin-bottom:var(--sp-2)}
+ #cover .switch label{min-height:2.25rem}
+ #cover .cds--btn{margin-top:var(--sp-5)}
+ #cover .by{margin-top:var(--sp-2)}
+}
+
 /* search: Carbon search and button joined as one control */
 h1{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin:0 0 var(--sp-3);font-size:.75rem;font-weight:400;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 h1 img{display:block;flex:none}
+/* the logo and the city switch share the first line */
+.find{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 var(--sp-4)}
+.find>:not(h1,#city){grid-column:1/-1}
+#city{justify-self:end;margin:0 0 var(--sp-3);padding:0;font-size:.75rem;letter-spacing:.32px}
+#city label{min-height:1.5rem;padding:0 var(--sp-3)}
 .search{position:relative;display:flex}
 #suggest{position:absolute;z-index:10;inset:calc(100% + 2px) 0 auto;margin:0;padding:var(--sp-2) 0;list-style:none;max-height:60vh;overflow-y:auto;background:var(--cds-layer);border-radius:var(--round);box-shadow:0 .25rem 1rem rgba(0,0,0,.4);font-size:.875rem;line-height:1.42857}
 #suggest li{padding:.4375rem var(--sp-4);cursor:pointer}
@@ -102,9 +140,10 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 #detail{flex:1 0 auto;display:flex;flex-direction:column}
 .by{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-5);margin-top:auto;padding-block-start:var(--sp-3);font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 .by span{margin-inline-end:auto}
-.by a{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:2rem}
-.by a:hover{color:var(--cds-link-primary-hover)}
-.by a:focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
+.by button{appearance:none;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:var(--cds-link-primary);cursor:pointer}
+.by :is(a,button){display:inline-flex;align-items:center;gap:var(--sp-2);min-height:2rem}
+.by :is(a,button):hover{color:var(--cds-link-primary-hover)}
+.by :is(a,button):focus-visible{outline:2px solid var(--cds-focus);outline-offset:1px}
 
 /* map controls: one layer at a time. Radio inputs drawn as Carbon content switchers, one per group */
 .layers{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-5);padding:var(--sp-3) var(--sp-4);border-block-end:1px solid var(--cds-border-subtle)}
@@ -112,7 +151,7 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 .layers legend{padding:0 0 var(--sp-2);font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 .switch{display:flex;border:1px solid var(--cds-border-inverse);border-radius:1rem;overflow:hidden}
 .switch label{position:relative;display:flex;align-items:center;min-height:1.875rem;padding:0 var(--sp-4);cursor:pointer;white-space:nowrap;color:var(--cds-text-secondary);transition:background-color 70ms cubic-bezier(.2,0,.38,.9)}
-.switch label+label{border-inline-start:1px solid var(--cds-border-subtle)}
+.switch label:not([hidden])~label{border-inline-start:1px solid var(--cds-border-subtle)}
 .switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .switch label:hover{background:var(--cds-layer-hover);color:var(--cds-text-primary)}
 .switch label:has(:checked){background:var(--cds-layer-selected-inverse);color:var(--cds-text-inverse)}
@@ -180,7 +219,10 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  .app[data-sheet=full]{--dock:55%;--sheet:100%}
  .find{grid-area:1/1;position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3) var(--sp-4);padding:var(--sp-3) var(--sp-4)}
  .find input{font-size:1rem}
- h1{margin:0}
+ h1,#city{margin:0}
+ /* very large text must leave room for the logo */
+ #city{font-size:min(.75rem,4vw)}
+ #city label{min-height:2.25rem;padding:0 min(var(--sp-4),3vw)}
  .search,#err,#matches{grid-column:1/-1;margin:0!important}
  #matches:empty{display:none}
 
@@ -233,15 +275,15 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  /* the map's home button already leads back, so a closed sheet stays short */
  [data-sheet=peek] .return{display:none}
  [data-sheet=peek]:not(.dragging) #detail{visibility:hidden;transition:visibility 0s .2s}
- .row>summary,.about>summary,.by a{min-height:2.75rem}
+ .row>summary,.about>summary,.by :is(a,button){min-height:2.75rem}
  /* very large text: the value goes under its label */
  #detail{container-type:inline-size}
  @container (max-width:15em){.row>summary{grid-template-columns:1rem minmax(0,1fr) 1rem;gap:0 var(--sp-3)}.row .v{grid-area:2/2}}
 }
 /* phone on its side: search on one line, and the slider gives its row to the map */
 @media(max-height:30rem){
- .find .search{grid-column:2}
- h1 span{display:none}
+ .find{grid-template-columns:auto auto minmax(0,1fr)}
+ .find>.search:not(#city){grid-column:3}
  #opwrap,#origwrap{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

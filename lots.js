@@ -1,13 +1,14 @@
-// Lot size (ParcelMap BC), zoning (Victoria, Saanich, Oak Bay, Esquimalt) and permits (Victoria, past year), from lots/*.json.
+// Lot size, zoning and permits (Victoria: past year; Vancouver: since 2017), from lots/*.json.
 // Lot record: [area m2, municipality, zone index, strata lots on parcel, is strata, permits, parts[rings[delta coords x1e6]], steepness]
 // Steepness: [fall in decimetres, average grade %, downhill compass point 0-7 from north, grade of the steepest parts %], or 0 where unknown.
-// Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Only Oak Bay and Esquimalt have the last two.
+// Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Oak Bay, Esquimalt and Vancouver have the last two.
+// Vancouver lots also have [year built, year of last major work, land value, building value, median strata value], or 0, and then the
+// full number of permits when only the latest are listed.
 (function(){
-let index,lines=null,outline=null;const cache={};
+let lines=null,outline=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
-const loadIndex=()=>index||(index=get('lots/index.json').catch(e=>{index=null;throw e}));
-function loadTile(k){return cache[k]||(cache[k]=get('lots/'+k+'.json').then(t=>{for(const [i,l] of t.entries())l.tile=k,l.i=i,l.ll=l[6].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e6,-123.7+x/1e6])}return o}));return t}).catch(e=>{delete cache[k];throw e}))}
+const loadIndex=()=>City.load('lots/index.json');
+function loadTile(k){return City.load('lots/'+k+'.json',t=>{for(const [i,l] of t.entries())l.tile=k,l.i=i,l[1]=typeof l[1]==='number'?'Vancouver':l[1],l.ll=l[6].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e6,-123.7+x/1e6])}return o}));return t})}
 const inRing=(lat,lon,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if((a>lat)!==(d>lat)&&lon<(e-b)*(lat-a)/(d-a)+b)c=!c}return c};
 const inside=(l,lat,lon)=>l.ll.some(p=>inRing(lat,lon,p[0])&&!p.slice(1).some(h=>inRing(lat,lon,h)));
 // metres from the point to the lot's edge
@@ -38,20 +39,35 @@ function steep(lot,row){
   most>=Math.max(20,grade*1.5)?`The steepest parts are about ${most}%, which can mean a bank, terrace or retaining wall.`:'',
   'Measured from federal lidar, which sees the ground and not the house. The words are this page\'s own. This is the incline only; landslide risk is under Earthquake.']);
 }
+const money=v=>v>=999500?`$${(v/1e6).toFixed(2)}M`:`$${Math.round(v/1000)}K`;
+// Vancouver only: age and assessed value, from the City's property tax report
+function assessed(tax,strata,n,row){
+ const[year,work,land,build,unit]=tax||[0,0,0,0,0],none='The City\'s tax records have nothing for this lot.',sum=land+build;
+ return row('built','Year built',year?`${year}${work>year+2?`, major work ${work}`:''}`:'No data here',year?'':'none',year?[
+  strata?'The most common year among the strata units here.':'',
+  year<1990?'Houses this old can have lead paint, asbestos, older wiring or buried oil tanks, and predate modern earthquake design unless upgraded.':'',
+  'From the City\'s 2026 property tax records. The year of major work is the assessor\'s estimate of when the building was last substantially improved.']:[none],'')+
+ row('value','Assessed',strata?unit?`Units, median ${money(unit)}`:'No data here':sum?money(sum):'No data here',strata?unit?'':'none':sum?'':'none',strata&&unit?[
+  `The middle value of the ${n} strata units on this parcel. Look a unit up at <a href="https://www.bcassessment.ca/" target="_blank" rel="noopener">BC Assessment</a>.`,'2026 assessment, which reflects the market in July 2025. It is not an asking price.']:sum?[
+  `Land ${money(land)}, buildings ${money(build)}.`,build&&build<land*.03?'The buildings are worth very little next to the land, which often means the lot is priced for rebuilding.':'',
+  '2026 assessment, which reflects the market in July 2025. It is not an asking price.']:[none]);
+}
 function rows({I,lot,near},row){
- if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',['Tap inside the property on the map.']);
- const[area,muni,zi,n,strata,permits]=lot,ft=Math.round(area*10.7639).toLocaleString('en-CA'),sd=sides(lot),z=I.zones[zi],vic=muni==='Victoria',k=permits.length;
+ if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',[City.is('van')?'Tap inside a property on the map. Only the City of Vancouver is covered, not UBC, Burnaby or Richmond.':'Tap inside the property on the map.']);
+ const[area,muni,zi,n,strata,permits,,,tax,total]=lot,van=muni==='Vancouver',ft=Math.round(area*10.7639).toLocaleString('en-CA'),sd=sides(lot),z=I.zones[zi],vic=muni==='Victoria',k=total||permits.length;
  return '<h2>Property</h2>'+
  row('size','Lot size',`${ft} sq ft`,'',[
   `${area.toLocaleString('en-CA')} m²${sd?`, about ${Math.round(sd[0]*3.281)} × ${Math.round(sd[1]*3.281)} ft`:''}. ${esc(muni)}.`,
   strata?`Strata property: this is the whole parcel, shared by ${n} strata ${n===1?'lot':'lots'}.`:'',
   near!==undefined?`The pin is just outside any lot, so this is the nearest one (${Math.round(near)} m).`:'',
-  'From the provincial parcel map; a survey governs.'])+
+  van?'From City of Vancouver parcels. Lots assessed as one property are shown together. A survey governs.':'From the provincial parcel map; a survey governs.'])+
  steep(lot,row)+
- row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'','Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
- row('permits','Permits',vic?k?`${k} in the past year`:'None in the past year':'No data here',vic?'':'none',vic?[
-  k?`<ul class="items">${permits.map(p=>`<li><b>${esc(p[2])}</b><span>${day(p[1])}</span><div>${esc(p[3])}<br>${esc(p[0])}${p[4]>0?`, $${p[4].toLocaleString('en-CA')}`:''}</div></li>`).join('')}</ul>`:'',
-  'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Only included for the City of Victoria. Ask ${esc(muni)} for this property's permit history.`]);
+ (van?assessed(tax,strata,n,row):'')+
+ row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'',van?'Confirm with the City. Heritage, area plans and transit areas can change what is allowed.':'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
+ row('permits','Permits',van?k?`${k} since 2017`:'None since 2017':vic?k?`${k} in the past year`:'None in the past year':'No data here',vic||van?'':'none',vic||van?[
+  k?`<ul class="items">${permits.map(p=>`<li><b>${esc(p[2])}</b><span>${day(p[1])}</span><div>${esc(p[3])}${p[3]?'<br>':''}${esc(p[0])}${p[4]>0?`, $${p[4].toLocaleString('en-CA')}`:''}</div></li>`).join('')}</ul>`:'',
+  k>permits.length?`${k-permits.length} older ${k-permits.length===1?'permit is':'permits are'} not listed.`:'',
+  van?'Building permits issued by the City of Vancouver from January 2017 to December 2026, from its open data. Trades permits such as electrical and gas are not included, and some permits cannot be matched to a lot.':'City of Victoria open data, year to 24 Dec 2026. Older permits need a records request, so this says nothing about earlier work.']:[`Only included for the City of Victoria. Ask ${esc(muni)} for this property's permit history.`]);
 }
 window.Lots={
  // [municipality, zone code] at a point
@@ -83,7 +99,7 @@ window.Lots={
  // result rows for the lot at a point, or a request to pick the lot when unsure (an address no municipal record ties to a lot); draws its outline if this lookup is still current
  async rows(map,lat,lon,row,current,unsure){
   this.clearOutline(map);
-  if(unsure)return '<h2>Property</h2>'+[['size','Lot size'],['steep','Steepness'],['zone','Zoning'],['permits','Permits']].map(([id,label])=>row(id,label,'Lot not confirmed','none',['No municipal record here confirms which lot this address is on, and the map pin may be on a neighbour\'s.','Tap the right lot on the map to see its details.'])).join('');
+  if(unsure)return '<h2>Property</h2>'+[['size','Lot size'],['steep','Steepness'],...(City.is('van')?[['built','Year built'],['value','Assessed']]:[]),['zone','Zoning'],['permits','Permits']].map(([id,label])=>row(id,label,'Lot not confirmed','none',['No municipal record here confirms which lot this address is on, and the map pin may be on a neighbour\'s.','Tap the right lot on the map to see its details.'])).join('');
   const r=await find(lat,lon);
   if(r.lot&&current()){this.clearOutline(map);outline=L.polygon(r.lot.ll,{pane:'lot',color:'#161616',weight:3,fill:false,interactive:false}).addTo(map)}
   return rows(r,row);

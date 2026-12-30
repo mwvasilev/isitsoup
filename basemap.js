@@ -22,7 +22,7 @@ function makeLayers(map,D){
    const q=[(nw.lng-m+123.7)*1e5,(se.lat-m-48.3)*1e5,(se.lng+m+123.7)*1e5,(nw.lat+m-48.3)*1e5];
    const px=(ix,iy)=>{const p=map.project([48.3+iy/1e5,-123.7+ix/1e5],c.z);return[p.x-c.x*s.x,p.y-c.y*s.y]};
    paint(x,c.z,q,px,s);return cv}});
-  return new G({pane,maxZoom:19,bounds:[[48.379,-123.622],[48.576,-123.233]]});
+  return new G({pane,maxZoom:19,bounds:City.now.ground});
  }
  function trace(x,pts,px){for(let i=0;i<pts.length;i+=2){const[a,b]=px(pts[i],pts[i+1]);i?x.lineTo(a,b):x.moveTo(a,b)}}
  function fill(x,polys,color,px){x.fillStyle=color;for(const p of polys){x.beginPath();for(const r of p.rings){trace(x,r,px);x.closePath()}x.fill('evenodd')}}
@@ -66,5 +66,5 @@ function makeLayers(map,D){
  });
  return{ground,streets,labels:new Labels()};
 }
-window.Basemap={load:(map,url)=>fetch(url).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>makeLayers(map,prepare(d)))};
+window.Basemap={load:map=>City.load('base/streets.json',d=>makeLayers(map,prepare(d)))};
 })();

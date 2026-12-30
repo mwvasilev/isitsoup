@@ -1,6 +1,6 @@
-# Is it soup? Victoria house lookup
+# Is it soup? House lookup for Greater Victoria and Vancouver
 
-> Screening facts about an address in Greater Victoria, BC: earthquake soil, landslide areas, tsunami and flood
+> Screening facts about an address in Greater Victoria or the City of Vancouver, BC: earthquake soil, landslide areas, tsunami and flood
 > zones, sea level rise, lot steepness,
 > roads, nearby homes and development, amenities, lot size, zoning and permits. Available as JSON from a script.
 
@@ -13,6 +13,9 @@ Needs git and Node 18 or newer. Nothing to install. The clone needs network acce
     git clone --depth 1 https://github.com/mwvasilev/isitsoup
     cd isitsoup
     node lookup.js "675 Belleville St, Victoria"
+    node lookup.js "453 W 12th Ave, Vancouver"
+
+Include the city: an address that exists in both comes back as candidates. North and West Vancouver, UBC, Burnaby and Richmond are not covered.
 
 Input can also be `latitude,longitude` or a Google Maps link containing coordinates.
 `--radius 25|50|100` sets how far to look for worse ground (default 50).
@@ -38,6 +41,9 @@ To give the person a link that opens the same place on the map, use
 - `low_concern` and "None mapped" mean nothing shows in this data, not that there is no hazard.
 - Coverage differs by municipality. Zoning covers Victoria, Saanich, Oak Bay and Esquimalt, permits only Victoria, flood plain only
   Saanich, tsunami zones only Victoria, Saanich, Oak Bay and Esquimalt, school catchments only School District 61. Other checks say so in their own text.
+- In Vancouver there are no tsunami, sea level, school catchment or traffic count checks. `props` lists issued building permits only, so tell the
+  person to check the City's rezoning applications. `ground`, `built` (year built) and `value` (assessed value, not a price) exist only there.
+  `allowed` in a transit area is what an owner may apply for, not what is approved.
 - `landslide` is earthquake landslide hazard. `steep` is how much the lot slopes. Neither implies the other.
 - `sea` is this tool's own estimate of storm tides with sea level rise, without waves. It is not an official flood map.
 - Read the `caveats`. Levels are this tool's own screening judgement, not an official rating.
