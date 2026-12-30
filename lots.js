@@ -1,7 +1,7 @@
 // Lot size, zoning and permits (Victoria and Burnaby: past year; Vancouver: since 2017), from lots/*.json.
 // Lot record: [area m2, municipality, zone index, strata lots on parcel, is strata, permits, parts[rings[delta coords x1e6]], steepness]
 // Steepness: [fall in decimetres, average grade %, downhill compass point 0-7 from north, grade of the steepest parts %], or 0 where unknown.
-// Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Oak Bay, Esquimalt, Vancouver and Burnaby have the last two.
+// Zone, in lots/index.json: [code, name, bylaw link, [most storeys, most metres], what it allows]. Oak Bay, Esquimalt, Vancouver, Burnaby and North Vancouver have the last two.
 // Burnaby's bylaw counts storeys only, so its most metres can be 0.
 // Vancouver lots can end with 0 and the full number of permits, when only the latest are listed.
 (function(){
@@ -48,7 +48,7 @@ function steep(lot,row){
   'Measured from federal lidar, which sees the ground and not the house. The words are this page\'s own. This is the incline only; landslide risk is under Earthquake.']);
 }
 function rows({I,lot,near},row){
- if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',[City.is('van')?'Tap inside a property on the map. Only the City of Vancouver is covered, not UBC or Richmond.':City.is('bur')?'Tap inside a property on the map. Only the City of Burnaby is covered, not New Westminster or Coquitlam.':'Tap inside the property on the map.']);
+ if(!lot)return '<h2>Property</h2>'+row('size','Lot size','No lot at this pin','none',[City.is('van')?'Tap inside a property on the map. Only the City of Vancouver is covered, not UBC or Richmond.':City.is('bur')?'Tap inside a property on the map. Only the City of Burnaby is covered, not New Westminster or Coquitlam.':City.is('nvan')?'Tap inside a property on the map. Only the City and District of North Vancouver are covered, not West Vancouver.':'Tap inside the property on the map.']);
  const[area,muni,zi,n,strata,permits,,,,total]=lot,van=muni==='Vancouver',ft=Math.round(area*10.7639).toLocaleString('en-CA'),sd=sides(lot),z=I.zones[zi],year=muni==='Victoria'||muni==='Burnaby',bur=muni==='Burnaby',k=total||permits.length;
  return '<h2>Property</h2>'+
  row('size','Lot size',`${ft} sq ft`,'',[
@@ -57,7 +57,7 @@ function rows({I,lot,near},row){
   near!==undefined?`The pin is just outside any lot, so this is the nearest one (${Math.round(near)} m).`:'',
   van?'From City of Vancouver parcels. Lots assessed as one property are shown together. A survey governs.':'From the provincial parcel map; a survey governs.'])+
  steep(lot,row)+
- row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'',van||bur?'Confirm with the City. Heritage, area plans and transit areas can change what is allowed.':'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
+ row('zone','Zoning',z?esc(z[0]):'No data here',z?'':'none',z?[`${esc(z[1])}${/^https:/.test(z[2])?`. <a href="${esc(z[2])}" target="_blank" rel="noopener">Bylaw text</a>`:''}`,z[4]?esc(z[4]):'',van||bur||City.is('nvan')?`Confirm with the ${/^District/.test(muni)?'District':'City'}. Heritage, area plans and transit areas can change what is allowed.`:'Check suite rules with the municipality.']:[`Not included for ${esc(muni)}. Check the municipality's zoning map.`])+
  row('permits','Permits',van?k?`${k} since 2017`:'None since 2017':year?k?`${k} in the past year`:'None in the past year':'No data here',year||van?'':'none',year||van?[
   k?`<ul class="items">${permits.map(p=>`<li><b>${esc(p[2])}</b><span>${day(p[1])}</span><div>${esc(p[3])}${p[3]?'<br>':''}${esc(p[0])}${p[4]>0?`, $${p[4].toLocaleString('en-CA')}`:''}</div></li>`).join('')}</ul>`:'',
   k>permits.length?`${k-permits.length} older ${k-permits.length===1?'permit is':'permits are'} not listed.`:'',

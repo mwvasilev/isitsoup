@@ -7,6 +7,7 @@ const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const USAGE=`Usage: node lookup.js [--radius 25|50|100] "675 Belleville St, Victoria"
        node lookup.js "453 W 12th Ave, Vancouver"
        node lookup.js "4949 Canada Way, Burnaby"
+       node lookup.js "141 W 14th St, North Vancouver"
        node lookup.js 48.41950,-123.36713
        node lookup.js "<Google Maps link with coordinates>"
 Prints JSON. Exit code 0: results. 2: address not found or ambiguous, or bad input. 1: something failed.`;
@@ -84,6 +85,17 @@ const BUR={transit:[TRANSLINK],soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:
  allowed:[src('City of Burnaby Official Community Plan, Burnaby 2050','https://www.burnaby.ca/our-city/official-community-plan'),BURZ,BUROPEN],
  amen:[OSM,OVERTURE,src('DataBC (schools)'),BUROPEN],sirens:[BUROPEN,src('DataBC (hospitals, first responders)')],
  size:[PARCEL],steep:[HRDEM,PARCEL],zone:[BUROPEN,BURZ],permits:[BURP]};
+const DNVOPEN=src('District of North Vancouver open data, GEOweb. Contains information licensed under the Open Government Licence - North Vancouver','https://geoweb.dnv.org/data/');
+const CNVMAP=src('City of North Vancouver public map service, no open licence stated','https://www.cnv.org');
+const DNVZ=src('District of North Vancouver Zoning Bylaw 3210, read December 2026','https://docs.dnv.org/documents/bylaw-3210.pdf');
+const CNVZ=src('City of North Vancouver Zoning Bylaw 6700, consolidated to 2 March 2026','https://www.cnv.org/-/media/city-of-north-vancouver/documents/bylaws/consolidated/6700-1c.pdf');
+const CNVA=src('City of North Vancouver application pages, December 2026','https://www.cnv.org/Business-Development/Building/Land-Use-Approvals/Active-Applications');
+const CWPP=src('City of North Vancouver Community Wildfire Protection Plan 2020, Map 5, traced','https://www.cnv.org/-/media/City-of-North-Vancouver/Documents/Fire/Community-Wildfire-Protection-Plan.pdf');
+const NVAN={transit:[TRANSLINK],soil:[MVSMMP],ground:[MVSMMP],shake:[MVSMMP],liq:[MVSMMP],landslide:[MVSMMP],
+ flood:[DNVOPEN,CNVMAP],wildfire:[DNVOPEN,CWPP],slopes:[DNVOPEN,CNVMAP],
+ traffic:[OSM,OVERTURE],homes:[PARCEL,NAR,DNVOPEN,OVERTURE],props:[src('District of North Vancouver significant development applications, December 2026','https://www.dnv.org'),CNVA],builds:[CNVA],
+ allowed:[DNVOPEN,CNVMAP,DNVZ,CNVZ],amen:[OSM,OVERTURE,src('DataBC (schools)'),DNVOPEN,CNVMAP],sirens:[src('DataBC (hospitals, first responders)')],
+ size:[PARCEL],steep:[HRDEM,PARCEL],zone:[DNVOPEN,CNVMAP,DNVZ,CNVZ],permits:[]};
 const out=[];
 function row(id,label,value,tone,body){
  const notes=[],details=[],items=[];
@@ -106,7 +118,7 @@ function row(id,label,value,tone,body){
  if(found.length)r.links=found;
  if(items.length)r.items=items;
  if(notes.length)r.caveats=notes;
- r.sources=({vic:SOURCES,van:VAN,bur:BUR})[City.now.id][id]||[];
+ r.sources=({vic:SOURCES,van:VAN,bur:BUR,nvan:NVAN})[City.now.id][id]||[];
  out.push(r);
  return '';
 }
@@ -124,6 +136,10 @@ const NOT_CHECKED_BUR=['price, listing history and assessed value','year built, 
  'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
  'backyard direction, floor plan and parking','permits older than one year and trades permits','flooding from Still Creek, the Brunette River, Burnaby Lake and other creeks',
  'the condition of dikes, sewer backup and street flooding','sea level rise and tsunami','strata documents, fees and special levies','school catchments and traffic counts'];
+const NOT_CHECKED_NVAN=['price, listing history and assessed value','year built, building condition, foundation and seismic retrofit',
+ 'oil tanks, asbestos, wiring and other hazards in the building','whether a suite is legal or could be made legal',
+ 'backyard direction, floor plan and parking','building permits, for which no open data was found','creek flooding in the City of North Vancouver',
+ 'flooding from the sea, sea level rise and tsunami','sewer backup and street flooding','strata documents, fees and special levies','school catchments and traffic counts','wildfire insurance cover'];
 
 function fail(code,error,more){process.stdout.write(JSON.stringify({ok:false,error,...more},null,1)+'\n');process.exit(code)}
 
@@ -146,7 +162,7 @@ async function main(args){
  else{
   if(!Addr.parse(query))fail(2,'Give a house number and street, coordinates, or a Google Maps link that contains coordinates.',{query});
   const town=Addr.town(query);
-  if(town==='outside')fail(2,'That municipality is not covered. This lookup covers Greater Victoria, the City of Vancouver and the City of Burnaby.',{query});
+  if(town==='outside')fail(2,'That municipality is not covered. This lookup covers Greater Victoria, Vancouver, Burnaby and North Vancouver.',{query});
   // the city named in the address, or else whichever has it; an address in more than one comes back as candidates
   const found=(town?[town]:Object.values(City.all)).map(c=>[c,Addr.find(Addr.index(json(c.dir+'data/addresses.json')),query)]);
   const r={exact:found.flatMap(f=>f[1].exact),near:found.flatMap(f=>f[1].near).sort((a,b)=>a.d-b.d).slice(0,4)};
@@ -156,7 +172,7 @@ async function main(args){
   if(!r.exact.length)fail(2,r.near.length?'That house number is not in the address list. The candidates are the closest numbers on that street; they are different properties.':'No match in the mapped area. Check the spelling, or give coordinates.',{query,candidates:list(r.near)});
   ({lat,lon,label:matched,unsure}=r.exact[0]);
  }
- if(!City.at(lat,lon))fail(2,'That point is outside Greater Victoria, the City of Vancouver and the City of Burnaby, which are all this lookup covers.',{query,lat,lon});
+ if(!City.at(lat,lon))fail(2,'That point is outside Greater Victoria, Vancouver, Burnaby and North Vancouver, which are all this lookup covers.',{query,lat,lon});
  City.now=City.at(lat,lon);
 
  const about=await Lots.about(lat,lon),muni=about[0];
@@ -164,7 +180,8 @@ async function main(args){
  const sections={};
  const take=(name)=>{sections[name]=out.splice(0)};
  await Hazards.quake(layers,pixels,lat,lon,radius,row);take('earthquake');
- await Hazards.wet(layers,json(City.now.dir+'data/zones.json'),pixels,muni,lat,lon,radius,row);take('water');
+ await Hazards.wet(layers,Hazards.unpack(json(City.now.dir+'data/zones.json')),pixels,muni,lat,lon,radius,row);
+ const hill=out.filter(r=>r.id==='wildfire'||r.id==='slopes');if(hill.length){out.splice(0,out.length,...out.filter(r=>!hill.includes(r)));take('water');out.push(...hill);take('hillside')}else take('water');
  await Area.rows(lat,lon,row,about,unsure);take('neighbourhood');
  await Lots.rows({removeLayer(){}},lat,lon,row,()=>false,unsure);take('property');
 
@@ -178,7 +195,7 @@ async function main(args){
   disclaimer:'Screening aid from public regional maps, not a site assessment. Maps are traced or simplified and can be wrong or out of date. Confirm anything that matters with an engineer, insurer or the municipality.',
   summary:all.map(r=>({id:r.id,label:r.label,value:r.value,level:r.level})),
   no_data:all.filter(r=>r.level==='no_data').map(r=>({id:r.id,label:r.label,why:[r.value,...(r.details||[]),...(r.caveats||[])].join(' ')})),
-  not_checked:({vic:NOT_CHECKED,van:NOT_CHECKED_VAN,bur:NOT_CHECKED_BUR})[City.now.id],
+  not_checked:({vic:NOT_CHECKED,van:NOT_CHECKED_VAN,bur:NOT_CHECKED_BUR,nvan:NOT_CHECKED_NVAN})[City.now.id],
   sections,
  },null,1)+'\n');
 }

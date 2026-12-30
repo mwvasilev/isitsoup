@@ -77,8 +77,10 @@ function water(z,muni,lat,lon,R,row){
   row('flood','Flood plain',val(f,saan),tone(f,saan),[saan?'Saanich inland flood plain layer.':'Flood plain data is only included for Saanich.','For flooding from the sea, see Sea level.'],'flood');
 }
 
-// --- Vancouver and Burnaby. Grids made from the Metro Vancouver Seismic Microzonation maps (Western University and ICLR, 2024).
-const GROUND={1:'glacial till',2:'sandstone rock',3:'raised beach sand and gravel',4:'raised marine silt and clay',5:'beach and stream deposits',6:'Fraser delta sand and silt',7:'fill',8:'peat'};
+// --- Vancouver, Burnaby and North Vancouver. Grids made from the Metro Vancouver Seismic Microzonation maps (Western University and ICLR, 2024).
+const GROUND={1:'glacial till',2:'sandstone rock',3:'raised beach sand and gravel',4:'raised marine silt and clay',5:'beach and stream deposits',6:'Fraser delta sand and silt',7:'fill',8:'peat',9:'granite rock',10:'old landslide and slope debris',11:'glacial sand and gravel'};
+// the ground types that make trouble, worst first
+const WORST=[8,7,6,10,5];
 const AMPV={1:['Weaker than on firm ground','less than on'],2:['Low','up to 1.5 times'],3:['Moderate','1.5 to 2 times'],4:['High','2 or more times']};
 const LIQV={1:'very low',2:'low',3:'high',4:'very high'};
 const SLIDE={1:['low','under 1 cm'],2:['moderate','1 to 5 cm'],3:['high','5 to 15 cm'],4:['very high','more than 15 cm']};
@@ -87,8 +89,8 @@ async function quakeVan(layers,pixels,lat,lon,R,row){
  const KEYS=['monahan','city','gm','liq','slope'];
  const here=await Promise.all(KEYS.map(k=>codeAt(layers[k],lat,lon,pixels))),far=await Promise.all(KEYS.map(k=>around(layers[k],lat,lon,R,pixels)));
  const [m,c,g,q,s]=here,[mW,,gW,qW,sW]=far.map((a,i)=>Math.max(here[i],...a)),NA='Not mapped here',near=`within ${R} m`;
- // softest ground nearby: fill and peat first, then the delta and shore deposits
- const soft=[8,7,6,5].find(x=>far[1].includes(x)),worse=soft&&soft!==c&&(soft>c||!c);
+ // worst ground nearby
+ const soft=WORST.find(x=>far[1].includes(x)),worse=soft&&soft!==c&&(!WORST.includes(c)||WORST.indexOf(soft)<WORST.indexOf(c)),poor=x=>x===7||x===8;
  const lv=v=>Math.floor(v/10),rare=v=>v%10,ql=lv(q),qn=lv(qW),qr=Math.max(rare(q),...far[3].map(rare));
  return '<h2>Earthquake</h2>'+
   row('soil','Soil',mW?`${MON[mW][0]}, ${MON[mW][1]}${mW>m?` (${near})`:''}`:NA,mW?mW>=4?'bad':mW===3?'warn':'ok':'none',mW?[
@@ -96,9 +98,9 @@ async function quakeVan(layers,pixels,lat,lon,R,row){
    `Expect ${SOFT[mW]} amplification of shaking. That wording is this page's reading of the class.`,
    mW>m?`<b>A worse class is ${near}, so plan for ${MON[mW][0]}.</b>`:'',
    'Class read from the 2024 map of how fast the top 30 m of ground carries shaking. The map draws contours, and this page fills in between them, so a class can be off near an edge.']:['Outside the mapped area, or on water.'],'monahan')+
-  row('ground','Ground type',c?cap(GROUND[c]):NA,c?c>=7?'bad':c>=5||worse&&soft>=7?'warn':'ok':'none',c?[
+  row('ground','Ground type',c?cap(GROUND[c]):NA,c?poor(c)?'bad':WORST.includes(c)||worse&&poor(soft)?'warn':'ok':'none',c?[
    worse?`${cap(GROUND[soft])} ${near}.`:'',
-   c===8?'Peat settles under weight and over time, so ask about pilings and sloping floors.':c===7?'Fill is ground people placed. It can settle, and may be loose or hold old debris.':'',
+   c===8?'Peat settles under weight and over time, so ask about pilings and sloping floors.':c===7?'Fill is ground people placed. It can settle, and may be loose or hold old debris.':c===10?'Loose material that came down the slope above, long ago or since. Ask about drainage and slope stability.':'',
    'From the 2024 geology map, drawn for the region. Fill on a single lot will not show.']:['Outside the mapped area, or on water.'],'city')+
   row('shake','Shaking',g?AMPV[g][0]:NA,g?g===4?'bad':g===3?'warn':'ok':'none',g?[
    SHAKEIS,
@@ -136,8 +138,47 @@ function wetBur(z,muni,lat,lon,R,row){
    cov||best<=R?`From the province's ${MAP}, revised in 2009. Dikes protect parts of it. Floods can also happen outside it.`:'Flood data is only included for the City of Burnaby.',
    cov?'<b>Creeks are not mapped here.</b> Still Creek, the Brunette River and Burnaby Lake can flood in heavy rain, and so can streets and sewers. Ask the City and the seller.':''],'flood');
 }
+// North Vancouver, City and District: creeks, wildfire and steep slopes. Mostly the permit areas each one maps for building in risky places.
+const DNV=(page,t)=>`<a href="https://www.dnv.org/business-development/${page}" target="_blank" rel="noopener">${t}</a>`;
+const CWPP='<a href="https://www.cnv.org/-/media/City-of-North-Vancouver/Documents/Fire/Community-Wildfire-Protection-Plan.pdf" target="_blank" rel="noopener">2020 wildfire plan</a>';
+function wetNorth(z,muni,lat,lon,R,row){
+ const d=k=>zoneDist(z[k],lat,lon),city=muni==='City of North Vancouver',cov=city||muni==='District of North Vancouver',m=x=>`${Math.max(10,Math.round(x/10)*10)} m`,OUT='Outside the City and District of North Vancouver.';
+ const lands=d('cityhazard'),debris=d('debris'),creek=d('creek'),side=d('creekside'),stream=Math.min(d('stream'),d('citystream')),wet=Math.min(debris,creek);
+ const [v,t]=debris===0?['Creek debris flood area','bad']:creek===0?['Creek flood area','bad']:side===0?['Beside a creek flood area','warn']:wet<=R?[`Creek flood area within ${R} m`,'warn']:lands===0?['In the City\'s hazard lands','warn']:!cov?['No data here','none']:city?['No flood map here','none']:['Outside the creek flood areas','ok'];
+ const risk=d('risk'),face=d('interface'),high=d('firehigh'),mod=d('firemoderate');
+ const [fv,ft]=risk===0?['In the wildfire risk area','bad']:high===0?['In high-threat forest','bad']:face===0?['Beside the wildfire risk area','warn']:high<=100?[`High-threat forest within ${m(high)}`,'warn']:risk<=R?[`Wildfire risk area within ${R} m`,'warn']:mod<=30?['Moderate-threat forest next to it','warn']:!cov?['No data here','none']:city?['None mapped within 100 m','ok']:['Outside the wildfire area','ok'];
+ const steep=d('steep'),near=d('steepside');
+ const [sv,st]=steep===0?['On a mapped steep slope','bad']:lands===0?['In the City\'s hazard lands','warn']:near===0?['Close to a steep slope','warn']:Math.min(steep,lands)<=R?[`Steep slope area within ${R} m`,'warn']:cov?['Outside the steep slope areas','ok']:['No data here','none'];
+ return '<h2>Water</h2>'+
+  row('flood','Flood',v,t,!cov&&t==='none'?[OUT]:[
+   debris===0?'A big storm could send water, mud, rocks and logs down the creek and over this spot.':creek===0?'The creek could flood this spot in a big storm.':side===0||wet<=R?'A creek flood area is close, so check how high the lot sits above the creek.':'',
+   stream===0?'<b>Streamside protection area.</b> Building, paving and clearing near the creek need a permit.':'',
+   city&&wet>R?lands===0?'The City marks this as hazard lands, which are steep ground or flood plain. Its map does not say which.':'No City creek flood map was found, so this is unknown.':`From the District's ${DNV('creek-hazard-development-permit-area-dpa','creek hazard areas')}.`,
+   `Flooding from the sea, streets and backed-up sewers is not included. Ask the seller about all three.${city?'':' For the shore, see the District\'s <a href="https://www.dnv.org/community-environment/wave-modelling-and-coastal-hazard-mapping" target="_blank" rel="noopener">coastal hazard maps</a>.'}`],'flood')+
+  '<h2>Hillside</h2>'+
+  row('wildfire','Wildfire',fv,ft,!cov&&ft==='none'?[OUT]:city?[
+   `The City's ${CWPP} rates forest on public land, mostly in the creek ravines. ${high<=100?'Embers and heat can reach homes about 100 m from burning forest.':'Embers can travel further than 100 m.'}`,
+   high>100&&high<1000?`The closest high-threat forest is ${m(high)} away.`:'',
+   'Traced from a small map, good to about 20 m, and small patches can be missing. Private land was not rated.',
+   'Ask your insurer about wildfire cover before you buy.']:[
+   risk===0?'This spot is in or right at the forest edge the District maps as wildfire risk.':face===0?'The District maps this property as beside the wildfire risk area, where embers and heat from the forest could reach it.':'',
+   Math.min(risk,face)>0&&risk<1000?`The wildfire risk area starts ${m(risk)} away.`:'',
+   risk===0||face===0?'A new or replacement house here needs a wildfire permit and fire-resistant materials. Renovations are exempt.':'',
+   `From the District's ${DNV('wildfire-hazard-development-permit-area-dpa','wildfire hazard area')}, set in 2012. Being outside it does not mean no risk.`,
+   'Ask your insurer about wildfire cover before you buy.'],'wildfire')+
+  row('slopes','Steep slopes',sv,st,!cov&&st==='none'?[OUT]:[
+   steep===0?'The District maps this spot as a steep slope: more than 20 degrees and more than 10 m high.':near===0?'A mapped steep slope is close enough that the District may ask for an engineer\'s report.':lands===0?'The City marks this as hazard lands: steep ground or flood plain.':'',
+   steep===0||near===0?'Building or changing the ground may need a permit and an engineer\'s report. Ask the seller for any past slope report.':'',
+   city?'From the City\'s hazard lands permit area.':`From the District's ${DNV('slope-hazard-development-permit-area-dpa','slope hazard areas')}.`,
+   'For earthquakes, see Landslide. For the lot itself, see Steepness.'],'slopes');
+}
+// zone shapes as [lat, lon] rings. North Vancouver's are stored delta-coded, in 1e-5 degrees from (-123.7, 48.3)
+function unpack(z){
+ if(z.steepside)for(const k in z)z[k]=z[k].map(p=>p.map(r=>{const o=[];let x=0,y=0;for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([48.3+y/1e5,-123.7+x/1e5])}o.push(o[0]);return o}));
+ return z;
+}
 // all the water lines for the city whose files are given
-async function wet(layers,z,pixels,muni,lat,lon,R,row){return z.today?wetVan(z,muni,lat,lon,R,row):z.fraser?wetBur(z,muni,lat,lon,R,row):water(z,muni,lat,lon,R,row)+await sea(layers,pixels,muni,lat,lon,R,row)}
+async function wet(layers,z,pixels,muni,lat,lon,R,row){return z.steepside?wetNorth(z,muni,lat,lon,R,row):z.today?wetVan(z,muni,lat,lon,R,row):z.fraser?wetBur(z,muni,lat,lon,R,row):water(z,muni,lat,lon,R,row)+await sea(layers,pixels,muni,lat,lon,R,row)}
 
-root.Hazards={codeAt,MON,SOFT,GROUND,quake,wet};
+root.Hazards={codeAt,MON,SOFT,GROUND,quake,wet,unpack};
 })(typeof module!=='undefined'?module.exports:window);
