@@ -1,10 +1,13 @@
 // Street address matching against data/addresses.json (Statistics Canada National Address Register).
 // Each record: [street, municipality, [[civic number, (lat-48.3)*1e5, (lon+123.7)*1e5, 1 if a municipal record confirms its lot], ...]]
 (function(root){
-const TYPE={street:'st',road:'rd',avenue:'ave',av:'ave',place:'pl',drive:'dr',crescent:'cres',cr:'cres',court:'crt',ct:'crt',terrace:'terr',ter:'terr',highway:'hwy',parkway:'pky',pkwy:'pky',heights:'hts',circle:'cir',boulevard:'blvd',gardens:'gdns',landing:'landng',crossing:'crssng',square:'sq',point:'pt',east:'e',west:'w',north:'n',south:'s',saint:'st',mount:'mt'};
+const City=root.City||require('./city.js').City;
+const TYPE={street:'st',road:'rd',avenue:'ave',av:'ave',place:'pl',drive:'dr',crescent:'cres',cr:'cres',court:'crt',ct:'crt',terrace:'terr',ter:'terr',highway:'hwy',parkway:'pky',pkwy:'pky',heights:'hts',circle:'cir',boulevard:'blvd',gardens:'gdns',landing:'landng',crossing:'crssng',square:'sq',point:'pt',southeast:'se',southwest:'sw',northeast:'ne',northwest:'nw',east:'e',west:'w',north:'n',south:'s',saint:'st',mount:'mt'};
 const ORD={first:'1st',second:'2nd',third:'3rd',fourth:'4th',fifth:'5th',sixth:'6th',seventh:'7th',eighth:'8th',ninth:'9th',tenth:'10th'};
 const SUFFIX=new Set('st rd ave pl dr lane cres crt terr way hwy close pky hts cir blvd gdns rise ridge gate trail mews landng dell woods green run link alley loop plat bend sq hill view vale vista crssng row glen wood estate pt meadow cove end grove walk e w n s'.split(' '));
-const CITIES=['central saanich','north saanich','saanich','oak bay','victoria','esquimalt','view royal','colwood','langford','highlands','metchosin','sooke'];
+// longest first, so "north vancouver" is not read as "vancouver"
+const CITIES=[...Object.values(City.all).flatMap(c=>c.towns),...City.OUTSIDE].sort((a,b)=>b.length-a.length);
+const DIR=/^(n|s|e|w|ne|nw|se|sw)$/;
 function words(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(w=>ORD[w]||TYPE[w]||w)}
 // name = words without the trailing type/direction, so "Rd" or no type both match
 function split(w){let i=w.length;while(i>1&&SUFFIX.has(w[i-1]))i--;return {name:w.slice(0,i).join(' '),tail:w.slice(i)}}
@@ -12,17 +15,22 @@ function parse(q){
  let s=q.trim().replace(/\b[a-z]\d[a-z]\s*\d[a-z]\d\b/i,'').replace(/,?\s*\bcanada\s*$/i,'').replace(/,?\s*\b(bc|b\.c\.|british columbia)(?![a-z])/i,'');
  s=s.replace(/^\s*(unit|suite|apt)\.?\s*\w+[\s,-]+/i,'').replace(/^\s*#\s*\w+[\s,-]+/,'').replace(/^\s*\d+[a-z]?\s*-\s*(?=\d)/i,'');
  const m=s.match(/^\s*(\d+)\s*([a-z](?![a-z]))?[\s,]+(.*)$/i); if(!m)return null;
+ // in "419 W 17th Ave" the W belongs to the street, not the number
+ if(m[2]&&/[nsew]/i.test(m[2])&&/^\s*\d+\s/.test(s)){m[3]=m[2]+' '+m[3];m[2]=''}
  let parts=m[3].split(',').map(x=>x.trim()).filter(Boolean),street=parts[0]||'',city=(parts[1]||'').toLowerCase();
  if(!city){const c=CITIES.find(c=>new RegExp('\\s'+c+'\\s*$','i').test(street));if(c){city=c;street=street.replace(new RegExp('\\s'+c+'\\s*$','i'),'')}}
  const w=words(street); if(!w.length)return null;
  return {num:m[1]+(m[2]||'').toUpperCase(),n:+m[1],city,...split(w)};
 }
-function index(data){return data.map(([st,muni,pts])=>({st,muni,pts,...split(words(st))}))}
+// In Vancouver the direction comes first and can be left out or put last ("W 17th Ave", "17th Ave W"), so it counts as part of the tail.
+// Greater Victoria has streets that differ only by a leading direction (West Saanich Rd, Saanich Rd), so there it stays in the name.
+function dirLast(r){const w=r.name.split(' ');return w.length>1&&DIR.test(w[0])?{...r,name:w.slice(1).join(' '),tail:[...r.tail,w[0]]}:r}
+function index(data){const l=data.map(([st,muni,pts])=>({st,muni,pts,...split(words(st))}));l.dirs=data.length>0&&data[0][1]==='Vancouver';return l.dirs?Object.assign(l.map(dirLast),{dirs:true}):l}
 const point=(r,p)=>({num:p[0],street:r.st,muni:r.muni,label:`${p[0]} ${title(r.st)}, ${r.muni}`,lat:48.3+p[1]/1e5,lon:-123.7+p[2]/1e5,unsure:p[3]!==1});
-const title=s=>s.split(' ').map(w=>w.length===1?w:w[0]+w.slice(1).toLowerCase()).join(' ').replace(/^./,c=>c.toUpperCase());
+const title=s=>s.split(' ').map(w=>w.length===1||/^[NS][EW]$/.test(w)?w:w[0]+w.slice(1).toLowerCase()).join(' ').replace(/^./,c=>c.toUpperCase());
 // returns {exact:[...], near:[...]} ; near = closest numbers on a matching street, or null if not an address
 function find(idx,q){
- const p=parse(q); if(!p)return null;
+ let p=parse(q); if(!p)return null; if(idx.dirs)p=dirLast(p);
  let rows=idx.filter(r=>r.name===p.name);
  if(!rows.length) rows=idx.filter(r=>r.name.replace(/ /g,'')===p.name.replace(/ /g,''));
  const byTail=rows.filter(r=>p.tail.every(t=>r.tail.includes(t))); if(p.tail.length&&byTail.length)rows=byTail;
@@ -43,12 +51,15 @@ function suggest(idx,q,limit=6){
  const fits=(t,w,last)=>t===w||TYPE[t]===w||ORD[t]===w||(last&&open&&[w,...(LONG[w]||[])].some(x=>x.startsWith(t)));
  const out=[];
  for(const r of idx){
-  const w=r.words||(r.words=words(r.st));let i=0;
-  while(i<typed.length&&i<w.length&&fits(typed[i],w[i],i===typed.length-1))i++;
-  if(!i)continue;
+  // the ways this street can be typed; in Vancouver the direction may also come last or be left out
+  if(!r.ways){const w=words(r.st);r.ways=idx.dirs&&w.length>1&&DIR.test(w[0])?[w,[...w.slice(1),w[0]]]:[w]}
+  let i=0,w=r.ways[0];
+  for(const x of r.ways){let n=0;while(n<typed.length&&n<x.length&&fits(typed[n],x[n],n===typed.length-1))n++;if(n>i){i=n;w=x}}
+  // "W" alone matches every west street
+  if(!i||idx.dirs&&i===1&&DIR.test(w[0]))continue;
   // words after the street name are the city; "Victoria" is the mailing city for several municipalities
   const city=typed.slice(i).join(' ').replace(/ (bc|british columbia)( .*)?$/,'');
-  if(city&&!(r.muni.toLowerCase().startsWith(city)||'victoria'.startsWith(city)))continue;
+  if(city&&!(r.muni.toLowerCase().startsWith(city)||!idx.dirs&&'victoria'.startsWith(city)))continue;
   const full=i===w.length?0:1,own=city&&r.muni.toLowerCase().startsWith(city)?0:1;
   for(const p of r.pts)if(p[0]===num)out.push([0,own,full,0,r,p]);else if(p[0].startsWith(num))out.push([1,own,full,parseInt(p[0]),r,p]);
  }
@@ -57,5 +68,7 @@ function suggest(idx,q,limit=6){
 }
 // coordinates or a Google Maps link, as [lat,lon]; null if it is neither
 function coords(s){s=s.trim();let m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||s.match(/^\(?\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*\)?$/);if(!m)return null;let a=+m[1],b=+m[2];if(a<0&&b>0)[a,b]=[b,a];return [a,b]}
-root.Addr={parse,index,find,suggest,point:coords};
+// the city named in a typed address: one of City.all, 'outside' for a neighbour that is not covered, or undefined
+function town(q){const p=parse(q);if(!p||!p.city)return;return City.OUTSIDE.includes(p.city)?'outside':City.named(p.city)}
+root.Addr={town,parse,index,find,suggest,point:coords};
 })(typeof module!=='undefined'?module.exports:window);

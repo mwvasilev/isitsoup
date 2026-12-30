@@ -60,3 +60,7 @@ Add a radio to the `.switch` in the matching `.layers` group, a legend entry, an
 ## Check before publishing
 Light and dark, 1440 × 860, 1000 × 860, 390 × 670 and 375 × 550 (a phone with its browser bars showing), and 740 × 360 on its side: no sideways scroll, visible keyboard focus, no console errors.
 Also 390 × 670 with text at 200%: results can be opened without dragging. Screen readers hear only the place and the count (`#heard`).
+
+## Cities
+The city switch sits beside the logo. Mark anything true of one city only with `data-city="vic"` or `data-city="van"`; `dress()` hides the rest.
+Leave a layer or result out of a city where it does not apply, rather than showing it as missing.

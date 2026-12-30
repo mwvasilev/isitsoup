@@ -1,12 +1,13 @@
 # Is it soup?
 
-**Victoria house lookup.** Is the ground under that house solid, or soup?
+**House lookup for Greater Victoria and the City of Vancouver.** Is the ground under that house solid, or soup?
 
 Live at [isitsoup.com](https://isitsoup.com/).
 
-A static web page for Greater Victoria, BC. Type a street address to see mapped earthquake soil class,
+A static web page for Greater Victoria and the City of Vancouver, BC. Type a street address to see mapped earthquake soil class,
 landslide hazard, tsunami and flood zones, sea level rise, lot steepness, busy roads, nearby development, sirens,
-lot size, zoning and recent permits.
+lot size, zoning and recent permits. Vancouver also has liquefaction as its own map, year built and assessed value,
+and leaves out tsunami zones, sea level, traffic counts and school catchments.
 
 **This is a screening aid from public regional maps, not a site assessment.** Maps are traced or simplified
 and can be wrong or out of date. Confirm anything that matters with an engineer, insurer or the municipality.
@@ -22,12 +23,16 @@ No build step. Serve this folder with any static host, or locally with `python3 
     https://isitsoup.com/#at=675+Belleville+St,+Victoria&layer=tsunami
     https://isitsoup.com/#at=48.419700,-123.370200
 
-`layer` is optional: `monahan` or `city` (soil), `gm` (shaking), `slope` (landslide), `tsunami`, `flood`, `sea`, `traffic`, `homes` (density),
+`layer` is optional: `monahan` or `city` (soil), `gm` (shaking), `liq` (liquefaction, Vancouver only), `slope` (landslide), `tsunami`, `flood`, `sea`, `traffic`, `homes` (density),
 `dev`, `amen`, `school`, `bike` or `svc` (sirens).
 
 ## For scripts and AI agents
 `node lookup.js "675 Belleville St, Victoria"` prints the same results as JSON (Node 18 or newer, nothing to install).
 [llms.txt](llms.txt) describes the output and how to report it; [AGENTS.md](AGENTS.md) is for agents changing the code.
+
+## Two cities
+`city.js` lists the cities. Greater Victoria's files are in `data/`, `lots/` and `base/`, Vancouver's in `van/` under the same names and formats,
+and only the city showing is loaded. The page and the script pick the city from the address, coordinates or link.
 
 ## Look and feel
 The "Is it soup?" logo and colours sit on IBM's open source [Carbon Design System](https://carbondesignsystem.com) (Apache-2.0).
@@ -61,6 +66,18 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Hospitals, fire, police, ambulance | DataBC (First Responders, Hospitals in BC) and municipal data |
 | Streets | (c) OpenStreetMap contributors (ODbL), via Overture Maps |
 | Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product. Placed on lots using City of Victoria, District of Saanich and Township of Esquimalt address points and the house numbers on Oak Bay's zoning map. Contains information licenced under the Open Government Licence – District of Saanich. Addresses without a match are marked as not confirmed |
+
+### Vancouver
+| Layer | Source |
+|---|---|
+| Soil class, ground type, shaking, liquefaction, landslide | [Metro Vancouver Seismic Microzonation Mapping Project](https://metrovanmicromap.ca/), 2024. (c) Western University and the Institute for Catastrophic Loss Reduction (ICLR). **Not open data.** The maps may be reproduced for personal, non-commercial use with their notices kept; nobody has been asked for more than that. They are regional and not for judging a single site. Soil class (from Vs30) and shaking (0.2 s amplification, 475-year) are this project's interpolation between the published contours. Liquefaction levels group the published potential index at 5 and 15; landslide levels are the published 2,475-year ones |
+| Flood plain, lots, addresses, zoning, year built, assessed value, permits, bikeways, parks, stations, community centres, libraries, fire halls | City of Vancouver [open data](https://opendata.vancouver.ca). Contains information licensed under the [Open Government Licence - Vancouver](https://opendata.vancouver.ca/pages/licence/). Permit text is reduced to categories, because the original can name people |
+| Height limits, transit-oriented areas | Read from the City's zoning district schedules and [transit-oriented areas policy](https://guidelines.vancouver.ca/policy-rezoning-transit-oriented-areas.pdf). Areas are circles drawn around station points. The Broadway Plan area is drawn from its four border streets |
+| Development | City building permits only. Rezoning applications are not included |
+| Density | Estimated from City strata records, Statistics Canada address counts and Overture building shapes |
+| Steepness | Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada) |
+| Schools, hospitals, police, ambulance | DataBC |
+| Roads, streets, shops, beaches, trails | (c) OpenStreetMap contributors (ODbL) and Overture Maps |
 
 Data snapshot: December 2026. Lots, permits and addresses do not update on their own.
 

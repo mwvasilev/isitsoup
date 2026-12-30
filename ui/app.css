@@ -25,6 +25,11 @@ b{font-weight:600}
 /* search: Carbon search and button joined as one control */
 h1{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);margin:0 0 var(--sp-3);font-size:.75rem;font-weight:400;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 h1 img{display:block;flex:none}
+/* the logo and the city switch share the first line */
+.find{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 var(--sp-4)}
+.find>:not(h1,#city){grid-column:1/-1}
+#city{justify-self:end;margin:0 0 var(--sp-3);padding:0;font-size:.75rem;letter-spacing:.32px}
+#city label{min-height:1.5rem;padding:0 var(--sp-3)}
 .search{position:relative;display:flex}
 #suggest{position:absolute;z-index:10;inset:calc(100% + 2px) 0 auto;margin:0;padding:var(--sp-2) 0;list-style:none;max-height:60vh;overflow-y:auto;background:var(--cds-layer);border-radius:var(--round);box-shadow:0 .25rem 1rem rgba(0,0,0,.4);font-size:.875rem;line-height:1.42857}
 #suggest li{padding:.4375rem var(--sp-4);cursor:pointer}
@@ -112,7 +117,7 @@ h2{margin:.375rem 0 0;font-size:.75rem;font-weight:400;line-height:1.33333;lette
 .layers legend{padding:0 0 var(--sp-2);font-size:.75rem;line-height:1.33333;letter-spacing:.32px;color:var(--cds-text-secondary)}
 .switch{display:flex;border:1px solid var(--cds-border-inverse);border-radius:1rem;overflow:hidden}
 .switch label{position:relative;display:flex;align-items:center;min-height:1.875rem;padding:0 var(--sp-4);cursor:pointer;white-space:nowrap;color:var(--cds-text-secondary);transition:background-color 70ms cubic-bezier(.2,0,.38,.9)}
-.switch label+label{border-inline-start:1px solid var(--cds-border-subtle)}
+.switch label:not([hidden])~label{border-inline-start:1px solid var(--cds-border-subtle)}
 .switch input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .switch label:hover{background:var(--cds-layer-hover);color:var(--cds-text-primary)}
 .switch label:has(:checked){background:var(--cds-layer-selected-inverse);color:var(--cds-text-inverse)}
@@ -180,7 +185,10 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
  .app[data-sheet=full]{--dock:55%;--sheet:100%}
  .find{grid-area:1/1;position:relative;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--sp-3) var(--sp-4);padding:var(--sp-3) var(--sp-4)}
  .find input{font-size:1rem}
- h1{margin:0}
+ h1,#city{margin:0}
+ /* very large text must leave room for the logo */
+ #city{font-size:min(.75rem,4vw)}
+ #city label{min-height:2.25rem;padding:0 min(var(--sp-4),3vw)}
  .search,#err,#matches{grid-column:1/-1;margin:0!important}
  #matches:empty{display:none}
 
@@ -240,8 +248,8 @@ input[type=range]:focus-visible{outline:2px solid var(--cds-focus);outline-offse
 }
 /* phone on its side: search on one line, and the slider gives its row to the map */
 @media(max-height:30rem){
- .find .search{grid-column:2}
- h1 span{display:none}
+ .find{grid-template-columns:auto auto minmax(0,1fr)}
+ .find>.search:not(#city){grid-column:3}
  #opwrap,#origwrap{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
