@@ -1,13 +1,14 @@
 # Is it soup?
 
-**House lookup for Greater Victoria, Vancouver, Burnaby and North Vancouver.** Is the ground under that house solid, or soup?
+**House lookup for Greater Victoria, Vancouver, Burnaby, Richmond and North Vancouver.** Is the ground under that house solid, or soup?
 
 Live at [isitsoup.com](https://isitsoup.com/).
 
-A static web page for Greater Victoria, Vancouver, Burnaby and North Vancouver (City and District), BC. Type a street address to see mapped earthquake soil class,
+A static web page for Greater Victoria, Vancouver, Burnaby, Richmond and North Vancouver (City and District), BC. Type a street address to see mapped earthquake soil class,
 landslide hazard, tsunami and flood zones, sea level rise, lot steepness, busy roads, nearby development, sirens,
-transit in Vancouver and Burnaby, lot size, zoning and recent permits. Vancouver also has liquefaction as its own map,
+transit in Greater Vancouver, lot size, zoning and recent permits. Vancouver also has liquefaction as its own map,
 and leaves out tsunami zones, sea level, traffic counts and school catchments. Burnaby is the same.
+Richmond is too, and its flood result covers dikes and ground height, because the whole city is flood plain.
 North Vancouver is too, and adds wildfire areas, creek flood areas and steep slopes.
 
 **This is a screening aid from public regional maps, not a site assessment.** Maps are traced or simplified
@@ -32,7 +33,7 @@ No build step. Serve this folder with any static host, or locally with `python3 
 [llms.txt](llms.txt) describes the output and how to report it; [AGENTS.md](AGENTS.md) is for agents changing the code.
 
 ## Cities
-`city.js` lists the cities. Greater Victoria's files are in `data/`, `lots/` and `base/`, Vancouver's in `van/` Burnaby's in `bur/` and North Vancouver's in `nvan/` under the same names and formats,
+`city.js` lists the cities. Greater Victoria's files are in `data/`, `lots/` and `base/`, Vancouver's in `van/`, Burnaby's in `bur/`, Richmond's in `rmd/` and North Vancouver's in `nvan/` under the same names and formats,
 and only the city showing is loaded. The page and the script pick the city from the address, coordinates or link.
 
 ## Look and feel
@@ -97,6 +98,22 @@ Shelters, supportive housing, harm reduction services, and women's and transitio
 | Steepness | Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada) |
 | Schools, hospitals, police, ambulance | DataBC |
 | Roads, streets, shops, beaches, trails | (c) OpenStreetMap contributors (ODbL) and Overture Maps |
+
+### Richmond
+| Layer | Source |
+|---|---|
+| Soil class, ground type, shaking, liquefaction, landslide | As for Vancouver, on the same terms |
+| Zoning | Read by colour from the City's [zoning map](https://www.richmond.ca/city-hall/bylaws/zoning-bylaw-8500.htm) of 13 July 2026, with height limits from Zoning Bylaw 8500. It agrees with the City's June 2024 list of small-scale housing lots on 99.9% of them |
+| Planned heights | The [Official Community Plan](https://www.richmond.ca/business-development/planning/ocp.htm), adopted 9 February 2026: its land use map, read by colour, and the typical heights in its text |
+| Flood | Minimum floor levels from Schedule B of [Flood Plain Bylaw 8204](https://www.richmond.ca/__shared/assets/Bylaw_8204_0410201225280.pdf), a small map fitted to about 20 m. Dikes from DataBC flood protection works (Open Government Licence - British Columbia). Ground heights are this project's averages of the federal elevation data |
+| Development, permits | The City's list of [applications in process](https://www.richmond.ca/__shared/assets/2025currentdevelopment75120.pdf), 1 December 2026, and its [weekly permit reports](https://www.richmond.ca/business-development/building-approvals/reports/weeklyreports.htm), 29 December 2024 to 19 December 2026. Names of applicants, contractors and planners are left out, and descriptions are reduced to sizes and uses |
+| All City of Richmond documents above | **No open licence is stated, and the City has not been asked.** Its interactive map was not used, because its terms do not allow it |
+| Lot boundaries | ParcelMap BC. Contains information licensed under the Open Government Licence - British Columbia |
+| Addresses | Adapted from Statistics Canada, National Address Register, December 2026. This does not constitute an endorsement by Statistics Canada of this product. Placed on lots using the City's June 2024 address lists for small-scale housing, then the BC Address Geocoder (Open Government Licence - British Columbia) |
+| Density | Estimated from strata lots, Statistics Canada address counts and Overture building shapes |
+| Steepness | Natural Resources Canada, High Resolution Digital Elevation Model Mosaic (Open Government Licence - Canada) |
+| Schools, hospitals, fire, police, ambulance | DataBC |
+| Roads, streets, shops, parks, trails | (c) OpenStreetMap contributors (ODbL) and Overture Maps |
 
 ### North Vancouver, City and District
 | Layer | Source |

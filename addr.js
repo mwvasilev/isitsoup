@@ -2,7 +2,7 @@
 // Each record: [street, municipality, [[civic number, (lat-48.3)*1e5, (lon+123.7)*1e5, 1 if a municipal record confirms its lot], ...]]
 (function(root){
 const City=root.City||require('./city.js').City;
-const TYPE={street:'st',road:'rd',avenue:'ave',av:'ave',place:'pl',drive:'dr',crescent:'cres',cr:'cres',court:'crt',ct:'crt',terrace:'terr',ter:'terr',highway:'hwy',parkway:'pky',pkwy:'pky',heights:'hts',circle:'cir',boulevard:'blvd',gardens:'gdns',landing:'landng',crossing:'crssng',square:'sq',point:'pt',southeast:'se',southwest:'sw',northeast:'ne',northwest:'nw',east:'e',west:'w',north:'n',south:'s',saint:'st',mount:'mt'};
+const TYPE={street:'st',road:'rd',avenue:'ave',av:'ave',place:'pl',drive:'dr',crescent:'cres',cr:'cres',court:'crt',ct:'crt',terrace:'terr',ter:'terr',highway:'hwy',parkway:'pky',pkwy:'pky',heights:'hts',circle:'cir',boulevard:'blvd',gardens:'gdns',landing:'landng',crossing:'crssng',square:'sq',point:'pt',southeast:'se',southwest:'sw',northeast:'ne',northwest:'nw',east:'e',west:'w',north:'n',south:'s',saint:'st',mount:'mt',number:'no'};
 const ORD={first:'1st',second:'2nd',third:'3rd',fourth:'4th',fifth:'5th',sixth:'6th',seventh:'7th',eighth:'8th',ninth:'9th',tenth:'10th'};
 const SUFFIX=new Set('st rd ave pl dr lane cres crt terr way hwy close pky hts cir blvd gdns rise ridge gate trail mews landng dell woods green run link alley loop plat bend sq hill view vale vista crssng row glen wood estate pt meadow cove end grove walk e w n s'.split(' '));
 // longest first, so "north vancouver" is not read as "vancouver"
@@ -12,7 +12,7 @@ const NORTH=/^(City|District) of North Vancouver$/;
 // whether a typed place name fits a municipality; start: it may be unfinished
 const fitsCity=(muni,city,start)=>[muni,muni.replace(/^(City|District) of /,'')].some(m=>start?m.toLowerCase().startsWith(city):m.toLowerCase()===city);
 const DIR=/^(n|s|e|w|ne|nw|se|sw)$/;
-function words(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(w=>ORD[w]||TYPE[w]||w)}
+function words(s){return s.toLowerCase().replace(/#\s*(?=\d+ )/g,'no ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(w=>ORD[w]||TYPE[w]||w)}
 // name = words without the trailing type/direction, so "Rd" or no type both match
 function split(w){let i=w.length;while(i>1&&SUFFIX.has(w[i-1]))i--;return {name:w.slice(0,i).join(' '),tail:w.slice(i)}}
 function parse(q){
@@ -29,7 +29,7 @@ function parse(q){
 // In Vancouver and North Vancouver the direction comes first and can be left out or put last ("W 17th Ave", "17th Ave W"), so it counts as part of the tail.
 // Greater Victoria has streets that differ only by a leading direction (West Saanich Rd, Saanich Rd), so there it stays in the name.
 function dirLast(r){const w=r.name.split(' ');return w.length>1&&DIR.test(w[0])?{...r,name:w.slice(1).join(' '),tail:[...r.tail,w[0]]}:r}
-function index(data){const l=data.map(([st,muni,pts])=>({st,muni,pts,...split(words(st))}));const muni=data[0]?.[1],own=muni==='Vancouver'||muni==='Burnaby'||NORTH.test(muni);l.dirs=muni==='Vancouver'||NORTH.test(muni);l.vic=!own;return l.dirs?Object.assign(l.map(dirLast),{dirs:true}):l}
+function index(data){const l=data.map(([st,muni,pts])=>({st,muni,pts,...split(words(st))}));const muni=data[0]?.[1],own=muni==='Vancouver'||muni==='Burnaby'||muni==='Richmond'||NORTH.test(muni);l.dirs=muni==='Vancouver'||NORTH.test(muni);l.vic=!own;return l.dirs?Object.assign(l.map(dirLast),{dirs:true}):l}
 const point=(r,p)=>({num:p[0],street:r.st,muni:r.muni,label:`${p[0]} ${title(r.st)}, ${r.muni}`,lat:48.3+p[1]/1e5,lon:-123.7+p[2]/1e5,unsure:p[3]!==1});
 const title=s=>s.split(' ').map(w=>w.length===1||/^[NS][EW]$/.test(w)?w:w[0]+w.slice(1).toLowerCase()).join(' ').replace(/^./,c=>c.toUpperCase());
 // returns {exact:[...], near:[...]} ; near = closest numbers on a matching street, or null if not an address
